@@ -132,6 +132,7 @@
     #draftTable table.child-detail td.yr .res.wd { color: var(--red-dark); }
     #draftTable table.child-detail td.yr .nostart { color: #cbd5e0; }
     #draftTable table.child-detail td.yr .notheld { color: #cbd5e0; font-style: italic; font-size: 10.5px; }
+    #draftTable table.child-detail td.yr .noelig, .hist-note .noelig { color: #a0aec0; font-style: italic; font-size: 10.5px; }
     #draftTable table.child-detail td.starts, #draftTable table.child-detail tr.rhead td.starts { text-align: center; white-space: nowrap; font-weight: 700; color: var(--ink); }
     #draftTable table.child-detail tr.dim td.yr .res { color: #a0aec0; }
     .hist-note { color: #4a5568; font-size: 11.5px; }
@@ -290,13 +291,14 @@
         <li><strong>Expected points = chance to play x points per start</strong>, added up by event, round and season. "Evts" columns are expected starts (the sum of the play chances).</li>
         <li><strong>Points per start</strong> use Underdog 2027 scoring (holes, bogey-free rounds, estimated consecutive birdie/bogey bonuses, finish points) from the 2024-2026 PGA TOUR, DP World Tour, Korn Ferry and LIV logs, weighted toward 2026 and adjusted for how easy or hard each event plays.</li>
         <li><strong>Chance to play</strong> comes from each golfer's 2027 status (FedExCup finish, Korn Ferry / DP World / Q-School cards), qualification for the Signature events, THE PLAYERS and majors, his usual schedule and his history at that event. Field sizes are respected, so lower-status golfers lose starts when fields fill up.</li>
+        <li><strong>Full-field events:</strong> each event starts from how often golfers with his 2027 status played it in 2024-26 (Signature-tier golfers play the WM Phoenix Open and Scottish Open a lot but rarely the CJ CUP Byron Nelson, John Deere or RBC Canadian Open; non-Signature members play almost everything), then moves up or down by how much more or less he played than his status peers in the seasons he was on tour. His own record at that event still counts on top of that, so years of skipping an event keep his chance down even if he changes status, and last year's Round 1 schedule carries extra weight. Canadians get their measured rate at the RBC Canadian Open, and golfers who played the Scottish Open last year and are likely in The Open get a higher Scottish Open chance.</li>
         <li><strong>Local ties:</strong> <span class="badge local">LOCAL</span> marks an event within 200 miles of where a golfer lives, was born, went to college or plays from. In 2024-26, golfers teed it up near home a bit more often than their usual schedule predicted, so full-field events near home get a small boost. The boost shrinks when he has a long record at that event, and it never changes Signature events, THE PLAYERS, majors, LIV golfers or announced fields. A gray badge means the tie is shown for reference only.</li>
         <li><strong>Badges:</strong> <span class="badge new">NEW</span> no full PGA TOUR season in 2024-26 (rookie baseline or other-tour data), <span class="badge ret">RET</span> returning from LIV, <span class="badge dpwt">DPWT</span> plays a big share of his golf on the DP World Tour (skip risk), <span class="badge liv">LIV</span> majors only, <span class="badge nodata">NO DATA</span> no usable history.</li>
       </ul>
       <h3>How to Use:</h3>
       <ul>
         <li><strong>Search for Players:</strong> Use the search bar at the top to filter players by name.</li>
-        <li><strong>View Details:</strong> Click the + icon or the player's name to see his breakdown for every Scramble event: chance to play, projected points, his result each year from 2022 to 2026 (or whether he did not start, or the event was not held), how many of those years he started, and the Why column. Chances are color-coded: <span class="chance hi">High 70%+</span> <span class="chance med">Medium 35-69%</span> <span class="chance lo">Low 5-34%</span> <span class="chance none">Unlikely &lt;5%</span>. The Why column shows qualification for Signature events, THE PLAYERS and majors, for example "Signature Event: Qualified", "Major: Currently not qualified" or "Major: Likely qualified (OWGR 45)". "Currently not qualified" does not mean a 0% chance, because a golfer can still qualify during the season.</li>
+        <li><strong>View Details:</strong> Click the + icon or the player's name to see his breakdown for every Scramble event: chance to play, projected points, his result each year, newest first (2026, 2025, 2024, 2023, 2022), or whether he did not start, could not have played (n/e: not on the PGA TOUR or not eligible that year), or the event was not held, then Starts (years he started out of the years he could have played) and the Why column. Chances are color-coded: <span class="chance hi">High 70%+</span> <span class="chance med">Medium 35-69%</span> <span class="chance lo">Low 5-34%</span> <span class="chance none">Unlikely &lt;5%</span>. The Why column shows qualification for Signature events, THE PLAYERS and majors, for example "Signature Event: Qualified", "Major: Currently not qualified" or "Major: Likely qualified (OWGR 45)". "Currently not qualified" does not mean a 0% chance, because a golfer can still qualify during the season.</li>
         <li><strong>Edit Projections:</strong> Double-click on cells in the "Tot Proj Pts" or "Sug Draft Pick" columns to edit values. Press Enter or click away to save changes. Note: Edits to "Sug Draft Pick" will persist and affect the suggested rank.</li>
         <li><strong>Mark as Taken:</strong> Click the "X" button in the Actions column to mark a player as taken (drafted by anyone). This will strike through the row and label their Sug Rank as "Drafted". Click "Undo" to reverse this.</li>
         <li><strong>Mark My Team:</strong> Click the "Add" button in the My Team column to add a player to your team. This highlights the row in green. Click "Remove" to remove. When you reach 12 golfers, your draft grade pops up.</li>
@@ -456,7 +458,7 @@
       return label + ': ' + basis;
     }
     // Five-year history (2022-2026) written by scripts/build_projections.py as h5: "T25|T11|T17|-|1".
-    // '-' = did not start, '' = event not held that year. Falls back to the 2024-26 text if h5 is not in the file yet.
+    // '-' = could have played but did not start, '~' = could not have played (not on tour / not eligible), '' = not held. Falls back to the 2024-26 text if h5 is not in the file yet.
     function historyYears() { return (meta.display_history_years && meta.display_history_years.length) ? meta.display_history_years : [2022, 2023, 2024, 2025, 2026]; }
     function parseOldHist(h) {
       let out = {};
@@ -466,7 +468,8 @@
     function yearCell(v, known) {
       if (!known) return '<span class="nostart" title="Not in the projection file yet">&middot;</span>';
       if (v === '') return '<span class="notheld" title="Event not held this year">n/h</span>';
-      if (v === '-') return '<span class="nostart" title="Did not start">&ndash;</span>';
+      if (v === '-') return '<span class="nostart" title="Could have played, did not start">&ndash;</span>';
+      if (v === '~') return '<span class="noelig" title="Could not have played: not on the PGA TOUR at the time or not eligible for this event that year">n/e</span>';
       let cls = /^CUT$/i.test(v) ? ' cut' : (/^(WD|DQ|MDF)$/i.test(v) ? ' wd' : '');
       let tip = /^CUT$/i.test(v) ? 'Started, missed cut' : (/^WD$/i.test(v) ? 'Started, withdrew' : (/^DQ$/i.test(v) ? 'Started, disqualified' : (/^MDF$/i.test(v) ? 'Started, made cut but did not finish' : 'Started, finished ' + v)));
       return '<span class="res' + cls + '" title="' + escapeHtml(tip) + '">' + escapeHtml(v) + '</span>';
@@ -485,6 +488,7 @@
     }
     function format(rowData) {
       let years = historyYears();
+      let order = years.map((y, k) => k).sort((p, q) => years[q] - years[p]);   // newest year on the left
       let phone = isPhone();
       let ncol = 3 + years.length + 1 + (phone ? 0 : 1);
       let fiveAvailable = !!(rowData.events && allTournaments.some(ev => rowData.events[ev] && rowData.events[ev].h5 != null));
@@ -496,7 +500,7 @@
         (rowData.ppStart != null ? ' &middot; ~' + rowData.ppStart.toFixed(0) + ' pts per start at an average event' : '') +
         (rowData.adj && rowData.adj.length ? ' &middot; schedule adjustment: ' + rowData.adj.join(', ') : '') + '</td></tr>';
       html += '<tr><td colspan="' + ncol + '">' + chanceKeyHtml() + '</td></tr>';
-      html += '<tr><td colspan="' + ncol + '" class="hist-note">History ' + years[0] + '-' + years[years.length - 1] + ': finish position that year, <span class="res cut">CUT</span> missed cut, <span class="res wd">WD</span> withdrew, <span class="nostart">&ndash;</span> did not start, <span class="notheld">n/h</span> event not held. Starts = years started out of the years the event was held.' +
+      html += '<tr><td colspan="' + ncol + '" class="hist-note">History ' + years[order[0]] + ' back to ' + years[order[order.length - 1]] + ' (newest on the left): finish position that year, <span class="res cut">CUT</span> missed cut, <span class="res wd">WD</span> withdrew, <span class="nostart">&ndash;</span> could have played but did not start, <span class="noelig">n/e</span> could not have played (not on the PGA TOUR at the time, or not eligible: Signature events need a Signature-tier season, majors need a season in the other majors), <span class="notheld">n/h</span> event not held. Starts = years started out of the years he could have played.' +
         (rowData.inModel && !fiveAvailable ? ' <strong>Five-year history appears after the next projections refresh; for now only 2024-26 starts are shown.</strong>' : '') +
         (phone ? ' Why = qualification status or basis for the chance to play.' : '') + '</td></tr>';
       if (!rowData.inModel) {
@@ -505,7 +509,7 @@
       Object.keys(rounds).forEach(round => {
         let hasEvents = false;
         let roundHtml = '<tr class="rhead"><td>' + round.toUpperCase().replace('ROUND', 'ROUND ') + '</td><td style="text-align:center;">Chance</td><td style="text-align:center;">Proj Pts</td>' +
-          years.map(y => '<td class="yr">' + (phone ? "'" + String(y).slice(2) : y) + '</td>').join('') + '<td class="starts" title="Starts ' + years[0] + '-' + years[years.length - 1] + '">Starts</td>' +
+          order.map(k => '<td class="yr">' + (phone ? "'" + String(years[k]).slice(2) : years[k]) + '</td>').join('') + '<td class="starts" title="Years started out of the years he could have played, ' + years[order[order.length - 1]] + '-' + years[order[0]] + '">Starts</td>' +
           (phone ? '' : '<td>Why</td>') + '</tr>';
         rounds[round].forEach(event => {
           let e = rowData.events[event] || {plays:0, pts:0};
@@ -514,16 +518,19 @@
             let why = escapeHtml(whyText(event, e)) + tieHtml(e);
             let h = historyFor({h5: e.h5 != null ? [e.h5] : null, hist: [e.hist]}, 0, event);
             let starts = 0, held = 0, unknown = false;
+            let anyHeld = false;
             h.vals.forEach((v, k) => {
               if (!h.known[k]) { unknown = true; return; }
               if (v === '') return;
+              anyHeld = true;
+              if (v === '~') return;          // could not have played that year: not a skip
               held++;
               if (v !== '-') starts++;
             });
-            let startsTxt = unknown && !h.five ? (starts + '*') : (held ? starts + '/' + held : '-');
+            let startsTxt = unknown && !h.five ? (starts + '*') : (held ? starts + '/' + held : (anyHeld ? '<span class="noelig" title="No year he could have played">n/e</span>' : '-'));
             let dim = e.plays < CHANCE_LOW ? ' dim' : '';
             roundHtml += '<tr class="ev-row' + dim + '"><td class="ev-name">' + escapeHtml(event) + '</td><td class="c-chance">' + chancePill(e.plays) + '</td><td style="text-align:center;">' + e.pts.toFixed(1) + '</td>' +
-              h.vals.map((v, k) => '<td class="yr">' + yearCell(v, h.known[k]) + '</td>').join('') +
+              order.map(k => '<td class="yr">' + yearCell(h.vals[k], h.known[k]) + '</td>').join('') +
               '<td class="starts">' + startsTxt + '</td>' + (phone ? '' : '<td>' + why + '</td>') + '</tr>';
             if (phone) roundHtml += '<tr class="why-row' + dim + '"><td colspan="' + ncol + '"><strong>Why:</strong> ' + why + '</td></tr>';
           }
