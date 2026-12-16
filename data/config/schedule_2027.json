@@ -1,4 +1,4 @@
-
+{
   "season": 2027,
   "notes": "2027 Underdog Scramble events. 'history' = event names as they appear in the pga-tour-data logs (used for each golfer's event history and for the event's scoring level). The Sentry moves to Torrey Pines in the old Farmers week as a full-field event, so it uses Farmers Insurance Open history. kind: full | signature | players | major. qual: column in qualification_2027.csv. field: expected field size (null = median of history). reserved: spots that usually go to golfers outside the draft pool (amateurs, club pros, ceremonial champions, Monday qualifiers). tour_spots/open_spots: limited events only, see README.",
   "rounds": {
