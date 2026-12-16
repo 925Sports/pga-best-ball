@@ -1,0 +1,312 @@
+{
+  "season": 2027,
+  "notes": "2027 Underdog Scramble events. 'history' = event names as they appear in the pga-tour-data logs (used for each golfer's event history and for the event's scoring level). The Sentry moves to Torrey Pines in the old Farmers week as a full-field event, so it uses Farmers Insurance Open history. kind: full | signature | players | major. qual: column in qualification_2027.csv. field: expected field size (null = median of history). reserved: spots that usually go to golfers outside the draft pool (amateurs, club pros, ceremonial champions, Monday qualifiers). tour_spots/open_spots: limited events only, see README.",
+  "rounds": {
+    "round1": [
+      "The American Express",
+      "The Sentry",
+      "AT&T Pebble Beach Pro-Am",
+      "WM Phoenix Open",
+      "The Genesis Invitational",
+      "Cognizant Classic"
+    ],
+    "round2": [
+      "Cadillac Championship",
+      "The Players Championship",
+      "Arnold Palmer Invitational",
+      "Texas Children's Houston Open",
+      "Valero Texas Open",
+      "The Masters",
+      "RBC Heritage"
+    ],
+    "round3": [
+      "THE CJ CUP Byron Nelson",
+      "Valspar Championship",
+      "Truist Championship",
+      "PGA Championship",
+      "Charles Schwab Challenge",
+      "The Memorial Tournament"
+    ],
+    "round4": [
+      "RBC Canadian Open",
+      "U.S. Open",
+      "Travelers Championship",
+      "John Deere Classic",
+      "Genesis Scottish Open",
+      "The Open"
+    ]
+  },
+  "events": {
+    "The American Express": {
+      "dates": "Jan 21-24",
+      "kind": "full",
+      "history": [
+        "The American Express"
+      ],
+      "field": 156,
+      "reserved": 10,
+      "note": "Same week as the Hero Dubai Desert Classic (DP World Tour)."
+    },
+    "The Sentry": {
+      "dates": "Jan 27-30",
+      "kind": "full",
+      "history": [
+        "Farmers Insurance Open"
+      ],
+      "field": null,
+      "reserved": 8,
+      "note": "2027: full-field at Torrey Pines (old Farmers week), not the Kapalua Signature event. Uses Farmers history."
+    },
+    "AT&T Pebble Beach Pro-Am": {
+      "dates": "Feb 4-7",
+      "kind": "signature",
+      "qual": "SE",
+      "fedex_extra_max": 60,
+      "history": [
+        "AT&T Pebble Beach Pro-Am"
+      ],
+      "field": 80,
+      "reserved": 1
+    },
+    "WM Phoenix Open": {
+      "dates": "Feb 11-14",
+      "kind": "full",
+      "history": [
+        "WM Phoenix Open"
+      ],
+      "field": 132,
+      "reserved": 10
+    },
+    "The Genesis Invitational": {
+      "dates": "Feb 18-21",
+      "kind": "signature",
+      "qual": "SE",
+      "fedex_extra_max": 60,
+      "history": [
+        "The Genesis Invitational"
+      ],
+      "field": 72,
+      "reserved": 2
+    },
+    "Cognizant Classic": {
+      "dates": "Feb 25-28",
+      "kind": "full",
+      "history": [
+        "Cognizant Classic in The Palm Beaches"
+      ],
+      "field": null,
+      "reserved": 8
+    },
+    "Cadillac Championship": {
+      "dates": "Mar 4-7",
+      "kind": "signature",
+      "qual": "SE",
+      "history": [
+        "Cadillac Championship"
+      ],
+      "field": 72,
+      "reserved": 1,
+      "note": "Moved to the week before THE PLAYERS (Doral). Only one year of history (2026)."
+    },
+    "The Players Championship": {
+      "dates": "Mar 11-14",
+      "kind": "players",
+      "qual": "TPC",
+      "history": [
+        "THE PLAYERS Championship"
+      ],
+      "field": 120,
+      "reserved": 0,
+      "tour_spots": 120,
+      "note": "PGA TOUR says the 2027 field is 120 and is filled from the FedExCup list after the Cognizant Classic."
+    },
+    "Arnold Palmer Invitational": {
+      "dates": "Mar 18-21",
+      "kind": "signature",
+      "qual": "SE",
+      "history": [
+        "Arnold Palmer Invitational presented by Mastercard"
+      ],
+      "field": 72,
+      "reserved": 2
+    },
+    "Texas Children's Houston Open": {
+      "dates": "Mar 25-28",
+      "kind": "full",
+      "history": [
+        "Texas Children's Houston Open"
+      ],
+      "field": null,
+      "reserved": 8
+    },
+    "Valero Texas Open": {
+      "dates": "Apr 1-4",
+      "kind": "full",
+      "history": [
+        "Valero Texas Open"
+      ],
+      "field": null,
+      "reserved": 8
+    },
+    "The Masters": {
+      "dates": "Apr 8-11",
+      "kind": "major",
+      "qual": "MAS",
+      "history": [
+        "Masters Tournament"
+      ],
+      "field": 90,
+      "open_spots": 6,
+      "owgr_likely": {
+        "max_rank": 50,
+        "prob": 0.6
+      },
+      "note": "OWGR top 50 on Mar 29 and full-point winners still to come; open_spots covers them."
+    },
+    "RBC Heritage": {
+      "dates": "Apr 15-18",
+      "kind": "signature",
+      "qual": "SE",
+      "history": [
+        "RBC Heritage"
+      ],
+      "field": 72,
+      "reserved": 2
+    },
+    "THE CJ CUP Byron Nelson": {
+      "dates": "Apr 29-May 2",
+      "kind": "full",
+      "history": [
+        "THE CJ CUP Byron Nelson"
+      ],
+      "field": null,
+      "reserved": 8
+    },
+    "Valspar Championship": {
+      "dates": "May 6-9",
+      "kind": "full",
+      "history": [
+        "Valspar Championship"
+      ],
+      "field": null,
+      "reserved": 8,
+      "note": "Moved from March to May."
+    },
+    "Truist Championship": {
+      "dates": "May 13-16",
+      "kind": "signature",
+      "qual": "SE",
+      "history": [
+        "Truist Championship",
+        "Wells Fargo Championship"
+      ],
+      "field": 72,
+      "reserved": 1
+    },
+    "PGA Championship": {
+      "dates": "May 20-23",
+      "kind": "major",
+      "qual": "PGA",
+      "history": [
+        "PGA Championship"
+      ],
+      "field": 156,
+      "tour_spots": 118,
+      "owgr_likely": {
+        "max_rank": 100,
+        "prob": 0.9
+      },
+      "note": "PGA of America has not published 2027 exemptions yet; OWGR top 100 usually gets in."
+    },
+    "Charles Schwab Challenge": {
+      "dates": "May 27-30",
+      "kind": "full",
+      "history": [
+        "Charles Schwab Challenge"
+      ],
+      "field": null,
+      "reserved": 8
+    },
+    "The Memorial Tournament": {
+      "dates": "Jun 3-6",
+      "kind": "signature",
+      "qual": "SE",
+      "history": [
+        "the Memorial Tournament presented by Workday"
+      ],
+      "field": 72,
+      "reserved": 2
+    },
+    "RBC Canadian Open": {
+      "dates": "Jun 10-13",
+      "kind": "full",
+      "history": [
+        "RBC Canadian Open"
+      ],
+      "field": 156,
+      "reserved": 10,
+      "country_boost": {
+        "Canada": 1.3
+      }
+    },
+    "U.S. Open": {
+      "dates": "Jun 17-20",
+      "kind": "major",
+      "qual": "US",
+      "history": [
+        "U.S. Open"
+      ],
+      "field": 156,
+      "tour_spots": 95,
+      "owgr_likely": {
+        "max_rank": 60,
+        "prob": 0.85
+      },
+      "note": "USGA exemptions incomplete; about half the field comes through qualifying."
+    },
+    "Travelers Championship": {
+      "dates": "Jun 24-27",
+      "kind": "signature",
+      "qual": "SE",
+      "history": [
+        "Travelers Championship"
+      ],
+      "field": 72,
+      "reserved": 1
+    },
+    "John Deere Classic": {
+      "dates": "Jul 1-4",
+      "kind": "full",
+      "history": [
+        "John Deere Classic"
+      ],
+      "field": 156,
+      "reserved": 10
+    },
+    "Genesis Scottish Open": {
+      "dates": "Jul 8-11",
+      "kind": "full",
+      "dpwt_cosanctioned": true,
+      "history": [
+        "Genesis Scottish Open"
+      ],
+      "field": 156,
+      "reserved": 72,
+      "note": "Co-sanctioned with the DP World Tour: about half the field goes to DP World Tour members."
+    },
+    "The Open": {
+      "dates": "Jul 15-18",
+      "kind": "major",
+      "qual": "OPEN",
+      "history": [
+        "The Open Championship"
+      ],
+      "field": 156,
+      "tour_spots": 85,
+      "owgr_likely": {
+        "max_rank": 50,
+        "prob": 0.8
+      }
+    }
+  }
+}

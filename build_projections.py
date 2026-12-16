@@ -1,0 +1,646 @@
+#!/usr/bin/env python3
+"""Build data/projections.json for the Underdog PGA Best Ball (The Scramble) 2027 tool.
+
+Reads Eric's pga-tour-data logs (PGA + OTHER tours), the hand-maintained config files in
+data/config/, and the Underdog ADP export (data/underdog_adp.csv), then writes one compact JSON the HTML loads.
+
+Usage:
+  python scripts/build_projections.py --download            # pull the logs from pga-tour-data (GitHub Action). ADP is NOT downloaded.
+  python scripts/build_projections.py --logs-dir ../logs     # use local copies of the log CSVs
+"""
+import argparse, csv, io, json, math, os, re, sys, unicodedata, urllib.request
+from datetime import datetime, timedelta, timezone
+
+import numpy as np
+import pandas as pd
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CFG = os.path.join(ROOT, 'data', 'config')
+RAW = 'https://raw.githubusercontent.com/925Sports/pga-tour-data/main/data/'
+
+# ----------------------------------------------------------------------------------------------
+# Model settings (see README "Model" section). Change here, rerun, commit data/projections.json.
+# ----------------------------------------------------------------------------------------------
+HISTORY_YEARS = [2024, 2025, 2026]
+YEAR_WEIGHT = {2026: 1.0, 2025: 0.6, 2024: 0.35}   # recent seasons count more
+SKILL_SHRINK_STARTS = 6.0        # weighted starts of "average fringe player" blended into thin samples
+ACTIVE_YEAR_MIN_STARTS = 8       # a season with 8+ PGA starts counts as a "member" season
+HISTORY_SHRINK = 1.5             # weighted seasons of the generic rate blended into an event's own rate
+SIG_ATTEND_PRIOR, SIG_ATTEND_K = 0.95, 3.0
+ATTEND = {'players': 0.97, 'major': 0.98}
+HEALTH = 0.97                    # injury / WD haircut on every projected start
+EURO_SKIP = 0.6                  # generic US full-field rate x (1 - EURO_SKIP * DP World share of starts)
+TIER_MAX = {'T1': 1.0, 'T2': 1.0, 'T3': 1.0, 'T4': 0.6, 'T5': 0.35, 'T6': 0.08, 'LIV': 0.0}
+TIER_ORDER = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6']
+TIER_LABEL = {'T1': 'exempt member', 'T2': '2027 KFT/DPWT/Q-School card', 'T3': 'conditional (FedExCup 101-125)',
+              'T4': 'FedExCup 126-150', 'T5': 'limited status', 'T6': 'sponsor invite only', 'LIV': 'LIV'}
+OPEN_TIER_W = {'T1': 1.0, 'T2': 0.8, 'T3': 0.6, 'T4': 0.3, 'T5': 0.15, 'T6': 0.1, 'LIV': 0.0}
+OPEN_TIER_W_MAJOR = {'T1': 1.0, 'T2': 0.8, 'T3': 0.6, 'T4': 0.4, 'T5': 0.25, 'T6': 0.5, 'LIV': 0.3}
+OPEN_CAP = {'signature': 0.85, 'players': 0.9, 'major': 0.75}
+SKILL_GAMMA = 1.2
+LIV_SCOTTISH = 0.15              # LIV golfers who are DP World Tour members (Rahm, DeChambeau, Hatton...)
+MIN_PTS_PER_START = 15.0
+EXCLUDE_EVENTS = re.compile(r'Q-School|Zurich|Olympic|Hero World|TOUR Championship|Qualifying', re.I)
+SIGNATURE_HISTORY = ['The Sentry', 'AT&T Pebble Beach Pro-Am', 'The Genesis Invitational',
+                     'Arnold Palmer Invitational presented by Mastercard', 'RBC Heritage', 'Wells Fargo Championship',
+                     'Truist Championship', 'the Memorial Tournament presented by Workday', 'Travelers Championship',
+                     'Cadillac Championship']
+MAJORS_HISTORY = ['Masters Tournament', 'PGA Championship', 'U.S. Open', 'The Open Championship']
+UD_FINISH = {1: 20, 2: 18, 3: 16, 4: 14, 5: 12, 6: 10, 7: 8, 8: 7, 9: 6, 10: 5}
+EUROPE = {'England', 'Scotland', 'Wales', 'Northern Ireland', 'Ireland', 'Spain', 'Sweden', 'Norway', 'Denmark',
+          'Finland', 'France', 'Germany', 'Austria', 'Italy', 'Belgium', 'Netherlands', 'Switzerland', 'Portugal',
+          'Poland', 'Czech Republic', 'Slovenia', 'Iceland'}
+
+
+# ----------------------------------------------------------------------------------------------
+_TRANS = str.maketrans({'ø': 'o', 'Ø': 'o', 'æ': 'ae', 'Æ': 'ae', 'ß': 'ss', 'ł': 'l', 'Ł': 'l', 'đ': 'd'})
+
+
+def name_key(name):
+    """Loose key shared with index.html: 'Højgaard, Nicolai' == 'Nicolai Hojgaard'."""
+    if not isinstance(name, str):
+        return ''
+    n = name.replace('(a)', '').strip()
+    if ',' in n:
+        last, first = n.split(',', 1)
+        n = first.strip() + ' ' + last.strip()
+    n = n.translate(_TRANS)
+    n = unicodedata.normalize('NFKD', n).encode('ascii', 'ignore').decode().lower()
+    n = re.sub(r'\b(jr|sr|ii|iii|iv)\b\.?', ' ', n)
+    return re.sub(r'[^a-z]', '', n)
+
+
+def display_name(name):
+    if ',' in name:
+        last, first = name.split(',', 1)
+        return (first.strip() + ' ' + last.strip()).strip()
+    return name.strip()
+
+
+def parse_date(v):
+    try:
+        f = float(v)
+        return datetime(1899, 12, 30) + timedelta(days=f)
+    except (TypeError, ValueError):
+        pass
+    for fmt in ('%m/%d/%Y', '%Y-%m-%d', '%Y-%m-%d %H:%M:%S'):
+        try:
+            return datetime.strptime(str(v).strip(), fmt)
+        except ValueError:
+            continue
+    return None
+
+
+def fin_pos(t):
+    m = re.match(r'^T?(\d+)$', str(t).strip())
+    return int(m.group(1)) if m else None
+
+
+def ud_finish_pts(pos):
+    if pos is None:
+        return 0.0
+    if pos in UD_FINISH:
+        return UD_FINISH[pos]
+    if pos <= 15:
+        return 4
+    if pos <= 20:
+        return 3
+    if pos <= 25:
+        return 2
+    return 0.0
+
+
+# ----------------------------------------------------------------------------------------------
+LOG_COLS = ['tour', 'year', 'event_completed', 'event_name', 'player_name', 'dg_id', 'fin_text', 'round_num',
+            'eagles_or_better', 'birdies', 'pars', 'bogies', 'doubles_or_worse', 'dfs_hole_score_pts',
+            'dfs_hole_in_one_pts']
+
+
+def get_log(path_or_url):
+    return pd.read_csv(path_or_url, usecols=lambda c: c in LOG_COLS, low_memory=False,
+                       encoding='utf-8-sig', encoding_errors='replace')
+
+
+def load_logs(logs_dir, download):
+    frames = []
+    for y in HISTORY_YEARS:
+        for kind in ('PGA', 'OTHER'):
+            fn = 'pga_tour_player_logs_%d_%s.csv' % (y, kind)
+            local = os.path.join(logs_dir, fn) if logs_dir else None
+            if local and os.path.exists(local):
+                src = local
+            elif download:
+                src = RAW + fn
+            else:
+                print('  missing', fn, file=sys.stderr)
+                continue
+            d = get_log(src)
+            d['src'] = kind
+            frames.append(d)
+            print('  loaded %-40s %7d rows' % (fn, len(d)))
+    return pd.concat(frames, ignore_index=True)
+
+
+def per_start(logs):
+    """One row per player-event-year with Underdog points estimated from round-level hole counts."""
+    d = logs.copy()
+    d = d[d['dg_id'].notna() & d['event_name'].notna()]
+    d['dg_id'] = d['dg_id'].astype(int)
+    d['tour'] = d['tour'].astype(str).str.lower()
+    d = d[~d['event_name'].astype(str).str.contains(EXCLUDE_EVENTS)]
+    for c in ['eagles_or_better', 'birdies', 'pars', 'bogies', 'doubles_or_worse', 'dfs_hole_in_one_pts', 'dfs_hole_score_pts']:
+        d[c] = pd.to_numeric(d[c], errors='coerce')
+    has = d['birdies'].notna()
+    e, b, p, bo, db = (d[c].fillna(0) for c in ['eagles_or_better', 'birdies', 'pars', 'bogies', 'doubles_or_worse'])
+    d['hole'] = np.where(has, e * 8 + b * 3 + p * 0.5 - bo * 0.5 - db * 1.0, np.nan)
+    holes = e + b + p + bo + db
+    d['bfree'] = np.where(has & (holes >= 18) & (bo + db == 0), 3.0, 0.0)
+    # Underdog consecutive-birdie (+1) / consecutive-bogey (-1) bonuses are not in the logs. Estimate with
+    # the expected number of adjacent pairs if the round's birdies / bogeys fell on random holes.
+    bb, kk = e + b, bo + db
+    d['streak'] = np.where(has, bb * (bb - 1) / 18.0 - kk * (kk - 1) / 18.0, 0.0)
+    g = d.groupby(['dg_id', 'tour', 'year', 'event_name'], sort=False)
+    s = g.agg(player_name=('player_name', 'last'), date=('event_completed', 'first'), fin=('fin_text', 'first'),
+              hole=('hole', 'sum'), hole_n=('hole', 'count'), dfs_hole=('dfs_hole_score_pts', 'first'),
+              bfree=('bfree', 'sum'), streak=('streak', 'sum'), hio=('dfs_hole_in_one_pts', 'first'),
+              rounds=('round_num', 'nunique')).reset_index()
+    s['hole'] = np.where(s['hole_n'] > 0, s['hole'], s['dfs_hole'])
+    s = s[s['hole'].notna()]
+    s['pos'] = s['fin'].map(fin_pos)
+    s['finish'] = s['pos'].map(ud_finish_pts)
+    s['ud_pts'] = s['hole'] + s['bfree'] + s['streak'] + s['finish'] + s['hio'].fillna(0)
+    s['date'] = s['date'].map(parse_date)
+    s['year'] = s['year'].astype(int)
+    s['w'] = s['year'].map(YEAR_WEIGHT).fillna(0.0)
+    s['ev_key'] = s['tour'] + '|' + s['year'].astype(str) + '|' + s['event_name']
+    # Co-sanctioned events can appear in two tour files: keep the PGA copy.
+    s = s.sort_values('tour', key=lambda c: c.ne('pga')).drop_duplicates(['dg_id', 'year', 'event_name'])
+    return s
+
+
+def fit_skill(starts, iters=40):
+    """Two-way model ud_pts = player + event-year (recency weighted, ridge-shrunk players)."""
+    s = starts
+    a = pd.Series(0.0, index=s['dg_id'].unique())
+    for _ in range(iters):
+        s_a = s['dg_id'].map(a)
+        b = (s.assign(r=s['ud_pts'] - s_a).groupby('ev_key')['r'].mean())
+        s_b = s['ev_key'].map(b)
+        r = (s['ud_pts'] - s_b) * s['w']
+        num = r.groupby(s['dg_id']).sum()
+        den = s['w'].groupby(s['dg_id']).sum()
+        a = num / (den + SKILL_SHRINK_STARTS)          # shrink toward 0 = population mean
+        a = a - a.loc[pga_regulars].mean() if len(pga_regulars) else a
+    b = s.assign(r=s['ud_pts'] - s['dg_id'].map(a)).groupby('ev_key')['r'].mean()
+    return a, b, den
+
+
+# ----------------------------------------------------------------------------------------------
+def read_csv_cfg(name):
+    with open(os.path.join(CFG, name), newline='', encoding='utf-8') as f:
+        return list(csv.DictReader(f))
+
+
+def fill_open(cands, spots, cap):
+    """Give 'spots' expected starts to candidates in proportion to weight, capped per player."""
+    if spots <= 0 or not cands:
+        return {}
+    w = {k: v for k, v in cands.items() if v > 0}
+    if not w:
+        return {}
+    lo, hi = 0.0, 1e6
+    for _ in range(80):
+        lam = (lo + hi) / 2
+        tot = sum(min(cap, lam * v) for v in w.values())
+        if tot > spots:
+            hi = lam
+        else:
+            lo = lam
+    return {k: min(cap, lo * v) for k, v in w.items()}
+
+
+def main():
+    global pga_regulars
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--logs-dir', default=os.path.join(ROOT, 'cache'))
+    ap.add_argument('--download', action='store_true', help='download missing logs from pga-tour-data (never touches the ADP file)')
+    ap.add_argument('--adp', default=os.path.join(ROOT, 'data', 'underdog_adp.csv'), help='Underdog ADP export kept in the repo')
+    ap.add_argument('--upcoming-field', default=None, help='path/URL of upcoming_field.csv (default: pga-tour-data)')
+    ap.add_argument('--out', default=os.path.join(ROOT, 'data', 'projections.json'))
+    args = ap.parse_args()
+
+    sched = json.load(open(os.path.join(CFG, 'schedule_2027.json'), encoding='utf-8'))
+    rounds = sched['rounds']
+    events = [e for r in rounds.values() for e in r]
+    ecfg = sched['events']
+    alias = {name_key(r['alias']): name_key(r['canonical']) for r in read_csv_cfg('player_aliases.csv')}
+    K = lambda n: alias.get(name_key(n), name_key(n))
+
+    print('Loading logs ...')
+    logs = load_logs(args.logs_dir, args.download)
+    starts = per_start(logs)
+    print('  starts:', len(starts), 'by tour/year:', starts.groupby(['tour', 'year']).size().to_dict())
+
+    # names / keys
+    latest = starts.sort_values(['year', 'date']).groupby('dg_id').last()
+    pname = latest['player_name'].map(display_name).to_dict()
+    key2dg = {}
+    for dg, nm in starts.groupby('dg_id')['player_name'].agg(lambda x: set(x)).items():
+        for n in nm:
+            key2dg.setdefault(K(n), dg)
+
+    pga = starts[starts['tour'] == 'pga']
+    pga_ff = pga[~pga['event_name'].isin(SIGNATURE_HISTORY + MAJORS_HISTORY + ['THE PLAYERS Championship'])]
+    n_pga_year = pga_ff.groupby(['dg_id', 'year']).size()
+    pga_regulars = [dg for dg, n in pga_ff[pga_ff['year'] == 2026].groupby('dg_id').size().items() if n >= 10]
+
+    print('Fitting skill model ...')
+    a, b, wstarts = fit_skill(starts)
+    print('  players rated:', len(a), ' PGA regulars (10+ 2026 starts):', len(pga_regulars))
+
+    # ---- event scoring level B_e for each 2027 event (mean of its event-year effects)
+    B = {}
+    for ev in events:
+        ks = [(k, YEAR_WEIGHT[int(k.split('|')[1])]) for k in b.index
+              if k.startswith('pga|') and k.split('|', 2)[2] in ecfg[ev]['history']]
+        B[ev] = float(sum(b[k] * w for k, w in ks) / sum(w for _, w in ks)) if ks else float(b[[k for k in b.index if k.startswith('pga|')]].mean())
+
+    # ---- field sizes from history
+    fsize = pga.groupby(['event_name', 'year'])['dg_id'].nunique()
+    for ev in events:
+        if not ecfg[ev].get('field'):
+            vals = [fsize.get((h, y)) for h in ecfg[ev]['history'] for y in HISTORY_YEARS if fsize.get((h, y))]
+            ecfg[ev]['field'] = int(np.median(vals)) if vals else 144
+
+    # ---- config lists
+    status = {K(r['player']): r for r in read_csv_cfg('status_2027.csv')}
+    qual = {K(r['player']): r for r in read_csv_cfg('qualification_2027.csv')}
+    owgr = {K(r['player']): r for r in read_csv_cfg('owgr.csv')}
+    overrides = read_csv_cfg('overrides.csv')
+
+    # ADP
+    adp_rows = []   # ADP always comes from the repo file (replaced by hand with a fresh Underdog export)
+    if os.path.exists(args.adp):
+        adp_rows = list(csv.DictReader(open(args.adp, encoding='utf-8')))
+    adp_keys = {}
+    for r in adp_rows:
+        try:
+            v = float(r.get('adp', ''))
+        except ValueError:
+            continue
+        adp_keys[K((r.get('firstName') or '') + ' ' + (r.get('lastName') or ''))] = (v, r)
+
+    # ---- player facts
+    euro_n = starts[starts['tour'] == 'euro'].query('year >= 2025').groupby('dg_id').size()
+    pga_n = pga.query('year >= 2025').groupby('dg_id').size()
+    liv_last = starts[starts['tour'] == 'liv'].groupby('dg_id')['year'].max()
+    pga_nonmajor_2026 = pga[(pga['year'] == 2026) & ~pga['event_name'].isin(MAJORS_HISTORY)].groupby('dg_id').size()
+    winners = set(pga[(pga['year'] >= 2025) & (pga['pos'] == 1)]['dg_id'])
+    country = {}
+    stats_path = os.path.join(args.logs_dir or '', 'pga_season_stats.csv')
+    for src in [stats_path if os.path.exists(stats_path) else (RAW + 'pga_season_stats.csv' if args.download else None)]:
+        if src:
+            try:
+                for r in pd.read_csv(src, usecols=['player', 'country']).itertuples():
+                    country[K(r.player)] = r.country
+            except Exception as ex:
+                print('  season stats not loaded:', ex, file=sys.stderr)
+    for k, r in owgr.items():
+        country.setdefault(k, r['country'])
+
+    # ---- pool
+    pool = {}   # key -> dict
+
+    def add(key, dg=None, name=None, why=''):
+        if key in pool:
+            pool[key]['why'].add(why)
+            return
+        dg = dg if dg is not None else key2dg.get(key)
+        pool[key] = {'key': key, 'dg': dg, 'name': name or (pname.get(dg) if dg is not None else key), 'why': {why}}
+
+    for k, r in status.items():
+        add(k, name=r['player'], why='status')
+    for k, (v, r) in adp_keys.items():
+        add(k, name=(r['firstName'] + ' ' + r['lastName']).strip(), why='adp')
+    recent = starts[starts['year'] >= 2025].groupby('dg_id').size()
+    for k, r in qual.items():
+        dg = key2dg.get(k)
+        if dg is not None and recent.get(dg, 0) >= 5:
+            add(k, name=r['player'], why='qualified')
+
+    # ---- rookie priors from data: 2026 rookies' play rate at US full-field Scramble-type events
+    ff_events = [h for ev in events if ecfg[ev]['kind'] == 'full' and not ecfg[ev].get('dpwt_cosanctioned') for h in ecfg[ev]['history']]
+    played26 = pga[(pga['year'] == 2026) & pga['event_name'].isin(ff_events)].groupby('dg_id')['event_name'].nunique()
+    ff26 = pga[(pga['year'] == 2026) & pga['event_name'].isin(ff_events)]['event_name'].nunique()
+    n_all_year = pga.groupby(['dg_id', 'year']).size()
+    prior_active = {dg for (dg, y), n in n_all_year.items() if y < 2026 and n >= ACTIVE_YEAR_MIN_STARTS}
+    euro25 = starts[(starts['tour'] == 'euro') & (starts['year'] == 2025)].groupby('dg_id').size()
+    rook = [dg for dg, n in n_all_year.xs(2026, level='year').items() if n >= ACTIVE_YEAR_MIN_STARTS and dg not in prior_active]
+    rook_euro = [dg for dg in rook if euro25.get(dg, 0) >= 8]
+    rook_us = [dg for dg in rook if dg not in rook_euro]
+    rate = lambda L: float(np.mean([played26.get(dg, 0) / ff26 for dg in L])) if L else 0.6
+    ROOKIE_RATE = {'us': rate(rook_us), 'euro': rate(rook_euro)}
+    rook_skill = float(np.median([a[dg] for dg in rook if dg in a.index])) if rook else -10.0
+    print('  2026 rookies: %d US-based (%.0f%% of full-field events), %d DP World based (%.0f%%); median rookie skill %.1f'
+          % (len(rook_us), 100 * ROOKIE_RATE['us'], len(rook_euro), 100 * ROOKIE_RATE['euro'], rook_skill))
+
+    # ---- per player history tables
+    pga_hist = pga.groupby('dg_id')
+    active_years = {}
+    for (dg, y), n in pga.groupby(['dg_id', 'year']).size().items():
+        if n >= ACTIVE_YEAR_MIN_STARTS:
+            active_years.setdefault(dg, set()).add(y)
+    played = {}   # (dg, raw event) -> {year: fin}
+    for r in pga[['dg_id', 'event_name', 'year', 'fin', 'ud_pts']].itertuples(index=False):
+        played.setdefault((r.dg_id, r.event_name), {})[r.year] = (r.fin, r.ud_pts)
+    sig_years = pga[pga['event_name'].isin(SIGNATURE_HISTORY)].groupby(['dg_id', 'year'])['event_name'].apply(set)
+
+    def ev_years(dg, ev):
+        out = {}
+        for h in ecfg[ev]['history']:
+            out.update(played.get((dg, h), {}))
+        return out
+
+    ff_tot = {y: pga[(pga['year'] == y) & pga['event_name'].isin(ff_events)]['event_name'].nunique() for y in HISTORY_YEARS}
+
+    def generic_rate(dg):
+        yrs = active_years.get(dg, set())
+        if not yrs:
+            return None
+        num = den = 0.0
+        for y in yrs:
+            n = sum(1 for h in ff_events if y in played.get((dg, h), {}))
+            tot = ff_tot[y]
+            num += YEAR_WEIGHT[y] * n / max(tot, 1)
+            den += YEAR_WEIGHT[y]
+        return num / den
+
+    # typical full-field rate of golfers who were in the Signature tier in 2026 (6+ Signature starts)
+    sig26 = [dg for (dg, y), evs in sig_years.items() if y == 2026 and len(evs) >= 6]
+    TOP50_RATE = float(np.mean([played26.get(dg, 0) / ff26 for dg in sig26])) if sig26 else 0.4
+    reg26 = [dg for dg, n in pga.query('year == 2026').groupby('dg_id').size().items()
+             if n >= 15 and len(sig_years.get((dg, 2026), set())) < 4]
+    NONSIG_RATE = float(np.mean([played26.get(dg, 0) / ff26 for dg in reg26])) if reg26 else 0.7
+    odds = lambda x: x / max(1e-6, 1 - x)
+    # half the observed gap on the log-odds scale: part of the gap is who these golfers are, not their status
+    TIER_SHIFT = math.sqrt(odds(NONSIG_RATE) / odds(TOP50_RATE))
+    print('  2026 Signature-tier golfers: %d, played %.0f%% of full-field Scramble events; other full-schedule members: %d, %.0f%% (odds shift x%.2f)'
+          % (len(sig26), 100 * TOP50_RATE, len(reg26), 100 * NONSIG_RATE, TIER_SHIFT))
+    n_all = starts.groupby(['dg_id', 'year']).size()
+    pga_year_n = pga.groupby(['dg_id', 'year']).size()
+
+    # ---- assemble player records
+    P = []
+    for k, pl in pool.items():
+        dg = pl['dg']
+        st = status.get(k, {})
+        fr = int(st['fedex_rank_2026']) if st.get('fedex_rank_2026') else None
+        card = st.get('card_2027', '')
+        q = qual.get(k, {})
+        is_liv = dg is not None and liv_last.get(dg, 0) >= 2026 and not st
+        returning = dg is not None and liv_last.get(dg, 0) >= 2024 and (bool(st) or pga_nonmajor_2026.get(dg, 0) >= 3)
+        exempt = (fr is not None and fr <= 100) or (dg in winners) or q.get('TPC') == '1'
+        if is_liv:
+            tier = 'LIV'
+        elif exempt:
+            tier = 'T1'
+        elif card:
+            tier = 'T2'
+        elif fr is not None and fr <= 125:
+            tier = 'T3'
+        elif fr is not None and fr <= 150:
+            tier = 'T4'
+        elif fr is not None:
+            tier = 'T5'
+        else:
+            tier = 'T6'
+        en, pn = (euro_n.get(dg, 0), pga_n.get(dg, 0)) if dg is not None else (0, 0)
+        euro_share = en / (en + pn) if en + pn else 0.0
+        cty = country.get(k, '')
+        if dg is not None and dg in a.index:
+            skill, n_w = float(a[dg]), float(wstarts.get(dg, 0))
+        else:
+            skill, n_w = rook_skill, 0.0
+        g = generic_rate(dg) if dg is not None else None
+        rookie = g is None
+        base_rate = ROOKIE_RATE['euro'] if euro_share >= 0.4 else ROOKIE_RATE['us']
+        if rookie:
+            g = base_rate
+        adj = []
+        full_seasons = [y for y in HISTORY_YEARS if dg is not None and pga_year_n.get((dg, y), 0) >= 15]
+        if not rookie and tier in ('T1', 'T2') and not full_seasons and not (fr is not None and fr <= 50):
+            g = max(g, base_rate)          # newly carded (e.g. Koivun): plays like a rookie member, not like a part-timer
+            adj.append('new member rate')
+        sig26_n = len(sig_years.get((dg, 2026), set())) if dg is not None else 0
+        shift = 1.0
+        if fr is not None and fr <= 50 and dg is not None and sig26_n < 4 and not rookie:
+            shift = 1.0 / TIER_SHIFT        # first year in the Signature tier: fewer full-field starts
+            adj.append('moved up to the Signature tier')
+        elif sig26_n >= 6 and (fr is None or fr > 50) and tier != 'LIV':
+            shift = TIER_SHIFT              # lost Signature status: plays more full-field events
+            adj.append('lost Signature status')
+        act26 = n_all.get((dg, 2026), 0) if dg is not None else 0
+        act25 = n_all.get((dg, 2025), 0) if dg is not None else 0
+        activity = 1.0 if (act26 >= 3 or dg is None or rookie and tier in ('T1', 'T2')) else (0.35 if act26 + act25 >= 3 else 0.1)
+        flags = []
+        if rookie and tier in ('T1', 'T2', 'T3'):
+            flags.append('new')
+        if activity < 1:
+            flags.append('inactive')
+        if returning:
+            flags.append('returning')
+        if is_liv:
+            flags.append('liv')
+        if euro_share >= 0.3:
+            flags.append('dpwt')
+        if dg is None or n_w == 0:
+            flags.append('no-data')
+        P.append(dict(key=k, dg=dg, name=pl['name'], tier=tier, fedex=fr, card=card, q=q, skill=skill, n_w=n_w,
+                      g=g, euro_share=euro_share, country=cty, flags=flags, rookie=rookie, activity=activity, adj=adj, shift=shift,
+                      owgr=int(owgr[k]['rank']) if k in owgr else None, adp=adp_keys.get(k, (None,))[0]))
+
+    zs = np.array([p['skill'] for p in P])
+    mu, sd = float(np.mean(zs)), float(np.std(zs) or 1)
+
+    # ---- choice (willingness) for full-field events
+    def choice(p, ev):
+        dg, c = p['dg'], ecfg[ev]
+        g = p['g']
+        if c.get('dpwt_cosanctioned'):
+            g = max(g, 0.5 + 0.5 * p['euro_share']) if p['euro_share'] >= 0.3 or p['country'] in EUROPE else g
+        else:
+            g = g * (1 - EURO_SKIP * p['euro_share'])
+        g *= c.get('country_boost', {}).get(p['country'], 1.0)
+        g = min(g, 1.0)
+        if dg is None or p['rookie']:
+            return g, 0
+        yrs = active_years.get(dg, set()) | set(ev_years(dg, ev).keys())
+        played_y = ev_years(dg, ev)
+        num = sum(YEAR_WEIGHT[y] for y in yrs if y in played_y)
+        den = sum(YEAR_WEIGHT[y] for y in yrs)
+        ch = min(0.995, (num + HISTORY_SHRINK * g) / (den + HISTORY_SHRINK))
+        if p['shift'] != 1.0 and not c.get('dpwt_cosanctioned'):
+            o = ch / (1 - ch) * p['shift']
+            ch = o / (1 + o)
+        return ch, den
+
+    def sig_attend(p, ev):
+        dg = p['dg']
+        if dg is None:
+            return SIG_ATTEND_PRIOR
+        hist = ev_years(dg, ev)
+        num = den = 0.0
+        for y in HISTORY_YEARS:
+            if not any((h, y) in fsize.index for h in ecfg[ev]['history']):
+                continue   # event did not exist that year (e.g. Cadillac before 2026)
+            others = sig_years.get((dg, y), set()) - set(ecfg[ev]['history'])
+            if len(others) >= 4:
+                den += YEAR_WEIGHT[y]
+                num += YEAR_WEIGHT[y] * (y in hist)
+        return (num + SIG_ATTEND_K * SIG_ATTEND_PRIOR) / (den + SIG_ATTEND_K)
+
+    prob = {}   # (key, ev) -> (p, basis)
+    for ev in events:
+        c = ecfg[ev]
+        kind = c['kind']
+        if kind == 'full':
+            spots = c['field'] - c.get('reserved', 8)
+            ch = {p['key']: choice(p, ev)[0] for p in P}
+            if c.get('dpwt_cosanctioned'):
+                # DP World Tour members fill their own half of the field
+                for p in P:
+                    if p['tier'] == 'LIV':
+                        ch[p['key']] = LIV_SCOTTISH if p['euro_share'] > 0 or p['country'] in EUROPE else 0.0
+            for t in TIER_ORDER + ['LIV']:
+                members = [p for p in P if p['tier'] == t]
+                if c.get('dpwt_cosanctioned') and t == 'LIV':
+                    for p in members:
+                        prob[(p['key'], ev)] = (ch[p['key']], 'DPWT member (LIV)')
+                    continue
+                demand = sum(ch[p['key']] for p in members)
+                fill = min(1.0, spots / demand) if demand > 0 else 0.0
+                fill = min(fill, TIER_MAX[t])
+                for p in members:
+                    v = ch[p['key']] * fill
+                    if c.get('dpwt_cosanctioned') and t in ('T4', 'T5', 'T6') and p['euro_share'] >= 0.5:
+                        v = ch[p['key']]     # DP World Tour members get in through the DPWT allocation
+                    prob[(p['key'], ev)] = (v, 'full field: ' + TIER_LABEL[t])
+                    spots -= v
+                spots = max(spots, 0)
+        else:
+            assigned = 0.0
+            cands = {}
+            for p in P:
+                q = p['q']
+                is_q = q.get(c['qual']) == '1'
+                if kind == 'signature' and c.get('fedex_extra_max') and p['fedex'] and p['fedex'] <= c['fedex_extra_max']:
+                    is_q = True
+                if p['tier'] == 'LIV' and kind != 'major':
+                    prob[(p['key'], ev)] = (0.0, 'LIV')
+                    continue
+                if is_q:
+                    v = sig_attend(p, ev) if kind == 'signature' else ATTEND[kind]
+                    prob[(p['key'], ev)] = (v, 'qualified')
+                    assigned += v
+                    continue
+                ol = c.get('owgr_likely')
+                if ol and p['owgr'] and p['owgr'] <= ol['max_rank'] and p['tier'] != 'LIV':
+                    v = ol['prob'] * ATTEND['major']
+                    prob[(p['key'], ev)] = (v, 'likely (OWGR %d)' % p['owgr'])
+                    assigned += v
+                    continue
+                tw = (OPEN_TIER_W_MAJOR if kind == 'major' else OPEN_TIER_W)[p['tier']]
+                if tw <= 0:
+                    prob[(p['key'], ev)] = (0.0, 'not qualified')
+                    continue
+                z = (p['skill'] - mu) / sd
+                been = 1.0 + 0.5 * min(1, len(ev_years(p['dg'], ev))) if p['dg'] is not None else 1.0
+                cands[p['key']] = tw * math.exp(SKILL_GAMMA * z) * max(p['g'], 0.2) * been
+            if 'open_spots' in c:
+                spots = c['open_spots']
+            else:
+                tour_spots = c.get('tour_spots', c['field'] - c.get('reserved', 1))
+                spots = max(tour_spots - assigned, 2)
+            got = fill_open(cands, spots, OPEN_CAP[kind])
+            for kk in cands:
+                prob[(kk, ev)] = (got.get(kk, 0.0), 'must qualify in-season')
+
+    # ---- health haircut, overrides, announced fields
+    act = {p['key']: p['activity'] for p in P}
+    for kk in list(prob):
+        v, basis = prob[kk]
+        prob[kk] = ((v * HEALTH if basis != 'qualified' else v) * act.get(kk[0], 1.0), basis)
+    field_note = None
+    try:
+        uf_src = args.upcoming_field or (os.path.join(args.logs_dir, 'upcoming_field.csv') if args.logs_dir and os.path.exists(os.path.join(args.logs_dir, 'upcoming_field.csv')) else RAW + 'upcoming_field.csv')
+        uf = pd.read_csv(uf_src)
+        uf_ev = str(uf['event_name'].iloc[0])
+        uf_start = str(uf['date_start'].iloc[0])
+        target = next((ev for ev in events if uf_ev in ecfg[ev]['history'] or uf_ev == ev), None)
+        if target and uf_start.startswith(str(sched['season'])):
+            in_field = {K(n) for n in uf['player_name']}
+            for p in P:
+                prob[(p['key'], target)] = (0.98 if p['key'] in in_field else 0.0, 'announced field')
+            field_note = '%s field applied (%d players)' % (target, len(in_field))
+        else:
+            field_note = 'upcoming_field.csv is %s (%s): not a %s Scramble event, ignored' % (uf_ev, uf_start, sched['season'])
+    except Exception as ex:
+        field_note = 'upcoming field not loaded: %s' % ex
+    print('  ' + field_note)
+    for r in overrides:
+        kk, ev = K(r['player']), r['event'].strip()
+        if ev not in ecfg:
+            print('  override event not found:', ev, file=sys.stderr)
+            continue
+        if kk not in pool:
+            print('  override player not in pool:', r['player'], file=sys.stderr)
+            continue
+        prob[(kk, ev)] = (float(r['prob']), 'override: ' + r.get('source', ''))
+
+    # ---- output
+    out_players = []
+    for p in P:
+        probs, pts, hist, basis = [], [], [], []
+        for ev in events:
+            v, bs = prob.get((p['key'], ev), (0.0, ''))
+            per = max(MIN_PTS_PER_START, p['skill'] + B[ev])
+            probs.append(round(v, 3))
+            pts.append(round(v * per, 1))
+            h = ev_years(p['dg'], ev) if p['dg'] is not None else {}
+            hist.append(' '.join("'%d %s" % (y % 100, h[y][0]) for y in sorted(h)))
+            basis.append(bs)
+        tot = sum(pts)
+        if tot <= 0 and p['adp'] is None:
+            continue
+        out_players.append({
+            'name': p['name'], 'key': p['key'], 'dg': int(p['dg']) if p['dg'] is not None else None,
+            'tier': p['tier'], 'fedex': p['fedex'], 'card': p['card'], 'owgr': p['owgr'], 'country': p['country'],
+            'flags': p['flags'], 'ppStart': round(p['skill'] + float(np.mean(list(B.values()))), 1),
+            'adj': p['adj'], 'skill': round(p['skill'], 1), 'nStarts': round(p['n_w'], 1), 'euroShare': round(p['euro_share'], 2),
+            'p': probs, 'x': pts, 'h': hist, 'b': basis})
+    out_players.sort(key=lambda r: -sum(r['x']))
+    meta = {
+        'season': sched['season'], 'built': datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
+        'history_years': HISTORY_YEARS, 'year_weights': YEAR_WEIGHT,
+        'rookie_rates': {k: round(v, 3) for k, v in ROOKIE_RATE.items()}, 'field_note': field_note,
+        'scoring': 'Underdog 2027: hole scores + bogey-free rounds + estimated consecutive birdie/bogey bonuses + finish points',
+        'event_level': {ev: round(B[ev], 1) for ev in events},
+        'field': {ev: ecfg[ev]['field'] for ev in events},
+        'expected_pool_starts': {ev: round(sum(prob.get((p['key'], ev), (0, ''))[0] for p in P), 1) for ev in events},
+    }
+    out = {'meta': meta, 'rounds': rounds, 'events': events,
+           'kinds': {ev: ecfg[ev]['kind'] for ev in events}, 'players': out_players}
+    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    with open(args.out, 'w', encoding='utf-8') as f:
+        json.dump(out, f, separators=(',', ':'), ensure_ascii=False)
+    print('Wrote %s: %d players, %.0f KB' % (args.out, len(out_players), os.path.getsize(args.out) / 1024))
+    print('Expected pool starts per event vs field:')
+    for ev in events:
+        print('  %-32s %-9s field %3d  pool starts %5.1f  scoring level %+.1f' % (ev, ecfg[ev]['kind'], ecfg[ev]['field'], meta['expected_pool_starts'][ev], B[ev]))
+    unmatched = [k for k, v in pool.items() if v['dg'] is None]
+    print('Pool golfers with no log history:', len(unmatched), sorted(pool[k]['name'] for k in unmatched)[:80])
+
+
+pga_regulars = []
+if __name__ == '__main__':
+    main()

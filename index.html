@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Underdog Fantasy PGA Best Ball Projections</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; margin: 0; background: #f6f8fa; color: #2c3e50; }
+    .header { text-align: center; padding: 20px 0; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    h1 { color: #1a202c; font-weight: 600; margin: 0; }
+    #loading { text-align: center; font-size: 1.2em; margin: 40px; color: #4299e1; }
+    .table-container { max-width: 1400px; margin: 20px auto; background: white; padding: 20px; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+    table.display { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+    table.display thead th { background-color: #edf2f7; color: #4a5568; padding: 12px; text-align: center; font-weight: 600; font-size: 13px; border-bottom: 1px solid #e2e8f0; }
+    table.display tbody td { padding: 12px; border-bottom: 1px solid #e2e8f0; text-align: center; }
+    table.display th:nth-child(2), table.display td:nth-child(2) { text-align: left; }
+    table.display tbody tr:nth-child(even) { background-color: #f7fafc; }
+    table.display tbody tr:hover { background-color: #ebf8ff; }
+    .dataTables_filter { text-align: center !important; margin-bottom: 15px; }
+    .dataTables_filter input { width: 320px; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e0; background: white; }
+    td.dt-control {
+      background: url('https://www.datatables.net/examples/resources/details_open.png') no-repeat center center;
+      cursor: pointer;
+    }
+    tr.shown td.dt-control {
+      background: url('https://www.datatables.net/examples/resources/details_close.png') no-repeat center center;
+    }
+    .export-btn { text-align: center; margin-bottom: 20px; }
+    .export-btn button { padding: 10px 24px; background: #3182ce; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; transition: background 0.2s; }
+    .export-btn button:hover { background: #2c5282; }
+    table.display th:nth-child(5), table.display td:nth-child(5) { border-left: 1px solid #cbd5e0; }
+    table.display th:nth-child(13), table.display td:nth-child(13) { border-left: 1px solid #cbd5e0; }
+    .remove-btn { background-color: #e53e3e; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+    .remove-btn:hover { background-color: #c53030; }
+    .undraft-btn { background-color: #4299e1; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+    .undraft-btn:hover { background-color: #2b6cb0; }
+    .add-team-btn { background-color: #10b981; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+    .add-team-btn:hover { background-color: #059669; }
+    .remove-team-btn { background-color: #f59e0b; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+    .remove-team-btn:hover { background-color: #d97706; }
+    tr.drafted td { text-decoration: line-through; color: gray; }
+    tr.my-team { background-color: #d1fae5 !important; }
+    tr.my-team:hover { background-color: #bbf7d0 !important; }
+    td.editing { padding: 0 !important; }
+    .modal { display: none; position: fixed; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4); padding-top: 60px; }
+    .modal-content { background-color: #fefefe; margin: 5% auto 15% auto; padding: 20px; border: 1px solid #888; width: 80%; max-width: 600px; border-radius: 8px; }
+    .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; }
+    .close:hover, .close:focus { color: black; text-decoration: none; cursor: pointer; }
+    tr.drafted:hover { background-color: inherit !important; }
+    #teamModal .modal-content { max-width: 1000px; }
+    #teamContent table { margin-bottom: 20px; width: 100%; }
+    #teamContent td.low { background-color: #fca5a5; }
+    #teamContent td.medium { background-color: #fde047; }
+    #teamContent td.good { background-color: #86efac; }
+    #teamContent td.excellent { background-color: #67e8f9; }
+    #teamContent table th:nth-child(2), #teamContent table td:nth-child(2) { text-align: center; }
+    .select2-container--default .select2-selection--multiple { border: 1px solid #cbd5e0; border-radius: 8px; }
+    #eventFilter { width: 200px; }
+
+    .subhead { color: #718096; font-size: 13px; margin-top: 6px; }
+    .badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 4px; margin-left: 4px; vertical-align: middle; }
+    .badge.new { background: #e0e7ff; color: #3730a3; }
+    .badge.liv { background: #fee2e2; color: #991b1b; }
+    .badge.dpwt { background: #fef3c7; color: #92400e; }
+    .badge.ret { background: #dcfce7; color: #166534; }
+    .badge.nodata { background: #e2e8f0; color: #4a5568; }
+    .badge.inactive { background: #e2e8f0; color: #4a5568; }
+    table.child-detail td { padding: 4px 10px; text-align: left; font-size: 12px; }
+    table.child-detail tr.rhead td { font-weight: 600; background: #edf2f7; }
+    #dataNotice { max-width: 1400px; margin: 0 auto 10px auto; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 8px 12px; font-size: 13px; display: none; }
+  </style>
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+</head>
+<body>
+  <div class="header">
+    <h1>Underdog Fantasy PGA Best Ball Projections</h1>
+    <div class="subhead" id="subhead">The Scramble 2027</div>
+  </div>
+  <div class="export-btn">
+    <button onclick="exportCSV()">Export CSV</button>
+    <button onclick="showHelp()" style="margin-left: 10px;">Help</button>
+    <button onclick="toggleEmphasis()" style="margin-left: 10px;">Toggle R1 Emphasis</button>
+    <button onclick="showTeamCoverage()" style="margin-left: 10px;">View My Team Coverage</button>
+    <select id="eventFilter" multiple style="margin-left: 10px;">
+    </select>
+  </div>
+  <div id="dataNotice"></div>
+  <div id="loading">Loading data and calculating projections...</div>
+  <div class="table-container" style="display:none;" id="tableContainer">
+    <table id="draftTable" class="display compact stripe hover">
+      <thead>
+        <tr>
+          <th></th>
+          <th title="Player Name">Player</th>
+          <th title="Projected Points (Overall)">Tot Proj Pts</th>
+          <th title="Total Projected Events">Tot Evts</th>
+          <th title="Round 1 Events">R1 Evts</th>
+          <th title="Round 1 Points">R1 Pts</th>
+          <th title="Round 2 Events">R2 Evts</th>
+          <th title="Round 2 Points">R2 Pts</th>
+          <th title="Round 3 Events">R3 Evts</th>
+          <th title="Round 3 Points">R3 Pts</th>
+          <th title="Round 4 Events">R4 Evts</th>
+          <th title="Round 4 Points">R4 Pts</th>
+          <th title="Average Draft Position">ADP</th>
+          <th title="Underdog Projected Points">UD Proj Pts</th>
+          <th title="Projected Rank">Proj Rank</th>
+          <th title="Value Score (ADP - Proj Rank)">Value Score</th>
+          <th title="Suggested Draft Pick ((2*ADP + Proj Rank)/3)">Sug Draft Pick</th>
+          <th title="Suggested Rank (Ranked by Sug Draft Pick)">Sug Rank</th>
+          <th>My Team</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div id="helpModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeHelp()">&times;</span>
+      <h2>About This Tool</h2>
+      <p><strong>Purpose:</strong> This tool is designed to assist with Underdog Fantasy PGA Best Ball drafts (The Scramble 2027). It projects each golfer's points across the 25 Scramble events, broken down by round, along with suggested draft picks and rankings. It combines average draft position (ADP) with the projections to help you find value during your draft.</p>
+      <h3>How the projections work</h3>
+      <ul>
+        <li><strong>Expected points = chance to play x points per start</strong>, added up by event, round and season. "Evts" columns are expected starts (the sum of the play chances).</li>
+        <li><strong>Points per start</strong> use Underdog 2027 scoring (holes, bogey-free rounds, estimated consecutive birdie/bogey bonuses, finish points) from the 2024-2026 PGA TOUR, DP World Tour, Korn Ferry and LIV logs, weighted toward 2026 and adjusted for how easy or hard each event plays.</li>
+        <li><strong>Chance to play</strong> comes from each golfer's 2027 status (FedExCup finish, Korn Ferry / DP World / Q-School cards), qualification for the Signature events, THE PLAYERS and majors, his usual schedule and his history at that event. Field sizes are respected, so lower-status golfers lose starts when fields fill up.</li>
+        <li><strong>Badges:</strong> <span class="badge new">NEW</span> no full PGA TOUR season in 2024-26 (rookie baseline or other-tour data), <span class="badge ret">RET</span> returning from LIV, <span class="badge dpwt">DPWT</span> plays a big share of his golf on the DP World Tour (skip risk), <span class="badge liv">LIV</span> majors only, <span class="badge nodata">NO DATA</span> no usable history.</li>
+      </ul>
+      <h3>How to Use:</h3>
+      <ul>
+        <li><strong>Search for Players:</strong> Use the search bar at the top to filter players by name.</li>
+        <li><strong>View Details:</strong> Click the + icon next to a player's name to see each event's play chance, projected points, the reason for the play chance, and his recent finishes there.</li>
+        <li><strong>Edit Projections:</strong> Double-click on cells in the "Tot Proj Pts" or "Sug Draft Pick" columns to edit values. Press Enter or click away to save changes. Note: Edits to "Sug Draft Pick" will persist and affect the suggested rank.</li>
+        <li><strong>Mark as Taken:</strong> Click the "X" button in the Actions column to mark a player as taken (drafted by anyone). This will strike through the row and label their Sug Rank as "Drafted". Click "Undo" to reverse this.</li>
+        <li><strong>Mark My Team:</strong> Click the "Add" button in the My Team column to add a player to your team. This highlights the row in green. Click "Remove" to remove. When you reach 12 golfers, your draft grade pops up.</li>
+        <li><strong>Event Filter:</strong> Select one or more events from the dropdown (search enabled) to filter to golfers who are more likely than not to play ALL selected events (play chance of 50% or more).</li>
+        <li><strong>View My Team Coverage:</strong> See your team's expected number of golfers and points for every event. Coverage is color-coded: red (&lt;3), yellow (3-5), green (6-7), aqua (8+). "Chance of 6+" is the probability at least six of your golfers tee it up. Includes low-coverage events and suggested players to fill them.</li>
+        <li><strong>Sort and Filter:</strong> Click on column headers to sort the table. The table is initially sorted by Suggested Rank.</li>
+        <li><strong>Toggle R1 Emphasis:</strong> Switch to a mode that blends overall projected rank with R1 projected rank for suggested rankings, helping to prioritize R1 advance rates while considering season-long value.</li>
+        <li><strong>Export Data:</strong> Click the "Export CSV" button to download a CSV file with suggested ADPs and projections, which can be imported into Underdog for drafting assistance. Note: Only undrafted players with an Underdog ID are included in the export.</li>
+      </ul>
+      <p>Use this tool during your draft to track available players, adjust rankings in real-time, and optimize your team selections.</p>
+    </div>
+  </div>
+  <div id="teamModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeTeam()">&times;</span>
+      <h2>My Team Coverage</h2>
+      <div id="teamContent"></div>
+    </div>
+  </div>
+  <div id="gradeModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeGrade()">&times;</span>
+      <h2>Draft Grade</h2>
+      <div id="gradeContent"></div>
+    </div>
+  </div>
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/iframe-resizer/4.3.11/iframeResizer.contentWindow.min.js"></script>
+  <script>
+    // ============================================================================================
+    //  SETTINGS. Projections come from data/projections.json (built by scripts/build_projections.py).
+    //  ADP comes from data/underdog_adp.csv, the Underdog rankings export kept in this repo (no Google Sheet).
+    // ============================================================================================
+    const projectionsUrl = "data/projections.json";
+    const adpUrl = "data/underdog_adp.csv";
+    const COVERAGE_LOW = 3, COVERAGE_TARGET = 6, COVERAGE_EXCELLENT = 8;  // same thresholds as the 2026 tool
+    const FILTER_MIN_PROB = 0.5;
+    const R1_WEIGHT = 0.5;
+    // Names that differ between Underdog and the PGA TOUR logs (left: Underdog, right: logs/projections)
+    const playerAliases = {
+      "eugeniolopezchacarra": "eugeniochacarra",
+      "samstevens": "samuelstevens",
+      "camdavis": "camerondavis",
+      "benjaminjames": "benjames",
+      "zacharybauchou": "zachbauchou",
+      "krisventura": "kristofferventura",
+      "johnkeefer": "johnnykeefer"
+    };
+
+    let table;
+    let tableDataBase = [];
+    let isR1Emphasis = false;
+    let selectedEvents = [];
+    let rounds = {};
+    let allTournaments = [];
+    let currentTitle = 'Overall';
+    let meta = {};
+
+    function nameKey(name) {
+      if (!name) return '';
+      let n = String(name).replace('(a)', '').trim();
+      if (n.includes(',')) { let [last, first] = n.split(','); n = first.trim() + ' ' + last.trim(); }
+      n = n.replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/ß/g, 'ss').replace(/[łŁ]/g, 'l').replace(/đ/g, 'd');
+      n = n.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      n = n.replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, ' ');
+      n = n.replace(/[^a-z]/g, '');
+      return playerAliases[n] || n;
+    }
+    function escapeHtml(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+    function toggleEmphasis() {
+      isR1Emphasis = !isR1Emphasis;
+      buildTable('draftTable', 'totalPts', isR1Emphasis ? 'R1 Emphasis' : 'Overall', true);
+    }
+    // One filter function, registered once (the 2026 tool pushed a new one on every change).
+    $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+      if (settings.nTable.id !== 'draftTable' || selectedEvents.length === 0) return true;
+      let row = table.row(dataIndex).data();
+      return selectedEvents.every(event => row.events[event] && row.events[event].plays >= FILTER_MIN_PROB);
+    });
+    function filterByEvent() {
+      selectedEvents = $('#eventFilter').val() || [];
+      table.draw();
+    }
+    function badges(row) {
+      let b = '';
+      (row.flags || []).forEach(f => {
+        if (f === 'new') b += '<span class="badge new" title="No full PGA TOUR season in 2024-26">NEW</span>';
+        if (f === 'returning') b += '<span class="badge ret" title="Returning from LIV">RET</span>';
+        if (f === 'dpwt') b += '<span class="badge dpwt" title="Big share of starts on the DP World Tour: skip risk at US events">DPWT</span>';
+        if (f === 'liv') b += '<span class="badge liv" title="LIV golfer: majors only">LIV</span>';
+        if (f === 'no-data') b += '<span class="badge nodata" title="No usable 2024-26 history">NO DATA</span>';
+        if (f === 'inactive') b += '<span class="badge inactive" title="Few or no starts in 2026">INACTIVE</span>';
+      });
+      return b;
+    }
+    function statusText(r) {
+      let parts = [];
+      if (r.fedex) parts.push('2026 FedExCup #' + r.fedex);
+      if (r.card) parts.push('2027 card: ' + r.card);
+      if (r.owgr) parts.push('OWGR #' + r.owgr);
+      if (r.country) parts.push(r.country);
+      const tiers = {T1: 'fully exempt', T2: 'Korn Ferry / DP World / Q-School card', T3: 'conditional (101-125)', T4: 'past FedExCup 126-150', T5: 'limited status', T6: 'non-member', LIV: 'LIV'};
+      if (r.tier) parts.push('status: ' + (tiers[r.tier] || r.tier));
+      return parts.join(' &middot; ');
+    }
+    function format(rowData) {
+      let html = '<table class="child-detail" cellpadding="5" cellspacing="0" border="0" style="padding-left:50px;">';
+      html += '<tr><td colspan="5" style="color:#4a5568;">' + statusText(rowData) +
+        (rowData.ppStart != null ? ' &middot; ~' + rowData.ppStart.toFixed(0) + ' pts per start at an average event' : '') +
+        (rowData.adj && rowData.adj.length ? ' &middot; schedule adjustment: ' + rowData.adj.join(', ') : '') + '</td></tr>';
+      if (!rowData.inModel) {
+        html += '<tr><td colspan="5">Not in the projection file (no 2027 status or history found). Projections are 0; edit Tot Proj Pts if you want to rank him.</td></tr>';
+      }
+      Object.keys(rounds).forEach(round => {
+        let hasEvents = false;
+        let roundHtml = '<tr class="rhead"><td>' + round.toUpperCase().replace('ROUND', 'ROUND ') + '</td><td>Proj Plays</td><td>Proj Pts</td><td>Why</td><td>History (2024-26)</td></tr>';
+        rounds[round].forEach(event => {
+          let e = rowData.events[event] || {plays:0, pts:0};
+          if (e.plays > 0.005 || e.hist) {
+            hasEvents = true;
+            roundHtml += '<tr><td>' + event + '</td><td>' + e.plays.toFixed(2) + '</td><td>' + e.pts.toFixed(1) + '</td><td>' + escapeHtml(e.basis || '') + '</td><td>' + escapeHtml(e.hist || '') + '</td></tr>';
+          }
+        });
+        if (hasEvents) {
+          html += roundHtml;
+        }
+      });
+      html += '</table>';
+      return html;
+    }
+    function exportCSV() {
+      let data = table.rows().data().toArray();
+      data.sort((a,b) => (a.suggested_rank || 999999) - (b.suggested_rank || 999999));
+      let csvContent = "id,firstName,lastName,adp,projectedPoints,positionRank,slotName\n";
+      data.forEach(row => {
+        if (row.id && row.suggested !== 9999 && !row.drafted) {
+          let projPtsAvg = row.udProjPts > 0 ? (row.totalPts + row.udProjPts) / 2 : row.totalPts;
+          csvContent += row.id + ',' + row.firstName + ',' + row.lastName + ',' + row.suggested.toFixed(1) + ',' + Math.round(projPtsAvg) + ',,G\n';
+        }
+      });
+      let blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8;'});
+      let url = URL.createObjectURL(blob);
+      let a = document.createElement('a');
+      a.href = url;
+      a.download = 'underdog_pga_export.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    // Probability that at least k of the golfers play (independent play chances).
+    function probAtLeast(probs, k) {
+      let dp = [1];
+      probs.forEach(p => {
+        let next = new Array(dp.length + 1).fill(0);
+        dp.forEach((v, i) => { next[i] += v * (1 - p); next[i + 1] += v * p; });
+        dp = next;
+      });
+      return dp.slice(k).reduce((s, v) => s + v, 0);
+    }
+    function coverageClass(countNum) {
+      if (countNum < COVERAGE_LOW) return 'low';
+      if (countNum < COVERAGE_TARGET) return 'medium';
+      if (countNum < COVERAGE_EXCELLENT) return 'good';
+      return 'excellent';
+    }
+    function showTeamCoverage() {
+      let myPlayers = tableDataBase.filter(d => d.myTeam);
+      let html = '';
+      let lowEvents = [];
+      html += '<p style="font-size:13px;color:#4a5568;">' + myPlayers.length + ' golfers on your team. Expected golfers = sum of each golfer\'s chance to play.</p>';
+      Object.keys(rounds).forEach(round => {
+        html += '<h3>' + round.replace('round', 'Round ') + '</h3>';
+        html += '<table class="display"><thead><tr><th>Event</th><th>Expected # Golfers</th><th>Chance of 6+</th><th>Details</th></tr></thead><tbody>';
+        rounds[round].forEach(event => {
+          let eventPlayers = myPlayers.filter(p => p.events[event] && p.events[event].plays > 0.005);
+          let countNum = eventPlayers.reduce((sum, p) => sum + p.events[event].plays, 0);
+          let p6 = probAtLeast(eventPlayers.map(p => p.events[event].plays), COVERAGE_TARGET);
+          let colorClass = coverageClass(countNum);
+          if (countNum < COVERAGE_TARGET) lowEvents.push(event);
+          let playersHtml = eventPlayers.sort((a, b) => b.events[event].plays - a.events[event].plays)
+            .map(p => p.player + ' (' + p.events[event].plays.toFixed(2) + ' plays, ' + p.events[event].pts.toFixed(1) + ' pts)').join('<br>');
+          html += '<tr><td>' + event + '</td><td class="' + colorClass + '">' + countNum.toFixed(2) + '</td><td>' + Math.round(p6 * 100) + '%</td><td>' + (playersHtml || 'None') + '</td></tr>';
+        });
+        html += '</tbody></table>';
+      });
+      html += '<h3>Events Needing Attention</h3><p>The following events have lower expected coverage (less than ' + COVERAGE_TARGET + ') and may need more priority:<br>' + (lowEvents.join('<br>') || 'None') + '</p>';
+      if (lowEvents.length > 0) {
+        let candidates = tableDataBase.filter(d => !d.drafted && !d.myTeam);
+        candidates.forEach(c => {
+          c.lowPts = lowEvents.reduce((sum, ev) => sum + (c.events[ev] ? c.events[ev].pts : 0), 0);
+          c.lowEventsList = lowEvents.filter(ev => c.events[ev] && c.events[ev].plays >= FILTER_MIN_PROB).join(', ');
+        });
+        candidates.sort((a,b) => b.lowPts - a.lowPts);
+        let topCandidates = candidates.slice(0,10);
+        html += '<h3>Suggested Players to Draft</h3>';
+        html += '<table id="suggestedTable" class="display"><thead><tr><th>Player</th><th>Total Proj Pts in Low Events</th><th>Likely Plays (50%+) in Low Events</th><th>ADP</th><th>Sug Rank</th></tr></thead><tbody>';
+        topCandidates.forEach(c => {
+          let adpDisplay = c.adp === 9999 ? '-' : c.adp.toFixed(1);
+          let sugRankDisplay = c.suggested_rank ? c.suggested_rank : '-';
+          html += '<tr><td>' + c.player + '</td><td>' + c.lowPts.toFixed(1) + '</td><td>' + (c.lowEventsList || '-') + '</td><td>' + adpDisplay + '</td><td>' + sugRankDisplay + '</td></tr>';
+        });
+        html += '</tbody></table>';
+      }
+      document.getElementById('teamContent').innerHTML = html;
+      if (lowEvents.length > 0) {
+        $('#suggestedTable').DataTable({
+          order: [[1, 'desc']],
+          paging: false,
+          searching: false,
+          info: false
+        });
+      }
+      document.getElementById('teamModal').style.display = 'block';
+    }
+    function closeTeam() {
+      document.getElementById('teamModal').style.display = 'none';
+    }
+    function computeAndShowGrade() {
+      let myPlayers = tableDataBase.filter(d => d.myTeam);
+      let lowEvents = [];
+      Object.keys(rounds).forEach(round => {
+        rounds[round].forEach(event => {
+          let eventPlayers = myPlayers.filter(p => p.events[event] && p.events[event].plays > 0);
+          let expectedCount = eventPlayers.reduce((sum, p) => sum + p.events[event].plays, 0);
+          if (expectedCount < COVERAGE_TARGET) lowEvents.push(event);
+        });
+      });
+      let numLow = lowEvents.length;
+      let grade, summary;
+      if (numLow === 0) {
+        grade = 'A';
+        summary = 'Excellent coverage across all events. Your team is well-balanced and minimizes risk.';
+      } else if (numLow <= 2) {
+        grade = 'B';
+        summary = 'Good coverage, with minor gaps in ' + numLow + ' events: ' + lowEvents.join(', ') + '. Consider adding depth in those areas.';
+      } else if (numLow <= 4) {
+        grade = 'C';
+        summary = 'Average coverage, with gaps in ' + numLow + ' events: ' + lowEvents.join(', ') + '. May impact performance in those tournaments.';
+      } else if (numLow <= 6) {
+        grade = 'D';
+        summary = 'Below average, significant gaps in ' + numLow + ' events: ' + lowEvents.join(', ') + '. High risk of underperformance.';
+      } else {
+        grade = 'F';
+        summary = 'Poor coverage, major gaps in ' + numLow + ' events: ' + lowEvents.join(', ') + '. Reconsider team composition.';
+      }
+      let totPts = myPlayers.reduce((s, p) => s + p.totalPts, 0);
+      let r1Low = lowEvents.filter(e => rounds.round1.includes(e)).length;
+      document.getElementById('gradeContent').innerHTML = '<p>Grade: ' + grade + '</p><p>' + summary + '</p>' +
+        '<p style="font-size:13px;color:#4a5568;">Team projected points: ' + Math.round(totPts) + ' &middot; Round 1 events below ' + COVERAGE_TARGET + ' expected golfers: ' + r1Low + ' of ' + rounds.round1.length + '. Open View My Team Coverage for the event-by-event chance of 6+ starters.</p>';
+      document.getElementById('gradeModal').style.display = 'block';
+    }
+    function closeGrade() {
+      document.getElementById('gradeModal').style.display = 'none';
+    }
+    function showNotice(msg) {
+      let el = document.getElementById('dataNotice');
+      el.innerHTML += (el.innerHTML ? '<br>' : '') + msg;
+      el.style.display = 'block';
+    }
+
+    function loadAdp(url) {
+      return new Promise(resolve => {
+        Papa.parse(url + '?v=' + Date.now(), {
+          download: true, header: true, skipEmptyLines: true,
+          complete: res => resolve({rows: res.data}),
+          error: err => {
+            console.error('ADP load error', url, err);
+            resolve({rows: [], failed: true});
+          }
+        });
+      });
+    }
+
+    Promise.all([
+      fetch(projectionsUrl, {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
+      loadAdp(adpUrl)
+    ]).then(([proj, adpRes]) => {
+      meta = proj.meta || {};
+      rounds = proj.rounds;
+      allTournaments = proj.events;
+      document.getElementById('subhead').innerHTML = 'The Scramble ' + (meta.season || '') + ' &middot; projections built ' + (meta.built || '?') +
+        ' from ' + (meta.history_years || []).join('-') + ' logs' + (adpRes.failed ? ' &middot; ADP: not loaded' : ' &middot; ADP: Underdog export (data/underdog_adp.csv)');
+      if (adpRes.failed || !adpRes.rows.length) showNotice('Could not load data/underdog_adp.csv, so no ADP is shown. Make sure that file is in the repo.');
+
+      let adpData = {};
+      adpRes.rows.forEach(row => {
+        if (row.lastName && row.firstName) {
+          let key = nameKey(row.firstName + ' ' + row.lastName);
+          let adp = row.adp === '-' || row.adp === '' ? 9999 : (parseFloat(row.adp) || 9999);
+          if (adpData[key] && adpData[key].adp < adp) return;   // keep the better-ranked duplicate
+          adpData[key] = {
+            adp: adp,
+            ud_proj_pts: parseFloat(row.projectedPoints) || -1,
+            id: row.id,
+            firstName: row.firstName,
+            lastName: row.lastName
+          };
+        }
+      });
+
+      let tableData = [];
+      let usedKeys = new Set();
+      proj.players.forEach(p => {
+        let key = nameKey(p.name);
+        let adpInfo = adpData[key] || {};
+        usedKeys.add(key);
+        let events = {};
+        let rp = {round1: [0, 0], round2: [0, 0], round3: [0, 0], round4: [0, 0]};
+        proj.events.forEach((ev, i) => {
+          events[ev] = {plays: p.p[i], pts: p.x[i], hist: p.h[i], basis: p.b[i]};
+        });
+        Object.keys(rounds).forEach(r => rounds[r].forEach(ev => { rp[r][0] += events[ev].plays; rp[r][1] += events[ev].pts; }));
+        let totalPlays = rp.round1[0] + rp.round2[0] + rp.round3[0] + rp.round4[0];
+        let totalPts = rp.round1[1] + rp.round2[1] + rp.round3[1] + rp.round4[1];
+        let parts = p.name.split(' ');
+        tableData.push({
+          player: p.name, key: key, inModel: true,
+          totalPts: totalPts,
+          totalEvents: totalPlays.toFixed(2),
+          r1Events: rp.round1[0].toFixed(2), r1Pts: rp.round1[1].toFixed(1),
+          r2Events: rp.round2[0].toFixed(2), r2Pts: rp.round2[1].toFixed(1),
+          r3Events: rp.round3[0].toFixed(2), r3Pts: rp.round3[1].toFixed(1),
+          r4Events: rp.round4[0].toFixed(2), r4Pts: rp.round4[1].toFixed(1),
+          adp: adpInfo.adp ?? 9999,
+          udProjPts: adpInfo.ud_proj_pts ?? -1,
+          proj_rank: 0, value: null, suggested: null, suggested_rank: null,
+          events: events,
+          id: adpInfo.id,
+          firstName: adpInfo.firstName || parts[0],
+          lastName: adpInfo.lastName || parts.slice(1).join(' '),
+          flags: p.flags, tier: p.tier, fedex: p.fedex, card: p.card, owgr: p.owgr, country: p.country, ppStart: p.ppStart, adj: p.adj,
+          drafted: false, myTeam: false, overriddenSuggested: false
+        });
+      });
+      // Golfers with a real ADP that the projection file doesn't know: keep them so they can be tracked.
+      let missing = [];
+      Object.entries(adpData).forEach(([key, a]) => {
+        if (usedKeys.has(key) || a.adp === 9999) return;
+        missing.push(a.firstName + ' ' + a.lastName);
+        let events = {};
+        proj.events.forEach(ev => events[ev] = {plays: 0, pts: 0, hist: '', basis: 'not in projection file'});
+        tableData.push({
+          player: a.firstName + ' ' + a.lastName, key: key, inModel: false, totalPts: 0, totalEvents: '0', r1Events: '0', r1Pts: '0', r2Events: '0', r2Pts: '0',
+          r3Events: '0', r3Pts: '0', r4Events: '0', r4Pts: '0', adp: a.adp, udProjPts: a.ud_proj_pts, proj_rank: 0, value: null, suggested: null,
+          suggested_rank: null, events: events, id: a.id, firstName: a.firstName, lastName: a.lastName, flags: ['no-data'],
+          drafted: false, myTeam: false, overriddenSuggested: false
+        });
+      });
+      if (missing.length) {
+        console.log('ADP golfers not in projections:', missing);
+        showNotice(missing.length + ' golfer(s) with an ADP are not in the projection file and show 0 projected points: ' + missing.slice(0, 12).join(', ') + (missing.length > 12 ? ', ...' : '') + '. Add them to data/config/status_2027.csv or player_aliases.csv and rebuild.');
+      }
+      if (tableData.length === 0) {
+        document.getElementById('loading').innerHTML = "No projected data found. Check data/projections.json.";
+        return;
+      }
+      tableDataBase = tableData.slice();
+      // Populate event filter dropdown (built as real DOM groups; the 2026 version appended unbalanced tags)
+      let select = $('#eventFilter');
+      Object.keys(rounds).forEach(round => {
+        let group = $('<optgroup>').attr('label', round.replace('round', 'Round '));
+        rounds[round].forEach(event => {
+          group.append($('<option>').val(event).text(event));
+        });
+        select.append(group);
+      });
+      $('#eventFilter').select2({
+        placeholder: 'Filter Events',
+        allowClear: true,
+        closeOnSelect: false
+      }).on('change', filterByEvent);
+      bindTableEvents();
+      buildTable('draftTable', 'totalPts', 'Overall', true);
+      $('#loading').hide();
+      $('#tableContainer').show();
+    }).catch(err => {
+      console.error(err);
+      document.getElementById('loading').innerHTML = 'Error loading projections (' + escapeHtml(err.message) + '). If you opened index.html straight from your computer, run it through GitHub Pages or a local web server instead.';
+    });
+
+    function buildTable(tableId, ptsKey, title, showAllColumns) {
+      currentTitle = title;
+      let data = tableDataBase.map(row => ({...row}));
+      let overallData = [...data];
+      overallData.sort((a, b) => b.totalPts - a.totalPts);
+      let overallRanks = {};
+      overallData.forEach((d, i) => overallRanks[d.player] = i + 1);
+      let r1Data = [...data];
+      r1Data.sort((a, b) => parseFloat(b.r1Pts) - parseFloat(a.r1Pts));
+      let r1Ranks = {};
+      r1Data.forEach((d, i) => r1Ranks[d.player] = i + 1);
+      const isEmphasis = title === 'R1 Emphasis';
+      data.forEach(d => {
+        const overallRank = overallRanks[d.player];
+        const r1Rank = r1Ranks[d.player];
+        d.proj_rank = isEmphasis ? (1 - R1_WEIGHT) * overallRank + R1_WEIGHT * r1Rank : overallRank;
+      });
+      data.forEach(d => {
+        if (d.adp !== 9999) {
+          d.value = d.adp - d.proj_rank;
+          if (!d.overriddenSuggested) {
+            d.suggested = (d.adp * 2 + d.proj_rank) / 3;
+          }
+        } else {
+          d.value = -99999;
+          d.suggested = 9999;
+        }
+      });
+      let sortable = data.filter(d => d.suggested !== 9999 && !d.drafted).sort((a, b) => a.suggested - b.suggested);
+      data.forEach(d => d.suggested_rank = null);
+      sortable.forEach((d, i) => d.suggested_rank = i + 1);
+      // keep computed ranks on the base rows too (used by the coverage suggestions)
+      let byPlayer = {};
+      data.forEach(d => byPlayer[d.player] = d);
+      tableDataBase.forEach(r => { let d = byPlayer[r.player]; r.suggested_rank = d.suggested_rank; r.proj_rank = d.proj_rank; if (!r.overriddenSuggested) r.suggested = d.suggested; });
+      let columns = [];
+      columns.push({ className: 'dt-control', orderable: false, data: null, defaultContent: '', title: '' });
+      columns.push(
+        {data: "player", render: function(data, type, row) { return type === 'display' ? escapeHtml(data) + badges(row) : data; }, title: "Player"},
+        {data: ptsKey, render: function(data, type) { return type === 'display' ? Math.round(data) : data; }, title: "Proj Pts (" + title + ")"},
+        {data: "totalEvents", render: function(data) { return Math.round(parseFloat(data)); }, title: "Tot Evts"},
+        {data: "r1Events", render: function(data) { return Math.round(parseFloat(data)); }, title: "R1 Evts"},
+        {data: "r1Pts", render: function(data) { return Math.round(parseFloat(data)); }, title: "R1 Pts"},
+        {data: "r2Events", render: function(data) { return Math.round(parseFloat(data)); }, title: "R2 Evts"},
+        {data: "r2Pts", render: function(data) { return Math.round(parseFloat(data)); }, title: "R2 Pts"},
+        {data: "r3Events", render: function(data) { return Math.round(parseFloat(data)); }, title: "R3 Evts"},
+        {data: "r3Pts", render: function(data) { return Math.round(parseFloat(data)); }, title: "R3 Pts"},
+        {data: "r4Events", render: function(data) { return Math.round(parseFloat(data)); }, title: "R4 Evts"},
+        {data: "r4Pts", render: function(data) { return Math.round(parseFloat(data)); }, title: "R4 Pts"},
+        {data: "adp", render: function(data, type) { return type === 'display' ? (data === 9999 ? '-' : data.toFixed(1)) : data; }, title: "ADP"},
+        {data: "udProjPts", render: function(data, type) { return type === 'display' ? (data === -1 ? '-' : Math.round(data)) : data; }, title: "UD Proj Pts"},
+        {data: "proj_rank", title: "Proj Rank"},
+        {data: "value", render: function(data, type) {
+          if (type === 'display') {
+            if (data === -99999) return '-';
+            let val = data.toFixed(1);
+            let color = data > 0 ? 'green' : (data < 0 ? 'red' : 'black');
+            return '<span style="color:' + color + ';">' + val + '</span>';
+          }
+          return data;
+        }, title: "Value Score"},
+        {data: "suggested", render: function(data, type) {
+          if (type === 'display') {
+            if (data === 9999) return '-';
+            return data.toFixed(1);
+          }
+          return data;
+        }, title: "Sug Draft Pick"},
+        {data: "suggested_rank", render: function(data, type, row) {
+          if (type === 'display') {
+            return row.drafted ? 'Drafted' : (data ? data : '-');
+          }
+          return row.drafted ? 999999 : (data || 999999);
+        }, title: "Sug Rank"}
+      );
+      columns.push({
+        title: 'My Team',
+        orderable: false,
+        data: null,
+        render: function (data, type, row) {
+          return row.myTeam ? '<button class="remove-team-btn">Remove</button>' : '<button class="add-team-btn">Add</button>';
+        }
+      });
+      columns.push({
+        title: 'Actions',
+        orderable: false,
+        data: null,
+        render: function (data, type, row) {
+          return row.drafted ? '<button class="undraft-btn">Undo</button>' : '<button class="remove-btn">X</button>';
+        }
+      });
+      let search = table ? table.search() : '';
+      table = $('#' + tableId).DataTable({
+        data: data,
+        columns: columns,
+        pageLength: -1,
+        lengthChange: false,
+        searching: true,
+        search: {search: search},
+        paging: false,
+        order: [[17, "asc"]], // Sug Rank
+        destroy: true,
+        rowCallback: function(row, data) {
+          $(row).toggleClass('drafted', !!data.drafted);
+          $(row).toggleClass('my-team', !!data.myTeam);
+        }
+      });
+    }
+    // Event handlers are bound ONCE on the table element (the 2026 tool re-bound them on every rebuild,
+    // so after a few clicks one click toggled a player several times).
+    function bindTableEvents() {
+      let $t = $('#draftTable');
+      $t.on('click', 'td.dt-control', function () {
+        let tr = $(this).closest('tr');
+        let row = table.row(tr);
+        if (row.child.isShown()) {
+          row.child.hide();
+          tr.removeClass('shown');
+        } else {
+          row.child(format(row.data())).show();
+          tr.addClass('shown');
+        }
+      });
+      $t.on('click', 'button.remove-btn, button.undraft-btn', function () {
+        let rowData = table.row($(this).closest('tr')).data();
+        let idx = tableDataBase.findIndex(r => r.player === rowData.player);
+        if (idx > -1) {
+          tableDataBase[idx].drafted = !tableDataBase[idx].drafted;
+        }
+        buildTable('draftTable', 'totalPts', currentTitle, true);
+      });
+      $t.on('click', 'button.add-team-btn, button.remove-team-btn', function () {
+        let rowData = table.row($(this).closest('tr')).data();
+        let idx = tableDataBase.findIndex(r => r.player === rowData.player);
+        let showGrade = false;
+        if (idx > -1) {
+          let wasMyTeam = tableDataBase[idx].myTeam;
+          tableDataBase[idx].myTeam = !wasMyTeam;
+          if (!wasMyTeam && tableDataBase.filter(d => d.myTeam).length === 12) showGrade = true;
+        }
+        buildTable('draftTable', 'totalPts', currentTitle, true);
+        if (showGrade) computeAndShowGrade();
+      });
+      $t.on('dblclick', 'tbody td', function () {
+        let cell = table.cell(this);
+        if (!cell || !cell.index()) return;
+        let col = cell.index().column;
+        let rowData = table.row(this).data();
+        if (!rowData || rowData.drafted) return;
+        if (![2, 16].includes(col)) return; // Tot Proj Pts, Sug Draft Pick
+        let prop = col === 2 ? 'totalPts' : 'suggested';
+        let oldVal = rowData[prop];
+        $(this).addClass('editing');
+        let input = $('<input type="number" style="width:100%; box-sizing:border-box;" value="' + oldVal + '"/>');
+        $(this).empty().append(input);
+        input.select();
+        let done = false;
+        input.on('blur', function () {
+          if (done) return;
+          done = true;
+          let val = parseFloat(input.val());
+          if (isNaN(val)) {
+            val = oldVal;
+          }
+          let idx = tableDataBase.findIndex(r => r.player === rowData.player);
+          if (idx > -1) {
+            tableDataBase[idx][prop] = val;
+            if (prop === 'suggested') {
+              tableDataBase[idx].overriddenSuggested = true;
+            }
+          }
+          buildTable('draftTable', 'totalPts', currentTitle, true);
+        });
+        input.on('keydown', function (e) {
+          if (e.keyCode === 13) {
+            input.blur();
+          }
+        });
+      });
+    }
+    function showHelp() {
+      document.getElementById('helpModal').style.display = "block";
+    }
+    function closeHelp() {
+      document.getElementById('helpModal').style.display = "none";
+    }
+    window.onclick = function(event) {
+      let helpModal = document.getElementById('helpModal');
+      if (event.target === helpModal) {
+        closeHelp();
+      }
+      let teamModal = document.getElementById('teamModal');
+      if (event.target === teamModal) {
+        closeTeam();
+      }
+      let gradeModal = document.getElementById('gradeModal');
+      if (event.target === gradeModal) {
+        closeGrade();
+      }
+    }
+  </script>
+</body>
+</html>

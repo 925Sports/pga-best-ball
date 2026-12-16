@@ -1,0 +1,201 @@
+rank,player,country,avg_points
+1,Scottie Scheffler,United States,15.23
+2,Rory McIlroy,Northern Ireland,7.33
+3,Cameron Young,United States,6.62
+4,Matt Fitzpatrick,England,6.33
+5,Wyndham Clark,United States,5.61
+6,Jon Rahm,Spain,4.72
+7,Xander Schauffele,United States,4.70
+8,Sam Burns,United States,4.64
+9,Chris Gotterup,United States,4.49
+10,Tommy Fleetwood,England,4.42
+11,J.J. Spaun,United States,4.34
+12,Russell Henley,United States,4.28
+13,Si Woo Kim,South Korea,4.22
+14,Collin Morikawa,United States,4.09
+15,Viktor Hovland,Norway,4.04
+16,Tyrrell Hatton,England,3.97
+17,Jacob Bridgeman,United States,3.87
+18,Justin Rose,England,3.79
+19,Aaron Rai,England,3.65
+20,Michael Brennan,United States,3.64
+21,Ludvig Aberg,Sweden,3.55
+22,Robert MacIntyre,Scotland,3.44
+23,Ryan Gerard,United States,3.39
+24,Ryan Fox,New Zealand,3.32
+25,Joaquin Niemann,Chile,3.30
+26,Alex Noren,Sweden,3.25
+27,Min Woo Lee,Australia,3.13
+28,Tom Kim,South Korea,3.08
+29,Ben Griffin,United States,3.06
+30,Patrick Cantlay,United States,3.01
+31,Hideki Matsuyama,Japan,2.97
+32,Kristoffer Reitan,Norway,2.96
+33,Patrick Reed,United States,2.89
+34,Eugenio Chacarra,Spain,2.78
+35,Michael Thorbjornsen,United States,2.73
+36,Justin Thomas,United States,2.68
+37,Akshay Bhatia,United States,2.62
+38,J.T. Poston,United States,2.57
+39,Marco Penge,England,2.54
+40,Bryson DeChambeau,United States,2.53
+41,Gary Woodland,United States,2.39
+42,Shane Lowry,Ireland,2.37
+43,Adam Scott,Australia,2.36
+44,Sepp Straka,Austria,2.35
+45,Nicolai Hojgaard,Denmark,2.33
+46,Kurt Kitayama,United States,2.33
+47,Harris English,United States,2.20
+48,Bud Cauley,United States,2.16
+49,David Puig,Spain,2.13
+50,Alex Smalley,United States,2.12
+51,Austin Smotherman,United States,2.12
+52,Rickie Fowler,United States,2.09
+53,Jackson Koivun,United States,2.05
+54,Benjamin James,United States,2.05
+55,Lucas Herbert,Australia,2.02
+56,Blades Brown,United States,1.98
+57,Casey Jarvis,South Africa,1.98
+58,Maverick McNealy,United States,1.97
+59,Jake Knapp,United States,1.91
+60,Keith Mitchell,United States,1.90
+61,Matt Wallace,England,1.88
+62,Alex Fitzpatrick,England,1.82
+63,Keegan Bradley,United States,1.80
+64,Jordan Smith,England,1.79
+65,Michael Kim,United States,1.78
+66,Sungjae Im,South Korea,1.75
+67,Ryo Hisatsune,Japan,1.74
+68,Andrew Novak,United States,1.74
+69,Ben Kohles,United States,1.69
+70,Steven Fisk,United States,1.65
+71,Harry Hall,England,1.62
+72,Pierceson Coody,United States,1.61
+73,Corey Conners,Canada,1.59
+74,Daniel Hillier,New Zealand,1.58
+75,Jordan Spieth,United States,1.57
+76,John Keefer,United States,1.56
+77,Brian Harman,United States,1.55
+78,Daniel Berger,United States,1.53
+79,Max Greyserman,United States,1.53
+80,Rasmus Hojgaard,Denmark,1.53
+81,Nicolas Echavarria,Colombia,1.51
+82,Sami Valimaki,Finland,1.48
+83,Max Homa,United States,1.48
+84,Ross Steelman,United States,1.47
+85,Rasmus Neergaard-Petersen,Denmark,1.47
+86,Jacob Skov Olesen,Denmark,1.44
+87,Doug Ghim,United States,1.42
+88,Samuel Stevens,United States,1.41
+89,Ricky Castillo,United States,1.38
+90,Eric Cole,United States,1.37
+91,Sandy Scott,Scotland,1.36
+92,Matt McCarty,United States,1.35
+93,Adrian Meronk,Poland,1.31
+94,Oliver Lindell,Finland,1.30
+95,Chad Ramey,United States,1.30
+96,Jason Day,Australia,1.28
+97,Haotong Li,China,1.27
+98,Tom McKibbin,Northern Ireland,1.27
+99,Hennie Du Plessis,South Africa,1.25
+100,Sahith Theegala,United States,1.24
+101,Beau Hossler,United States,1.24
+102,Jayden Schaper,South Africa,1.24
+103,McClure Meissner,United States,1.22
+104,Thomas Detry,Belgium,1.22
+105,Brooks Koepka,United States,1.21
+106,Keita Nakajima,Japan,1.20
+107,Denny McCarthy,United States,1.17
+108,Chun-an Yu,Taiwan,1.17
+109,Trace Crowe(Oct1996),United States,1.17
+110,Nick Taylor,Canada,1.15
+111,Angel Ayora,Spain,1.14
+112,Christiaan Bezuidenhout,South Africa,1.13
+113,Andy Sullivan,England,1.13
+114,Matti Schmid,Germany,1.12
+115,John Parry,England,1.11
+116,Victor Perez,France,1.11
+117,Thriston Lawrence,South Africa,1.11
+118,Nacho Elvira,Spain,1.11
+119,Chris Kirk,United States,1.11
+120,Joe Dean,England,1.11
+121,Richard Hoey,Philippines,1.11
+122,Sudarshan Yellamaraju,Canada,1.10
+123,Emiliano Grillo,Argentina,1.10
+124,Alvaro Ortiz Becerra,Mexico,1.10
+125,Jackson Suber,United States,1.08
+126,Bernd Wiesberger,Austria,1.08
+127,Stephan Jaeger,Germany,1.07
+128,Andrew Putnam,United States,1.05
+129,Doc Redman,United States,1.05
+130,Kota Kaneko,Japan,1.04
+131,Kevin Roy,United States,1.04
+132,Aldrich Potgieter,South Africa,1.02
+133,Daniel Brown(Oct1994),England,1.02
+134,Zac Blair,United States,1.02
+135,Shaun Norris,South Africa,1.01
+136,Max McGreevy,United States,1.00
+137,Joost Luiten,Netherlands,1.00
+138,Grant Forrest,Scotland,1.00
+139,Kristoffer Ventura,Norway,1.00
+140,Tommy Morrison,United States,0.98
+141,Patrick Rodgers,United States,0.98
+142,Julien-Alexandre Sale,France,0.98
+143,Taylor Pendrith,Canada,0.97
+144,Angel Hidalgo Portillo,Spain,0.97
+145,Zachary Bauchou,United States,0.96
+146,Brandt Snedeker,United States,0.96
+147,JC Ritchie,South Africa,0.96
+148,Seamus Power,Ireland,0.96
+149,Jose Luis Ballester,Spain,0.95
+150,Mikael Lindberg,Sweden,0.95
+151,Chandler Phillips,United States,0.94
+152,Sergio Garcia,Spain,0.94
+153,Davis Thompson,United States,0.93
+154,Scott Vincent,Zimbabwe,0.92
+155,David Lipsky,United States,0.92
+156,Jeff Winther,Denmark,0.92
+157,Davis Riley,United States,0.92
+158,Joakim Lagergren,Sweden,0.92
+159,Chandler Blanchet,United States,0.91
+160,Lee Hodges,United States,0.91
+161,Garrick Higgo,South Africa,0.89
+162,Yuto Katsuragawa,Japan,0.89
+163,Yusaku Hosono,Japan,0.89
+164,Davis Bryant,United States,0.89
+165,Neal Shipley,United States,0.88
+166,Cameron Smith,Australia,0.87
+167,Lucas Glover,United States,0.87
+168,Niklas Norgaard,Denmark,0.86
+169,Austin Hitt,United States,0.86
+170,Martin Couvra,France,0.86
+171,Ewen Ferguson,Scotland,0.86
+172,Francesco Laporta,Italy,0.86
+173,David Ford,United States,0.84
+174,Alistair Docherty,United States,0.84
+175,Mackenzie Hughes,Canada,0.83
+176,Tom Hoge,United States,0.83
+177,Manuel Elvira,Spain,0.82
+178,Elvis Smylie,Australia,0.81
+179,Ian Holt,United States,0.81
+180,Dan Bradbury,England,0.81
+181,Billy Horschel,United States,0.80
+182,Nicolai Von Dellingshausen,Germany,0.79
+183,Calum Hill,Scotland,0.79
+184,Mark Hubbard,United States,0.79
+185,Erik van Rooyen,South Africa,0.78
+186,Marcus Armitage,England,0.78
+187,Yuta Sugiura,Japan,0.78
+188,Cole Sherwood,United States,0.78
+189,Laurie Canter,England,0.78
+190,Taylor Moore,United States,0.78
+191,Frederic LaCroix,France,0.77
+192,William Mouw,United States,0.77
+193,Adrien Dumont de Chassart,Belgium,0.77
+194,Michael Hollick,South Africa,0.77
+195,Matthew Jordan,England,0.74
+196,Lars Van Der Vight,Netherlands,0.74
+197,Adrien Saddier,France,0.74
+198,Carson Young,United States,0.74
+199,Davis Lamb,United States,0.74
+200,Travis Smyth,Australia,0.74
