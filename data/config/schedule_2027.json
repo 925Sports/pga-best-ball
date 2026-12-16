@@ -1,4 +1,4 @@
-{
+
   "season": 2027,
   "notes": "2027 Underdog Scramble events. 'history' = event names as they appear in the pga-tour-data logs (used for each golfer's event history and for the event's scoring level). The Sentry moves to Torrey Pines in the old Farmers week as a full-field event, so it uses Farmers Insurance Open history. kind: full | signature | players | major. qual: column in qualification_2027.csv. field: expected field size (null = median of history). reserved: spots that usually go to golfers outside the draft pool (amateurs, club pros, ceremonial champions, Monday qualifiers). tour_spots/open_spots: limited events only, see README.",
   "rounds": {
@@ -45,7 +45,10 @@
       ],
       "field": 156,
       "reserved": 10,
-      "note": "Same week as the Hero Dubai Desert Classic (DP World Tour)."
+      "note": "Same week as the Hero Dubai Desert Classic (DP World Tour).",
+      "venue": "La Quinta, CA",
+      "lat": 33.66,
+      "lon": -116.27
     },
     "The Sentry": {
       "dates": "Jan 27-30",
@@ -55,7 +58,10 @@
       ],
       "field": null,
       "reserved": 8,
-      "note": "2027: full-field at Torrey Pines (old Farmers week), not the Kapalua Signature event. Uses Farmers history."
+      "note": "2027: full-field at Torrey Pines (old Farmers week), not the Kapalua Signature event. Uses Farmers history.",
+      "venue": "Torrey Pines, San Diego, CA",
+      "lat": 32.9,
+      "lon": -117.25
     },
     "AT&T Pebble Beach Pro-Am": {
       "dates": "Feb 4-7",
@@ -66,7 +72,10 @@
         "AT&T Pebble Beach Pro-Am"
       ],
       "field": 80,
-      "reserved": 1
+      "reserved": 1,
+      "venue": "Pebble Beach, CA",
+      "lat": 36.568,
+      "lon": -121.95
     },
     "WM Phoenix Open": {
       "dates": "Feb 11-14",
@@ -75,7 +84,10 @@
         "WM Phoenix Open"
       ],
       "field": 132,
-      "reserved": 10
+      "reserved": 10,
+      "venue": "TPC Scottsdale, AZ",
+      "lat": 33.64,
+      "lon": -111.91
     },
     "The Genesis Invitational": {
       "dates": "Feb 18-21",
@@ -86,7 +98,10 @@
         "The Genesis Invitational"
       ],
       "field": 72,
-      "reserved": 2
+      "reserved": 2,
+      "venue": "Riviera, Pacific Palisades, CA",
+      "lat": 34.05,
+      "lon": -118.5
     },
     "Cognizant Classic": {
       "dates": "Feb 25-28",
@@ -95,7 +110,10 @@
         "Cognizant Classic in The Palm Beaches"
       ],
       "field": null,
-      "reserved": 8
+      "reserved": 8,
+      "venue": "PGA National, Palm Beach Gardens, FL",
+      "lat": 26.84,
+      "lon": -80.13
     },
     "Cadillac Championship": {
       "dates": "Mar 4-7",
@@ -106,7 +124,10 @@
       ],
       "field": 72,
       "reserved": 1,
-      "note": "Moved to the week before THE PLAYERS (Doral). Only one year of history (2026)."
+      "note": "Moved to the week before THE PLAYERS (Doral). Only one year of history (2026).",
+      "venue": "Doral, Miami, FL",
+      "lat": 25.81,
+      "lon": -80.34
     },
     "The Players Championship": {
       "dates": "Mar 11-14",
@@ -118,7 +139,10 @@
       "field": 120,
       "reserved": 0,
       "tour_spots": 120,
-      "note": "PGA TOUR says the 2027 field is 120 and is filled from the FedExCup list after the Cognizant Classic."
+      "note": "PGA TOUR says the 2027 field is 120 and is filled from the FedExCup list after the Cognizant Classic.",
+      "venue": "TPC Sawgrass, Ponte Vedra Beach, FL",
+      "lat": 30.2,
+      "lon": -81.39
     },
     "Arnold Palmer Invitational": {
       "dates": "Mar 18-21",
@@ -128,7 +152,10 @@
         "Arnold Palmer Invitational presented by Mastercard"
       ],
       "field": 72,
-      "reserved": 2
+      "reserved": 2,
+      "venue": "Bay Hill, Orlando, FL",
+      "lat": 28.46,
+      "lon": -81.51
     },
     "Texas Children's Houston Open": {
       "dates": "Mar 25-28",
@@ -137,7 +164,10 @@
         "Texas Children's Houston Open"
       ],
       "field": null,
-      "reserved": 8
+      "reserved": 8,
+      "venue": "Memorial Park, Houston, TX",
+      "lat": 29.76,
+      "lon": -95.44
     },
     "Valero Texas Open": {
       "dates": "Apr 1-4",
@@ -146,7 +176,10 @@
         "Valero Texas Open"
       ],
       "field": null,
-      "reserved": 8
+      "reserved": 8,
+      "venue": "TPC San Antonio, TX",
+      "lat": 29.62,
+      "lon": -98.47
     },
     "The Masters": {
       "dates": "Apr 8-11",
@@ -161,7 +194,10 @@
         "max_rank": 50,
         "prob": 0.6
       },
-      "note": "OWGR top 50 on Mar 29 and full-point winners still to come; open_spots covers them."
+      "note": "OWGR top 50 on Mar 29 and full-point winners still to come; open_spots covers them.",
+      "venue": "Augusta, GA",
+      "lat": 33.5,
+      "lon": -82.02
     },
     "RBC Heritage": {
       "dates": "Apr 15-18",
@@ -171,7 +207,10 @@
         "RBC Heritage"
       ],
       "field": 72,
-      "reserved": 2
+      "reserved": 2,
+      "venue": "Harbour Town, Hilton Head, SC",
+      "lat": 32.14,
+      "lon": -80.81
     },
     "THE CJ CUP Byron Nelson": {
       "dates": "Apr 29-May 2",
@@ -180,7 +219,10 @@
         "THE CJ CUP Byron Nelson"
       ],
       "field": null,
-      "reserved": 8
+      "reserved": 8,
+      "venue": "TPC Craig Ranch, McKinney, TX",
+      "lat": 33.13,
+      "lon": -96.7
     },
     "Valspar Championship": {
       "dates": "May 6-9",
@@ -190,7 +232,10 @@
       ],
       "field": null,
       "reserved": 8,
-      "note": "Moved from March to May."
+      "note": "Moved from March to May.",
+      "venue": "Innisbrook, Palm Harbor, FL",
+      "lat": 28.1,
+      "lon": -82.76
     },
     "Truist Championship": {
       "dates": "May 13-16",
@@ -201,7 +246,10 @@
         "Wells Fargo Championship"
       ],
       "field": 72,
-      "reserved": 1
+      "reserved": 1,
+      "venue": "Quail Hollow, Charlotte, NC",
+      "lat": 35.11,
+      "lon": -80.85
     },
     "PGA Championship": {
       "dates": "May 20-23",
@@ -216,7 +264,10 @@
         "max_rank": 100,
         "prob": 0.9
       },
-      "note": "PGA of America has not published 2027 exemptions yet; OWGR top 100 usually gets in."
+      "note": "PGA of America has not published 2027 exemptions yet; OWGR top 100 usually gets in.",
+      "venue": "PGA Frisco, Frisco, TX",
+      "lat": 33.15,
+      "lon": -96.85
     },
     "Charles Schwab Challenge": {
       "dates": "May 27-30",
@@ -225,7 +276,10 @@
         "Charles Schwab Challenge"
       ],
       "field": null,
-      "reserved": 8
+      "reserved": 8,
+      "venue": "Colonial, Fort Worth, TX",
+      "lat": 32.72,
+      "lon": -97.38
     },
     "The Memorial Tournament": {
       "dates": "Jun 3-6",
@@ -235,7 +289,10 @@
         "the Memorial Tournament presented by Workday"
       ],
       "field": 72,
-      "reserved": 2
+      "reserved": 2,
+      "venue": "Muirfield Village, Dublin, OH",
+      "lat": 40.14,
+      "lon": -83.16
     },
     "RBC Canadian Open": {
       "dates": "Jun 10-13",
@@ -247,7 +304,10 @@
       "reserved": 10,
       "country_boost": {
         "Canada": 1.3
-      }
+      },
+      "venue": "TPC Toronto, Caledon, ON",
+      "lat": 43.92,
+      "lon": -80.07
     },
     "U.S. Open": {
       "dates": "Jun 17-20",
@@ -262,7 +322,10 @@
         "max_rank": 60,
         "prob": 0.85
       },
-      "note": "USGA exemptions incomplete; about half the field comes through qualifying."
+      "note": "USGA exemptions incomplete; about half the field comes through qualifying.",
+      "venue": "Pebble Beach, CA",
+      "lat": 36.568,
+      "lon": -121.95
     },
     "Travelers Championship": {
       "dates": "Jun 24-27",
@@ -272,7 +335,10 @@
         "Travelers Championship"
       ],
       "field": 72,
-      "reserved": 1
+      "reserved": 1,
+      "venue": "TPC River Highlands, Cromwell, CT",
+      "lat": 41.61,
+      "lon": -72.65
     },
     "John Deere Classic": {
       "dates": "Jul 1-4",
@@ -281,7 +347,10 @@
         "John Deere Classic"
       ],
       "field": 156,
-      "reserved": 10
+      "reserved": 10,
+      "venue": "TPC Deere Run, Silvis, IL",
+      "lat": 41.48,
+      "lon": -90.41
     },
     "Genesis Scottish Open": {
       "dates": "Jul 8-11",
@@ -292,7 +361,10 @@
       ],
       "field": 156,
       "reserved": 72,
-      "note": "Co-sanctioned with the DP World Tour: about half the field goes to DP World Tour members."
+      "note": "Co-sanctioned with the DP World Tour: about half the field goes to DP World Tour members.",
+      "venue": "Renaissance Club, North Berwick, Scotland",
+      "lat": 56.04,
+      "lon": -2.77
     },
     "The Open": {
       "dates": "Jul 15-18",
@@ -306,7 +378,10 @@
       "owgr_likely": {
         "max_rank": 50,
         "prob": 0.8
-      }
+      },
+      "venue": "St Andrews, Scotland",
+      "lat": 56.34,
+      "lon": -2.8
     }
   }
 }
