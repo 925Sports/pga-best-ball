@@ -50,6 +50,40 @@ LIV_SCOTTISH_PLAYED = 0.6        # LIV golfer who played the latest Scottish Ope
 LOCAL_TIE_MAX_MI = 200
 LOCAL_TIE_ODDS = 1.75
 MIN_PTS_PER_START = 15.0
+# ---- Form and course history (Dec 2026 backtest) ---------------------------------------------------------------
+# Points per start at an event = skill + event scoring level + a small, capped form/course adjustment. The adjustment
+# only changes points IF he plays (expected points = play chance x points per start), so it never raises a play chance.
+# Backtest: skill refit on the 3 seasons before each of 2023-26 (cutoff Dec 15, like this build), then predicted every
+# PGA TOUR start Jan-Aug of the next season (17,778 starts; out of sample 2024-26 = 13,129 starts, coefficients from
+# earlier seasons only). Residual = Underdog points - event average - skill.
+#  * Recent form: average residual over his last 7 / 14 / 20 starts. For established golfers (30+ weighted starts) it
+#    adds nothing beyond the skill rating (last-20 coefficient 0.03, se 0.06), because 2026 already counts most. A
+#    small 0.05 x last-20 residual still lowered out-of-sample error a little (helps golfers with thin samples).
+#  * Course history: shrunk average residual at the same course over the 3 seasons in the build
+#    (sum / (starts + 3)). Coefficient 0.18 (se 0.03), stable every season; out-of-sample error drops in each of
+#    2024, 2025 and 2026. The same event at a different course adds nothing once the course is used.
+# Both together (0.15 course, 0.05 form, cap 3) cut out-of-sample squared error by 1.7 (se 0.4) on a base of 636:
+# real, but small. The coefficients are set a bit below the best fit (0.20 / 0.10) on purpose.
+FORM_WINDOW = 20                 # last N starts (all tours in the logs) for recent form
+FORM_COEF = 0.05                 # points per start per point of last-20 residual vs skill
+COURSE_COEF = 0.15               # points per start per point of shrunk course residual
+COURSE_SHRINK = 3.0              # starts of "average" blended into his course record
+FORM_COURSE_CAP = 3.0            # the adjustment never moves points per start by more than +/- 3.0
+MIN_FIELD_FOR_RESID = 20         # skip tiny-field events when measuring residuals
+# Course of each 2027 event, matched to the final-round course in the logs. Events not listed use the course their
+# history event was played on most recently. Rotating majors are listed so last year's venue is not used.
+EVENT_COURSE = {'U.S. Open': 'pebble beach', 'The Open': 'st andrews old', 'PGA Championship': 'pga frisco',
+                'The Sentry': 'torrey south', 'Truist Championship': 'quail hollow', 'Cadillac Championship': 'doral',
+                'The Genesis Invitational': 'riviera'}
+COURSE_RULES = [('sawgrass', 'tpc sawgrass'), ('torrey pines.*south', 'torrey south'), ('torrey pines.*north', 'torrey north'),
+                ('pebble beach', 'pebble beach'), (r'old course|st\.? andrews links', 'st andrews old'), ('augusta', 'augusta'),
+                ('riviera', 'riviera'), ('pga national.*champion', 'pga national champion'), ('copperhead|innisbrook', 'innisbrook'),
+                ('muirfield village', 'muirfield village'), ('river highlands', 'river highlands'), ('craig ranch', 'craig ranch'),
+                ('memorial park', 'memorial park'), ('tpc toronto|osprey valley', 'tpc toronto'), ('renaissance', 'renaissance'),
+                ('doral|blue monster', 'doral'), ('colonial', 'colonial'), ('deere run', 'deere run'), ('harbour town', 'harbour town'),
+                ('bay hill', 'bay hill'), ('tpc scottsdale', 'tpc scottsdale'), ('tpc san antonio|oaks course', 'tpc san antonio'),
+                ('stadium course|pete dye stadium', 'pga west stadium'), ('quail hollow', 'quail hollow'),
+                ('pga frisco|fields ranch', 'pga frisco')]
 # ---- Full-field choice model (Dec 2026 deep dive, tested on 2025 and 2026 out of sample) -------------------------
 # Who plays a full-field event depends mostly on status. Measured on the 2024-26 logs, golfers in the Signature tier
 # started 46% of the full-field Scramble events they could enter, exempt non-Signature members 83%. Event by event the
@@ -176,7 +210,7 @@ def ud_finish_pts(pos):
 # ----------------------------------------------------------------------------------------------
 LOG_COLS = ['tour', 'year', 'event_completed', 'event_name', 'player_name', 'dg_id', 'fin_text', 'round_num',
             'eagles_or_better', 'birdies', 'pars', 'bogies', 'doubles_or_worse', 'dfs_hole_score_pts',
-            'dfs_hole_in_one_pts']
+            'dfs_hole_in_one_pts', 'course_name']
 
 
 def get_log(path_or_url):
@@ -308,6 +342,63 @@ def per_start(logs):
     # Co-sanctioned events can appear in two tour files: keep the PGA copy.
     s = s.sort_values('tour', key=lambda c: c.ne('pga')).drop_duplicates(['dg_id', 'year', 'event_name'])
     return s
+
+
+def course_key(c):
+    t = str(c).lower()
+    for pat, k in COURSE_RULES:
+        if re.search(pat, t):
+            return k
+    t = re.sub(r'\(.*?\)', ' ', t)
+    t = re.sub(r'\b(the|golf|club|course|gc|cc|country|links|resort|and)\b', ' ', t)
+    return re.sub(r'[^a-z0-9]+', ' ', t).strip()
+
+
+def event_courses(logs):
+    """(tour, year, event_name) -> course key of the course most of the field played in the final round."""
+    if 'course_name' not in logs.columns:
+        return {}
+    d = logs[logs['event_name'].notna() & logs['course_name'].notna()].copy()
+    d['tour'] = d['tour'].astype(str).str.lower()
+    d['round_num'] = pd.to_numeric(d['round_num'], errors='coerce')
+    d = d[d['round_num'].notna()]
+    d['year'] = d['year'].astype(int)
+    mx = d.groupby(['tour', 'year', 'event_name'])['round_num'].transform('max')
+    last = d[d['round_num'] == mx].groupby(['tour', 'year', 'event_name'])['course_name'].agg(lambda x: x.mode().iloc[0])
+    return {k: course_key(v) for k, v in last.items()}
+
+
+def form_course(starts, a, b, logs, events, ecfg):
+    """Per (dg_id, 2027 event) points-per-start adjustment from recent form and course history (capped)."""
+    ec = event_courses(logs)
+    s = starts[starts['dg_id'].isin(a.index) & starts['ev_key'].isin(b.index)].copy()
+    s['n_field'] = s.groupby('ev_key')['dg_id'].transform('size')
+    s = s[s['n_field'] >= MIN_FIELD_FOR_RESID]
+    s['r'] = s['ud_pts'] - s['ev_key'].map(b) - s['dg_id'].map(a)
+    s['ck'] = [ec.get((t, y, e)) for t, y, e in zip(s['tour'], s['year'], s['event_name'])]
+    s = s.sort_values('date')
+    form = s.groupby('dg_id').tail(FORM_WINDOW).groupby('dg_id')['r'].agg(['mean', 'count'])
+    crs = s[s['ck'].notna()].groupby(['dg_id', 'ck'])['r'].agg(['sum', 'count'])
+    ev_ck = {}
+    for ev in events:
+        k = ecfg[ev].get('course_key') or EVENT_COURSE.get(ev)
+        if not k:
+            yrs = [(y, ck) for (t, y, e), ck in ec.items() if t == 'pga' and e in ecfg[ev]['history']]
+            k = max(yrs)[1] if yrs else None
+        ev_ck[ev] = k
+    adj, info = {}, {}
+    for dg in a.index:
+        f = float(form['mean'].get(dg, 0.0)) if dg in form.index else 0.0
+        for ev in events:
+            k = ev_ck[ev]
+            cs, cn = (float(crs.loc[(dg, k), 'sum']), int(crs.loc[(dg, k), 'count'])) if k and (dg, k) in crs.index else (0.0, 0)
+            c = cs / (cn + COURSE_SHRINK)
+            v = max(-FORM_COURSE_CAP, min(FORM_COURSE_CAP, COURSE_COEF * c + FORM_COEF * f))
+            if v:
+                adj[(dg, ev)] = v
+            if cn:
+                info[(dg, ev)] = (cn, cs / cn)
+    return adj, info, ev_ck, form
 
 
 def fit_skill(starts, iters=40):
@@ -456,6 +547,11 @@ def main():
     print('Fitting skill model ...')
     a, b, wstarts = fit_skill(starts)
     print('  players rated:', len(a), ' PGA regulars (10+ 2026 starts):', len(pga_regulars))
+    FC, FC_INFO, EV_COURSE, FORM = form_course(starts.assign(ev_key=starts['ev_key']), a, b, logs, events, ecfg)
+    print('Form / course history: course of each 2027 event:', EV_COURSE)
+    _fcv = np.array(list(FC.values())) if FC else np.zeros(1)
+    print('  %d golfer-event adjustments, median |adj| %.2f, %.1f%% at the +/-%.1f cap' % (
+        len(FC), float(np.median(np.abs(_fcv))), 100 * float(np.mean(np.abs(_fcv) >= FORM_COURSE_CAP - 1e-9)), FORM_COURSE_CAP))
 
     # ---- event scoring level B_e for each 2027 event (mean of its event-year effects)
     B = {}
@@ -990,14 +1086,16 @@ def main():
     # ---- output
     out_players = []
     for p in P:
-        probs, pts, hist, basis, lt, hist5 = [], [], [], [], {}, []
+        probs, pts, hist, basis, lt, hist5, fc = [], [], [], [], {}, [], []
         for i, ev in enumerate(events):
             v, bs = prob.get((p['key'], ev), (0.0, ''))
             if (p['key'], ev) in TIE:
                 lt[str(i)] = TIE[(p['key'], ev)][1]
             if tie_used.get((p['key'], ev), 1.0) > 1.0 and bs.startswith('full field'):
                 bs += ' + local tie'
-            per = max(MIN_PTS_PER_START, p['skill'] + B[ev])
+            fca = FC.get((p['dg'], ev), 0.0) if p['dg'] is not None else 0.0
+            per = max(MIN_PTS_PER_START, p['skill'] + B[ev] + fca)
+            fc.append(round(fca, 1))
             probs.append(round(v, 3))
             pts.append(round(v * per, 1))
             h = ev_years(p['dg'], ev) if p['dg'] is not None else {}
@@ -1012,7 +1110,9 @@ def main():
             'tier': p['tier'], 'fedex': p['fedex'], 'card': p['card'], 'owgr': p['owgr'], 'country': p['country'],
             'flags': p['flags'], 'ppStart': round(p['skill'] + float(np.mean(list(B.values()))), 1),
             'adj': p['adj'], 'skill': round(p['skill'], 1), 'nStarts': round(p['n_w'], 1), 'euroShare': round(p['euro_share'], 2),
-            'p': probs, 'x': pts, 'h': hist, 'b': basis, 'h5': hist5, **({'lt': lt} if lt else {})})
+            'p': probs, 'x': pts, 'h': hist, 'b': basis, 'h5': hist5, **({'lt': lt} if lt else {}),
+            **({'fc': fc} if any(fc) else {}),
+            **({'form': round(float(FORM.loc[p['dg'], 'mean']), 1)} if p['dg'] is not None and p['dg'] in FORM.index else {})})
     out_players.sort(key=lambda r: -sum(r['x']))
     meta = {
         'season': sched['season'], 'built': datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
@@ -1027,6 +1127,8 @@ def main():
         'scoring': 'Underdog 2027: hole scores + bogey-free rounds + estimated consecutive birdie/bogey bonuses + finish points',
         'event_level': {ev: round(B[ev], 1) for ev in events},
         'field': {ev: ecfg[ev]['field'] for ev in events},
+        'form_course': {'form_window': FORM_WINDOW, 'form_coef': FORM_COEF, 'course_coef': COURSE_COEF,
+                        'course_shrink': COURSE_SHRINK, 'cap_pts_per_start': FORM_COURSE_CAP, 'event_course': EV_COURSE},
         'local_ties': {'max_miles': LOCAL_TIE_MAX_MI, 'odds': LOCAL_TIE_ODDS,
                        'golfers_with_locations': len(ties), 'pairs_within_max': len(TIE), 'bumped': len(tie_used)},
         'venues': {ev: ecfg[ev].get('venue', '') for ev in events},
