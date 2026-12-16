@@ -109,6 +109,22 @@
     #draftTable table.child-detail td { padding: 6px 10px; text-align: left; font-weight: 400; color: var(--text); white-space: normal; border-left: none; font-size: 12px; border-bottom: 1px solid var(--line-2); }
     #draftTable table.child-detail tr.rhead td { font-weight: 700; background: #f7fafc; color: #4a5568; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
 
+    /* Chance to play (expanded rows + coverage) */
+    .chance { display: inline-block; min-width: 46px; text-align: center; font-weight: 700; font-size: 11.5px; line-height: 1.2; padding: 3px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+    .chance.hi { background: #d1fae5; color: #065f46; }
+    .chance.med { background: #fef3c7; color: #92400e; }
+    .chance.lo { background: #fee2e2; color: #9b2c2c; }
+    .chance.none { background: #edf2f7; color: #a0aec0; }
+    .chance-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 11.5px; color: #4a5568; }
+    .chance-key .chance { min-width: 0; font-weight: 600; }
+    .chance-key .k-label { font-weight: 700; color: var(--ink); text-transform: uppercase; letter-spacing: .04em; font-size: 10.5px; }
+    .badge.local { background: var(--blue-soft); color: var(--blue-dark); border: 1px solid #bfd3ea; margin-left: 0; margin-right: 4px; }
+    .badge.local.off { background: #fff; color: var(--muted); border-color: var(--line); }
+    .tie-note { color: #4a5568; font-size: 11.5px; }
+    #draftTable table.child-detail tr.dim td { color: #a0aec0; }
+    #draftTable table.child-detail td.c-chance { text-align: center; width: 72px; }
+    #teamContent .chance { min-width: 40px; padding: 1px 6px; font-size: 11px; margin-left: 4px; }
+
     /* Modals */
     .modal { display: none; position: fixed; z-index: 1000; inset: 0; width: 100%; height: 100%; overflow: auto; background: rgba(15,23,42,.55); padding: 40px 12px; }
     .modal-content { background: #fff; margin: 0 auto; padding: 24px 26px; width: 100%; max-width: 640px; border-radius: 16px; box-shadow: 0 20px 50px rgba(15,23,42,.3); border: none; line-height: 1.55; }
@@ -154,6 +170,13 @@
       .modal { padding: 12px 8px; }
       .modal-content { padding: 18px 16px; }
       #teamContent { overflow-x: auto; }
+      /* expanded player: keep the event list on screen instead of swiping sideways; hide the history column */
+      #draftTable table.child-detail { position: sticky; left: 0; width: calc(100vw - 24px) !important; max-width: calc(100vw - 24px); }
+      #draftTable table.child-detail td { padding: 6px 6px; font-size: 11.5px; }
+      #draftTable table.child-detail tr:not(:first-child):not(:nth-child(2)) td:nth-child(5) { display: none; }
+      #draftTable table.child-detail td.c-chance { width: 56px; }
+      .chance { min-width: 40px; padding: 3px 6px; }
+      .tie-note { font-size: 11px; }
     }
   </style>
 </head>
@@ -215,12 +238,13 @@
         <li><strong>Expected points = chance to play x points per start</strong>, added up by event, round and season. "Evts" columns are expected starts (the sum of the play chances).</li>
         <li><strong>Points per start</strong> use Underdog 2027 scoring (holes, bogey-free rounds, estimated consecutive birdie/bogey bonuses, finish points) from the 2024-2026 PGA TOUR, DP World Tour, Korn Ferry and LIV logs, weighted toward 2026 and adjusted for how easy or hard each event plays.</li>
         <li><strong>Chance to play</strong> comes from each golfer's 2027 status (FedExCup finish, Korn Ferry / DP World / Q-School cards), qualification for the Signature events, THE PLAYERS and majors, his usual schedule and his history at that event. Field sizes are respected, so lower-status golfers lose starts when fields fill up.</li>
+        <li><strong>Local ties:</strong> <span class="badge local">LOCAL</span> marks an event within 200 miles of where a golfer lives, was born, went to college or plays from. In 2024-26, golfers teed it up near home a bit more often than their usual schedule predicted, so full-field events near home get a small boost. The boost shrinks when he has a long record at that event, and it never changes Signature events, THE PLAYERS, majors, LIV golfers or announced fields. A gray badge means the tie is shown for reference only.</li>
         <li><strong>Badges:</strong> <span class="badge new">NEW</span> no full PGA TOUR season in 2024-26 (rookie baseline or other-tour data), <span class="badge ret">RET</span> returning from LIV, <span class="badge dpwt">DPWT</span> plays a big share of his golf on the DP World Tour (skip risk), <span class="badge liv">LIV</span> majors only, <span class="badge nodata">NO DATA</span> no usable history.</li>
       </ul>
       <h3>How to Use:</h3>
       <ul>
         <li><strong>Search for Players:</strong> Use the search bar at the top to filter players by name.</li>
-        <li><strong>View Details:</strong> Click the + icon next to a player's name to see each event's play chance, projected points, the reason for the play chance, and his recent finishes there.</li>
+        <li><strong>View Details:</strong> Click the + icon next to a player's name to see his chance to play every Scramble event, projected points, the reason for the chance, and his recent finishes there. Chances are color-coded: <span class="chance hi">High 70%+</span> <span class="chance med">Medium 35-69%</span> <span class="chance lo">Low 5-34%</span> <span class="chance none">Unlikely &lt;5%</span>.</li>
         <li><strong>Edit Projections:</strong> Double-click on cells in the "Tot Proj Pts" or "Sug Draft Pick" columns to edit values. Press Enter or click away to save changes. Note: Edits to "Sug Draft Pick" will persist and affect the suggested rank.</li>
         <li><strong>Mark as Taken:</strong> Click the "X" button in the Actions column to mark a player as taken (drafted by anyone). This will strike through the row and label their Sug Rank as "Drafted". Click "Undo" to reverse this.</li>
         <li><strong>Mark My Team:</strong> Click the "Add" button in the My Team column to add a player to your team. This highlights the row in green. Click "Remove" to remove. When you reach 12 golfers, your draft grade pops up.</li>
@@ -337,22 +361,46 @@
       if (r.tier) parts.push('status: ' + (tiers[r.tier] || r.tier));
       return parts.join(' &middot; ');
     }
+    // Chance-to-play color key: High 70%+, Medium 35-69%, Low 5-34%, Unlikely under 5%
+    const CHANCE_HIGH = 0.70, CHANCE_MED = 0.35, CHANCE_LOW = 0.05;
+    function chanceClass(p) { return p >= CHANCE_HIGH ? 'hi' : p >= CHANCE_MED ? 'med' : p >= CHANCE_LOW ? 'lo' : 'none'; }
+    function chancePill(p) {
+      p = p || 0;
+      let pct = Math.round(p * 100);
+      let txt = (p > 0 && pct === 0) ? '<1%' : pct + '%';
+      return '<span class="chance ' + chanceClass(p) + '" title="Chance to play">' + txt + '</span>';
+    }
+    function chanceKeyHtml() {
+      return '<div class="chance-key"><span class="k-label">Chance to play</span>' +
+        '<span class="chance hi">High 70%+</span><span class="chance med">Medium 35-69%</span>' +
+        '<span class="chance lo">Low 5-34%</span><span class="chance none">Unlikely &lt;5%</span>' +
+        '<span><span class="badge local">LOCAL</span>home, birthplace, college or base within 200 miles</span></div>';
+    }
+    function tieHtml(e) {
+      if (!e.lt) return '';
+      let applied = /local tie/.test(e.basis || '');
+      let tip = applied ? 'Local tie: nudged his chance up (smaller when he has a long record at this event)'
+                        : 'Local tie: shown for reference; not used here (qualification event, field already set, or LIV)';
+      return '<div class="tie-note" title="' + tip + '"><span class="badge local' + (applied ? '' : ' off') + '">LOCAL</span>' + escapeHtml(e.lt) + '</div>';
+    }
     function format(rowData) {
       let html = '<table class="child-detail" cellpadding="5" cellspacing="0" border="0" style="padding-left:50px;">';
       html += '<tr><td colspan="5" style="color:#4a5568;">' + statusText(rowData) +
         (rowData.ppStart != null ? ' &middot; ~' + rowData.ppStart.toFixed(0) + ' pts per start at an average event' : '') +
         (rowData.adj && rowData.adj.length ? ' &middot; schedule adjustment: ' + rowData.adj.join(', ') : '') + '</td></tr>';
+      html += '<tr><td colspan="5">' + chanceKeyHtml() + '</td></tr>';
       if (!rowData.inModel) {
         html += '<tr><td colspan="5">Not in the projection file (no 2027 status or history found). Projections are 0; edit Tot Proj Pts if you want to rank him.</td></tr>';
       }
       Object.keys(rounds).forEach(round => {
         let hasEvents = false;
-        let roundHtml = '<tr class="rhead"><td>' + round.toUpperCase().replace('ROUND', 'ROUND ') + '</td><td>Proj Plays</td><td>Proj Pts</td><td>Why</td><td>History (2024-26)</td></tr>';
+        let roundHtml = '<tr class="rhead"><td>' + round.toUpperCase().replace('ROUND', 'ROUND ') + '</td><td style="text-align:center;">Chance</td><td>Proj Pts</td><td>Why</td><td>History (2024-26)</td></tr>';
         rounds[round].forEach(event => {
           let e = rowData.events[event] || {plays:0, pts:0};
-          if (e.plays > 0.005 || e.hist) {
+          if (rowData.inModel) {
             hasEvents = true;
-            roundHtml += '<tr><td>' + event + '</td><td>' + e.plays.toFixed(2) + '</td><td>' + e.pts.toFixed(1) + '</td><td>' + escapeHtml(e.basis || '') + '</td><td>' + escapeHtml(e.hist || '') + '</td></tr>';
+            let why = escapeHtml((e.basis || '').replace(' + local tie', '')) + tieHtml(e);
+            roundHtml += '<tr' + (e.plays < CHANCE_LOW ? ' class="dim"' : '') + '><td>' + event + '</td><td class="c-chance">' + chancePill(e.plays) + '</td><td>' + e.pts.toFixed(1) + '</td><td>' + why + '</td><td>' + escapeHtml(e.hist || '') + '</td></tr>';
           }
         });
         if (hasEvents) {
@@ -400,7 +448,7 @@
       let myPlayers = tableDataBase.filter(d => d.myTeam);
       let html = '';
       let lowEvents = [];
-      html += '<p style="font-size:13px;color:#4a5568;">' + myPlayers.length + ' golfers on your team. Expected golfers = sum of each golfer\'s chance to play.</p>';
+      html += '<p style="font-size:13px;color:#4a5568;">' + myPlayers.length + ' golfers on your team. Expected golfers = sum of each golfer\'s chance to play.</p>' + chanceKeyHtml();
       Object.keys(rounds).forEach(round => {
         html += '<h3>' + round.replace('round', 'Round ') + '</h3>';
         html += '<table class="display"><thead><tr><th>Event</th><th>Expected # Golfers</th><th>Chance of 6+</th><th>Details</th></tr></thead><tbody>';
@@ -411,7 +459,7 @@
           let colorClass = coverageClass(countNum);
           if (countNum < COVERAGE_TARGET) lowEvents.push(event);
           let playersHtml = eventPlayers.sort((a, b) => b.events[event].plays - a.events[event].plays)
-            .map(p => p.player + ' (' + p.events[event].plays.toFixed(2) + ' plays, ' + p.events[event].pts.toFixed(1) + ' pts)').join('<br>');
+            .map(p => p.player + chancePill(p.events[event].plays) + ' <span style="color:#718096;">' + p.events[event].pts.toFixed(1) + ' pts</span>' + (p.events[event].lt && /local tie/.test(p.events[event].basis || '') ? ' <span class="badge local" title="' + escapeHtml(p.events[event].lt) + '">LOCAL</span>' : '')).join('<br>');
           html += '<tr><td>' + event + '</td><td class="' + colorClass + '">' + countNum.toFixed(2) + '</td><td>' + Math.round(p6 * 100) + '%</td><td>' + (playersHtml || 'None') + '</td></tr>';
         });
         html += '</tbody></table>';
@@ -540,7 +588,7 @@
         let events = {};
         let rp = {round1: [0, 0], round2: [0, 0], round3: [0, 0], round4: [0, 0]};
         proj.events.forEach((ev, i) => {
-          events[ev] = {plays: p.p[i], pts: p.x[i], hist: p.h[i], basis: p.b[i]};
+          events[ev] = {plays: p.p[i], pts: p.x[i], hist: p.h[i], basis: p.b[i], lt: p.lt ? (p.lt[i] || '') : ''};
         });
         Object.keys(rounds).forEach(r => rounds[r].forEach(ev => { rp[r][0] += events[ev].plays; rp[r][1] += events[ev].pts; }));
         let totalPlays = rp.round1[0] + rp.round2[0] + rp.round3[0] + rp.round4[0];
