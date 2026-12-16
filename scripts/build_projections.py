@@ -138,6 +138,46 @@ def get_log(path_or_url):
                        encoding='utf-8-sig', encoding_errors='replace')
 
 
+# Five-year event history shown in the player breakdown (display only; the model still uses HISTORY_YEARS).
+DISPLAY_HISTORY_YEARS = [2022, 2023, 2024, 2025, 2026]
+# Older sponsor / log names of the same event, used only for the five-year display history.
+DISPLAY_HISTORY_ALIASES = {
+    'Cognizant Classic in The Palm Beaches': ['The Honda Classic'],
+    "Texas Children's Houston Open": ['Cadence Bank Houston Open'],
+    'THE CJ CUP Byron Nelson': ['AT&T Byron Nelson'],
+    'Masters Tournament': ['The Masters'],
+}
+
+
+def load_display_history(logs_dir, download):
+    """PGA TOUR results 2022-2026 for the player breakdown. Returns (played, held, years_loaded).
+    played: (dg_id, log event name) -> {year: fin_text}; held: log event name -> set of years it was played."""
+    played, held, years_loaded = {}, {}, []
+    for y in DISPLAY_HISTORY_YEARS:
+        fn = 'pga_tour_player_logs_%d_PGA.csv' % y
+        local = os.path.join(logs_dir, fn) if logs_dir else None
+        if local and os.path.exists(local):
+            src = local
+        elif download:
+            src = RAW + fn
+        else:
+            print('  missing', fn, file=sys.stderr)
+            continue
+        try:
+            d = pd.read_csv(src, usecols=['event_name', 'dg_id', 'fin_text'], low_memory=False,
+                            encoding='utf-8-sig', encoding_errors='replace')
+        except Exception as ex:
+            print('  display history not loaded:', fn, ex, file=sys.stderr)
+            continue
+        d = d[d['dg_id'].notna() & d['event_name'].notna()]
+        years_loaded.append(y)
+        for ev, dg, fin in zip(d['event_name'], d['dg_id'].astype(int), d['fin_text']):
+            held.setdefault(ev, set()).add(y)
+            played.setdefault((dg, ev), {})[y] = str(fin).strip()
+        print('  display history loaded %-32s %7d rows' % (fn, len(d)))
+    return played, held, years_loaded
+
+
 def load_logs(logs_dir, download):
     frames = []
     for y in HISTORY_YEARS:
@@ -659,10 +699,47 @@ def main():
             continue
         prob[(kk, ev)] = (float(r['prob']), 'override: ' + r.get('source', ''))
 
+    # ---- five-year display history (2022-2026), separate from the 2024-26 model history
+    print('Loading five-year display history ...')
+    dplayed, dheld, dyears = load_display_history(args.logs_dir, args.download)
+
+    def display_names(ev):
+        names = []
+        for h in ecfg[ev]['history']:
+            names.append(h)
+            names.extend(DISPLAY_HISTORY_ALIASES.get(h, []))
+        return names
+
+    held_codes = {}   # ev -> string of 5 chars, '1' if the event was played that year ('?' if that year's log did not load)
+    for ev in events:
+        code = ''
+        for y in DISPLAY_HISTORY_YEARS:
+            if y not in dyears:
+                code += '?'
+            else:
+                code += '1' if any(y in dheld.get(n, ()) for n in display_names(ev)) else '0'
+        held_codes[ev] = code
+
+    def display_hist(dg, ev):
+        """5 chars/results joined by '|': fin_text if he started, '-' if not, '' if the event was not held that year."""
+        res = {}
+        if dg is not None:
+            for n in display_names(ev):
+                res.update(dplayed.get((dg, n), {}))
+        out = []
+        for i, y in enumerate(DISPLAY_HISTORY_YEARS):
+            if held_codes[ev][i] != '1':
+                out.append('')
+            elif y in res:
+                out.append(res[y].replace('|', ''))
+            else:
+                out.append('-')
+        return '|'.join(out)
+
     # ---- output
     out_players = []
     for p in P:
-        probs, pts, hist, basis, lt = [], [], [], [], {}
+        probs, pts, hist, basis, lt, hist5 = [], [], [], [], {}, []
         for i, ev in enumerate(events):
             v, bs = prob.get((p['key'], ev), (0.0, ''))
             if (p['key'], ev) in TIE:
@@ -674,6 +751,7 @@ def main():
             pts.append(round(v * per, 1))
             h = ev_years(p['dg'], ev) if p['dg'] is not None else {}
             hist.append(' '.join("'%d %s" % (y % 100, h[y][0]) for y in sorted(h)))
+            hist5.append(display_hist(p['dg'], ev))
             basis.append(bs)
         tot = sum(pts)
         if tot <= 0 and p['adp'] is None:
@@ -683,11 +761,12 @@ def main():
             'tier': p['tier'], 'fedex': p['fedex'], 'card': p['card'], 'owgr': p['owgr'], 'country': p['country'],
             'flags': p['flags'], 'ppStart': round(p['skill'] + float(np.mean(list(B.values()))), 1),
             'adj': p['adj'], 'skill': round(p['skill'], 1), 'nStarts': round(p['n_w'], 1), 'euroShare': round(p['euro_share'], 2),
-            'p': probs, 'x': pts, 'h': hist, 'b': basis, **({'lt': lt} if lt else {})})
+            'p': probs, 'x': pts, 'h': hist, 'b': basis, 'h5': hist5, **({'lt': lt} if lt else {})})
     out_players.sort(key=lambda r: -sum(r['x']))
     meta = {
         'season': sched['season'], 'built': datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
         'history_years': HISTORY_YEARS, 'year_weights': YEAR_WEIGHT,
+        'display_history_years': DISPLAY_HISTORY_YEARS, 'display_history_held': held_codes,
         'rookie_rates': {k: round(v, 3) for k, v in ROOKIE_RATE.items()}, 'field_note': field_note,
         'scoring': 'Underdog 2027: hole scores + bogey-free rounds + estimated consecutive birdie/bogey bonuses + finish points',
         'event_level': {ev: round(B[ev], 1) for ev in events},
