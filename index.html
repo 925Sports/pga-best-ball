@@ -516,8 +516,16 @@
     }
     // Why column wording for Signature events, THE PLAYERS and majors: event type + qualification status.
     // Uses the existing basis text only; the chance percentages are not changed.
+    function memberOverrideWhy(basis, plays) {
+      let text = String(basis || '').replace(/^override:\s*/i, '');
+      if (/out for the entire 2027|spinal|surgery|injur/i.test(text)) return 'Out for the 2027 season';
+      if ((plays || 0) >= 0.5) return 'Announced commitment';
+      if (/dubai|same week|opposite/i.test(text)) return 'Playing elsewhere that week';
+      return 'Schedule update';
+    }
     function whyText(event, e) {
       let basis = (e.basis || '').replace(' + local tie', '');
+      if (/^override:/i.test(basis)) return memberOverrideWhy(basis, e.plays);
       let kind = eventKinds[event];
       let label = kind === 'signature' ? 'Signature Event' : kind === 'players' ? 'THE PLAYERS' : kind === 'major' ? 'Major' : null;
       if (!label) return basis;
@@ -538,7 +546,7 @@
       return out;
     }
     function yearCell(v, known) {
-      if (!known) return '<span class="nostart" title="Not in the projection file yet">&middot;</span>';
+      if (!known) return '<span class="nostart" title="History not available">&middot;</span>';
       if (v === '') return '<span class="notheld" title="Event not held this year">n/h</span>';
       if (v === '-') return '<span class="nostart" title="Could have played, did not start">&ndash;</span>';
       if (v === '~') return '<span class="noelig" title="Could not have played: not on the PGA TOUR at the time or not eligible for this event that year">n/e</span>';
@@ -573,10 +581,10 @@
         (rowData.adj && rowData.adj.length ? ' &middot; schedule adjustment: ' + rowData.adj.join(', ') : '') + '</td></tr>';
       html += '<tr><td colspan="' + ncol + '">' + chanceKeyHtml() + '</td></tr>';
       html += '<tr><td colspan="' + ncol + '" class="hist-note">History ' + years[order[0]] + ' back to ' + years[order[order.length - 1]] + ' (newest on the left): finish position that year, <span class="res cut">CUT</span> missed cut, <span class="res wd">WD</span> withdrew, <span class="nostart">&ndash;</span> could have played but did not start, <span class="noelig">n/e</span> could not have played (not on the PGA TOUR at the time, or not eligible: Signature events need a Signature-tier season, majors need a season in the other majors), <span class="notheld">n/h</span> event not held. Starts = years started out of the years he could have played.' +
-        (rowData.inModel && !fiveAvailable ? ' <strong>Five-year history appears after the next projections refresh; for now only 2024-26 starts are shown.</strong>' : '') +
+        (rowData.inModel && !fiveAvailable ? '' : '') +
         (phone ? ' Why = qualification status or basis for the chance to play.' : '') + '</td></tr>';
       if (!rowData.inModel) {
-        html += '<tr><td colspan="' + ncol + '">Not in the projection file (no 2027 status or history found). Projections are 0; edit Tot Proj Pts if you want to rank him.</td></tr>';
+        html += '<tr><td colspan="' + ncol + '">No projection is available for this golfer yet. Projections are 0; edit Tot Proj Pts if you want to rank him.</td></tr>';
       }
       Object.keys(rounds).forEach(round => {
         let hasEvents = false;
@@ -768,9 +776,8 @@
       eventKinds = proj.kinds || {};
       rounds = proj.rounds;
       allTournaments = proj.events;
-      document.getElementById('subhead').innerHTML = 'The Scramble ' + (meta.season || '') + ' &middot; projections built ' + (meta.built || '?') +
-        ' from ' + (meta.history_years || []).join('-') + ' logs' + (adpRes.failed ? ' &middot; ADP: not loaded' : ' &middot; ADP: Underdog export (data/underdog_adp.csv)');
-      if (adpRes.failed || !adpRes.rows.length) showNotice('Could not load data/underdog_adp.csv, so no ADP is shown. Make sure that file is in the repo.');
+      document.getElementById('subhead').textContent = 'The Scramble ' + (meta.season || '2027');
+      if (adpRes.failed || !adpRes.rows.length) showNotice('ADP could not be loaded, so no ADP is shown.');
 
       let adpData = {};
       adpRes.rows.forEach(row => {
@@ -838,10 +845,10 @@
       });
       if (missing.length) {
         console.log('ADP golfers not in projections:', missing);
-        showNotice(missing.length + ' golfer(s) with an ADP are not in the projection file and show 0 projected points: ' + missing.slice(0, 12).join(', ') + (missing.length > 12 ? ', ...' : '') + '. Add them to data/config/status_2027.csv or player_aliases.csv and rebuild.');
+        showNotice(missing.length + ' golfer(s) with an ADP have no projection yet and show 0 projected points: ' + missing.slice(0, 12).join(', ') + (missing.length > 12 ? ', ...' : '') + '.');
       }
       if (tableData.length === 0) {
-        document.getElementById('loading').innerHTML = "No projected data found. Check data/projections.json.";
+        document.getElementById('loading').innerHTML = "No projected data found.";
         return;
       }
       tableDataBase = tableData.slice();
@@ -866,7 +873,7 @@
       $('#tableContainer').show();
     }).catch(err => {
       console.error(err);
-      document.getElementById('loading').innerHTML = 'Error loading projections (' + escapeHtml(err.message) + '). If you opened index.html straight from your computer, run it through GitHub Pages or a local web server instead.';
+      document.getElementById('loading').innerHTML = 'Could not load projections. Please refresh the page.';
     });
 
     // ------------------------------------------------------------------------------------------
