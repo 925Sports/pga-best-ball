@@ -124,6 +124,32 @@
     #draftTable table.child-detail tr.dim td { color: #a0aec0; }
     #draftTable table.child-detail td.c-chance { text-align: center; width: 72px; }
     #teamContent .chance { min-width: 40px; padding: 1px 6px; font-size: 11px; margin-left: 4px; }
+    #draftTable > tbody > tr > td.player-cell { cursor: pointer; }
+    #draftTable > tbody > tr > td.player-cell .player-name { text-decoration: underline dotted #a0aec0; text-underline-offset: 3px; }
+    #draftTable table.child-detail td.yr, #draftTable table.child-detail tr.rhead td.yr { text-align: center; white-space: nowrap; padding-left: 4px; padding-right: 4px; }
+    #draftTable table.child-detail td.yr .res { font-weight: 600; color: var(--ink); }
+    #draftTable table.child-detail td.yr .res.cut { color: #b45309; font-weight: 600; }
+    #draftTable table.child-detail td.yr .res.wd { color: var(--red-dark); }
+    #draftTable table.child-detail td.yr .nostart { color: #cbd5e0; }
+    #draftTable table.child-detail td.yr .notheld { color: #cbd5e0; font-style: italic; font-size: 10.5px; }
+    #draftTable table.child-detail td.starts, #draftTable table.child-detail tr.rhead td.starts { text-align: center; white-space: nowrap; font-weight: 700; color: var(--ink); }
+    #draftTable table.child-detail tr.dim td.yr .res { color: #a0aec0; }
+    .hist-note { color: #4a5568; font-size: 11.5px; }
+
+    /* Drag to reorder (custom Sug Rank) */
+    .drag-handle { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 24px; margin: -3px 6px -3px -4px; color: #a0aec0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; vertical-align: middle; border-radius: 4px; }
+    .drag-handle:hover { color: var(--blue-dark); background: var(--blue-soft); }
+    .drag-handle svg { display: block; pointer-events: none; }
+    .drag-handle.disabled { opacity: .3; cursor: not-allowed; }
+    body.rank-dragging, body.rank-dragging * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
+    #draftTable > tbody > tr.drag-source > td { opacity: .45; }
+    #draftTable > tbody > tr.drop-before > td { box-shadow: inset 0 3px 0 var(--blue) !important; }
+    #draftTable > tbody > tr.drop-after > td { box-shadow: inset 0 -3px 0 var(--blue) !important; }
+    .drag-ghost { position: fixed; z-index: 2000; pointer-events: none; background: var(--navy); color: #fff; font: 600 12px 'Inter', sans-serif; padding: 6px 10px; border-radius: 8px; box-shadow: 0 6px 18px rgba(15,23,42,.3); white-space: nowrap; }
+    .rank-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 2100; background: var(--navy); color: #fff; font: 500 13px 'Inter', sans-serif; padding: 9px 14px; border-radius: 10px; box-shadow: 0 6px 18px rgba(15,23,42,.3); display: none; max-width: calc(100vw - 24px); text-align: center; }
+    #customRankBar { max-width: 1400px; margin: -6px auto 12px; padding: 8px 14px; background: var(--blue-soft); border: 1px solid #bfd3ea; border-radius: 10px; color: var(--blue-dark); font-size: 13px; display: none; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    #customRankBar button { padding: 5px 12px; background: #fff; color: var(--blue-dark); border: 1px solid #bfd3ea; border-radius: 8px; cursor: pointer; font: 600 12px/1 'Inter', sans-serif; }
+    #customRankBar button:hover { background: var(--blue); color: #fff; }
 
     /* Modals */
     .modal { display: none; position: fixed; z-index: 1000; inset: 0; width: 100%; height: 100%; overflow: auto; background: rgba(15,23,42,.55); padding: 40px 12px; }
@@ -173,10 +199,34 @@
       /* expanded player: keep the event list on screen instead of swiping sideways; hide the history column */
       #draftTable table.child-detail { position: sticky; left: 0; width: calc(100vw - 24px) !important; max-width: calc(100vw - 24px); }
       #draftTable table.child-detail td { padding: 6px 6px; font-size: 11.5px; }
-      #draftTable table.child-detail tr:not(:first-child):not(:nth-child(2)) td:nth-child(5) { display: none; }
+      /* five-year history stays visible on phones: tighter cells, and the Why text wraps under the event */
+      #draftTable table.child-detail td, #draftTable table.child-detail th { padding: 5px 3px; font-size: 11px; }
+      #draftTable table.child-detail td.yr, #draftTable table.child-detail tr.rhead td.yr { padding-left: 2px; padding-right: 2px; }
+      #draftTable table.child-detail td.ev-name { font-weight: 600; color: var(--ink); }
+      #draftTable table.child-detail td.c-chance { width: 44px; }
+      #draftTable table.child-detail .chance { min-width: 34px; padding: 2px 4px; font-size: 10.5px; }
+      #draftTable table.child-detail tr.why-row td { padding-top: 0; font-size: 10.5px; color: #4a5568; border-bottom: 1px solid var(--line); }
+      #draftTable table.child-detail tr.why-row td .tie-note { display: inline; }
+      #draftTable table.child-detail tr.why-row td .badge.local { font-size: 9px; padding: 1px 4px; }
       #draftTable table.child-detail td.c-chance { width: 56px; }
       .chance { min-width: 40px; padding: 3px 6px; }
       .tie-note { font-size: 11px; }
+    }
+    /* phones up to 430px wide: fit the Starts column without swiping */
+    @media (max-width: 430px) {
+      #draftTable table.child-detail { width: calc(100vw - 24px) !important; max-width: calc(100vw - 24px); }
+      #draftTable table.child-detail col.c-ev { width: 27%; }
+      #draftTable table.child-detail td { padding-left: 2px; padding-right: 2px; }
+      #draftTable table.child-detail td.ev-name { width: 27%; overflow-wrap: break-word; }
+      #draftTable table.child-detail td.c-chance { width: 40px; }
+      #draftTable table.child-detail .chance { min-width: 0; padding: 2px 3px; }
+      #draftTable table.child-detail td { font-size: 10.5px; }
+      #draftTable table.child-detail tr.rhead td { letter-spacing: 0; font-size: 9.5px; }
+      #draftTable table.child-detail td.starts { white-space: nowrap; }
+    }
+    /* very small phones: the breakdown can be swiped sideways inside its own box */
+    @media (max-width: 359px) {
+      #draftTable td.child { overflow-x: auto; }
     }
   </style>
 </head>
@@ -195,6 +245,8 @@
     </select>
   </div>
   <div id="dataNotice"></div>
+  <div id="customRankBar"><span>Custom Sug Rank order is on (from dragging rows or editing Sug Draft Pick).</span><button type="button" id="resetRankBtn" title="Go back to the suggested ranks calculated from ADP and projections">Reset to calculated ranks</button></div>
+  <div class="rank-toast" id="rankToast"></div>
   <div id="loading">Loading data and calculating projections...</div>
   <div class="table-container" style="display:none;" id="tableContainer">
     <div class="table-scroll">
@@ -244,15 +296,16 @@
       <h3>How to Use:</h3>
       <ul>
         <li><strong>Search for Players:</strong> Use the search bar at the top to filter players by name.</li>
-        <li><strong>View Details:</strong> Click the + icon next to a player's name to see his chance to play every Scramble event, projected points, the reason for the chance, and his recent finishes there. Chances are color-coded: <span class="chance hi">High 70%+</span> <span class="chance med">Medium 35-69%</span> <span class="chance lo">Low 5-34%</span> <span class="chance none">Unlikely &lt;5%</span>.</li>
+        <li><strong>View Details:</strong> Click the + icon or the player's name to see his breakdown for every Scramble event: chance to play, projected points, his result each year from 2022 to 2026 (or whether he did not start, or the event was not held), how many of those years he started, and the Why column. Chances are color-coded: <span class="chance hi">High 70%+</span> <span class="chance med">Medium 35-69%</span> <span class="chance lo">Low 5-34%</span> <span class="chance none">Unlikely &lt;5%</span>. The Why column shows qualification for Signature events, THE PLAYERS and majors, for example "Signature Event: Qualified", "Major: Currently not qualified" or "Major: Likely qualified (OWGR 45)". "Currently not qualified" does not mean a 0% chance, because a golfer can still qualify during the season.</li>
         <li><strong>Edit Projections:</strong> Double-click on cells in the "Tot Proj Pts" or "Sug Draft Pick" columns to edit values. Press Enter or click away to save changes. Note: Edits to "Sug Draft Pick" will persist and affect the suggested rank.</li>
         <li><strong>Mark as Taken:</strong> Click the "X" button in the Actions column to mark a player as taken (drafted by anyone). This will strike through the row and label their Sug Rank as "Drafted". Click "Undo" to reverse this.</li>
         <li><strong>Mark My Team:</strong> Click the "Add" button in the My Team column to add a player to your team. This highlights the row in green. Click "Remove" to remove. When you reach 12 golfers, your draft grade pops up.</li>
         <li><strong>Event Filter:</strong> Select one or more events from the dropdown (search enabled) to filter to golfers who are more likely than not to play ALL selected events (play chance of 50% or more).</li>
         <li><strong>View My Team Coverage:</strong> See your team's expected number of golfers and points for every event. Coverage is color-coded: red (&lt;3), yellow (3-5), green (6-7), aqua (8+). "Chance of 6+" is the probability at least six of your golfers tee it up. Includes low-coverage events and suggested players to fill them.</li>
-        <li><strong>Sort and Filter:</strong> Click on column headers to sort the table. The table is initially sorted by Suggested Rank.</li>
+        <li><strong>Sort and Filter:</strong> Click on column headers to sort the table. The table is initially sorted by Suggested Rank. Sorting only changes how the table is displayed: a custom Sug Rank order from dragging is kept, and the Sug Rank numbers stay with each golfer. Click the Sug Rank header (low to high) to see your custom order again.</li>
+        <li><strong>Drag to Change Sug Rank:</strong> Drag the grip (the dots) at the left of a player's name, with the mouse or with a finger, and drop the row where you want him. Sug Rank is renumbered to the new order for undrafted golfers; drafted golfers stay labeled Drafted. Your custom order is kept when you mark golfers drafted, undo, add to My Team, search, filter by event, or toggle R1 Emphasis. If you then edit a golfer's Sug Draft Pick, only that golfer moves, to where his new Sug Draft Pick fits among the others. Export CSV follows the custom order. Use "Reset to calculated ranks" to go back to the calculated order. Dragging works while the table is sorted by Sug Rank (low to high).</li>
         <li><strong>Toggle R1 Emphasis:</strong> Switch to a mode that blends overall projected rank with R1 projected rank for suggested rankings, helping to prioritize R1 advance rates while considering season-long value.</li>
-        <li><strong>Export Data:</strong> Click the "Export CSV" button to download a CSV file with suggested ADPs and projections, which can be imported into Underdog for drafting assistance. Note: Only undrafted players with an Underdog ID are included in the export.</li>
+        <li><strong>Export Data:</strong> Click the "Export CSV" button to download a CSV file with suggested ADPs and projections, which can be imported into Underdog for drafting assistance. Note: Only undrafted players with an Underdog ID are included in the export. After you drag rows into a custom order, the adp column holds each golfer's place in that order (1.0, 2.0, 3.0, ...) so Underdog lists them in your order.</li>
       </ul>
       <p>Use this tool during your draft to track available players, adjust rankings in real-time, and optimize your team selections.</p>
     </div>
@@ -311,6 +364,10 @@
     let allTournaments = [];
     let currentTitle = 'Overall';
     let meta = {};
+    let eventKinds = {};
+    let customOrderActive = false;   // true after the user drags a row (or edits Sug Draft Pick after dragging)
+    const DRAG_GRIP = '<span class="drag-handle" title="Drag to move this golfer and change Sug Rank" aria-label="Drag to change Sug Rank"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><circle cx="3" cy="3" r="1.4" fill="currentColor"/><circle cx="7" cy="3" r="1.4" fill="currentColor"/><circle cx="3" cy="8" r="1.4" fill="currentColor"/><circle cx="7" cy="8" r="1.4" fill="currentColor"/><circle cx="3" cy="13" r="1.4" fill="currentColor"/><circle cx="7" cy="13" r="1.4" fill="currentColor"/></svg></span>';
+    let isPhone = function () { return window.matchMedia && window.matchMedia('(max-width: 768px)').matches; };
 
     function nameKey(name) {
       if (!name) return '';
@@ -383,24 +440,92 @@
                         : 'Local tie: shown for reference; not used here (qualification event, field already set, or LIV)';
       return '<div class="tie-note" title="' + tip + '"><span class="badge local' + (applied ? '' : ' off') + '">LOCAL</span>' + escapeHtml(e.lt) + '</div>';
     }
+    // Why column wording for Signature events, THE PLAYERS and majors: event type + qualification status.
+    // Uses the existing basis text only; the chance percentages are not changed.
+    function whyText(event, e) {
+      let basis = (e.basis || '').replace(' + local tie', '');
+      let kind = eventKinds[event];
+      let label = kind === 'signature' ? 'Signature Event' : kind === 'players' ? 'THE PLAYERS' : kind === 'major' ? 'Major' : null;
+      if (!label) return basis;
+      if (basis === 'qualified') return label + ': Qualified';
+      if (basis === 'must qualify in-season') return label + ': Currently not qualified';
+      let m = basis.match(/^likely \(OWGR\s*(\d+)\)$/i);
+      if (m) return label + ': Likely qualified (OWGR ' + m[1] + ')';
+      if (/^likely/i.test(basis)) return label + ': Likely qualified' + basis.replace(/^likely/i, '');
+      if (/^LIV/i.test(basis)) return label + ': LIV' + basis.slice(3);
+      return label + ': ' + basis;
+    }
+    // Five-year history (2022-2026) written by scripts/build_projections.py as h5: "T25|T11|T17|-|1".
+    // '-' = did not start, '' = event not held that year. Falls back to the 2024-26 text if h5 is not in the file yet.
+    function historyYears() { return (meta.display_history_years && meta.display_history_years.length) ? meta.display_history_years : [2022, 2023, 2024, 2025, 2026]; }
+    function parseOldHist(h) {
+      let out = {};
+      String(h || '').replace(/'(\d\d)\s+(\S+)/g, function (_, yy, res) { out[2000 + parseInt(yy, 10)] = res; return _; });
+      return out;
+    }
+    function yearCell(v, known) {
+      if (!known) return '<span class="nostart" title="Not in the projection file yet">&middot;</span>';
+      if (v === '') return '<span class="notheld" title="Event not held this year">n/h</span>';
+      if (v === '-') return '<span class="nostart" title="Did not start">&ndash;</span>';
+      let cls = /^CUT$/i.test(v) ? ' cut' : (/^(WD|DQ|MDF)$/i.test(v) ? ' wd' : '');
+      let tip = /^CUT$/i.test(v) ? 'Started, missed cut' : (/^WD$/i.test(v) ? 'Started, withdrew' : (/^DQ$/i.test(v) ? 'Started, disqualified' : (/^MDF$/i.test(v) ? 'Started, made cut but did not finish' : 'Started, finished ' + v)));
+      return '<span class="res' + cls + '" title="' + escapeHtml(tip) + '">' + escapeHtml(v) + '</span>';
+    }
+    function historyFor(rowData, i, event) {
+      let years = historyYears();
+      if (rowData.h5 && rowData.h5[i] != null) {
+        let parts = String(rowData.h5[i]).split('|');
+        while (parts.length < years.length) parts.push('');
+        return {vals: parts, known: years.map(() => true), five: true};
+      }
+      // Older projections.json: only 2024-26 results are stored, and only for years he started.
+      let old = parseOldHist(rowData.hist ? rowData.hist[i] : '');
+      let held = meta.display_history_held ? null : null;
+      return {vals: years.map(y => old[y] != null ? old[y] : ''), known: years.map(y => y >= 2024 && old[y] != null), five: false};
+    }
     function format(rowData) {
-      let html = '<table class="child-detail" cellpadding="5" cellspacing="0" border="0" style="padding-left:50px;">';
-      html += '<tr><td colspan="5" style="color:#4a5568;">' + statusText(rowData) +
+      let years = historyYears();
+      let phone = isPhone();
+      let ncol = 3 + years.length + 1 + (phone ? 0 : 1);
+      let fiveAvailable = !!(rowData.events && allTournaments.some(ev => rowData.events[ev] && rowData.events[ev].h5 != null));
+      let idxOf = {};
+      allTournaments.forEach((ev, i) => idxOf[ev] = i);
+      let html = '<table class="child-detail hist-detail" cellpadding="5" cellspacing="0" border="0" style="padding-left:50px;">' +
+        (phone ? '<colgroup><col class="c-ev">' + '<col>'.repeat(ncol - 1) + '</colgroup>' : '');
+      html += '<tr><td colspan="' + ncol + '" style="color:#4a5568;">' + statusText(rowData) +
         (rowData.ppStart != null ? ' &middot; ~' + rowData.ppStart.toFixed(0) + ' pts per start at an average event' : '') +
         (rowData.adj && rowData.adj.length ? ' &middot; schedule adjustment: ' + rowData.adj.join(', ') : '') + '</td></tr>';
-      html += '<tr><td colspan="5">' + chanceKeyHtml() + '</td></tr>';
+      html += '<tr><td colspan="' + ncol + '">' + chanceKeyHtml() + '</td></tr>';
+      html += '<tr><td colspan="' + ncol + '" class="hist-note">History ' + years[0] + '-' + years[years.length - 1] + ': finish position that year, <span class="res cut">CUT</span> missed cut, <span class="res wd">WD</span> withdrew, <span class="nostart">&ndash;</span> did not start, <span class="notheld">n/h</span> event not held. Starts = years started out of the years the event was held.' +
+        (rowData.inModel && !fiveAvailable ? ' <strong>Five-year history appears after the next projections refresh; for now only 2024-26 starts are shown.</strong>' : '') +
+        (phone ? ' Why = qualification status or basis for the chance to play.' : '') + '</td></tr>';
       if (!rowData.inModel) {
-        html += '<tr><td colspan="5">Not in the projection file (no 2027 status or history found). Projections are 0; edit Tot Proj Pts if you want to rank him.</td></tr>';
+        html += '<tr><td colspan="' + ncol + '">Not in the projection file (no 2027 status or history found). Projections are 0; edit Tot Proj Pts if you want to rank him.</td></tr>';
       }
       Object.keys(rounds).forEach(round => {
         let hasEvents = false;
-        let roundHtml = '<tr class="rhead"><td>' + round.toUpperCase().replace('ROUND', 'ROUND ') + '</td><td style="text-align:center;">Chance</td><td>Proj Pts</td><td>Why</td><td>History (2024-26)</td></tr>';
+        let roundHtml = '<tr class="rhead"><td>' + round.toUpperCase().replace('ROUND', 'ROUND ') + '</td><td style="text-align:center;">Chance</td><td style="text-align:center;">Proj Pts</td>' +
+          years.map(y => '<td class="yr">' + (phone ? "'" + String(y).slice(2) : y) + '</td>').join('') + '<td class="starts" title="Starts ' + years[0] + '-' + years[years.length - 1] + '">Starts</td>' +
+          (phone ? '' : '<td>Why</td>') + '</tr>';
         rounds[round].forEach(event => {
           let e = rowData.events[event] || {plays:0, pts:0};
           if (rowData.inModel) {
             hasEvents = true;
-            let why = escapeHtml((e.basis || '').replace(' + local tie', '')) + tieHtml(e);
-            roundHtml += '<tr' + (e.plays < CHANCE_LOW ? ' class="dim"' : '') + '><td>' + event + '</td><td class="c-chance">' + chancePill(e.plays) + '</td><td>' + e.pts.toFixed(1) + '</td><td>' + why + '</td><td>' + escapeHtml(e.hist || '') + '</td></tr>';
+            let why = escapeHtml(whyText(event, e)) + tieHtml(e);
+            let h = historyFor({h5: e.h5 != null ? [e.h5] : null, hist: [e.hist]}, 0, event);
+            let starts = 0, held = 0, unknown = false;
+            h.vals.forEach((v, k) => {
+              if (!h.known[k]) { unknown = true; return; }
+              if (v === '') return;
+              held++;
+              if (v !== '-') starts++;
+            });
+            let startsTxt = unknown && !h.five ? (starts + '*') : (held ? starts + '/' + held : '-');
+            let dim = e.plays < CHANCE_LOW ? ' dim' : '';
+            roundHtml += '<tr class="ev-row' + dim + '"><td class="ev-name">' + escapeHtml(event) + '</td><td class="c-chance">' + chancePill(e.plays) + '</td><td style="text-align:center;">' + e.pts.toFixed(1) + '</td>' +
+              h.vals.map((v, k) => '<td class="yr">' + yearCell(v, h.known[k]) + '</td>').join('') +
+              '<td class="starts">' + startsTxt + '</td>' + (phone ? '' : '<td>' + why + '</td>') + '</tr>';
+            if (phone) roundHtml += '<tr class="why-row' + dim + '"><td colspan="' + ncol + '"><strong>Why:</strong> ' + why + '</td></tr>';
           }
         });
         if (hasEvents) {
@@ -414,10 +539,14 @@
       let data = table.rows().data().toArray();
       data.sort((a,b) => (a.suggested_rank || 999999) - (b.suggested_rank || 999999));
       let csvContent = "id,firstName,lastName,adp,projectedPoints,positionRank,slotName\n";
+      let exportPos = 0;
       data.forEach(row => {
         if (row.id && row.suggested !== 9999 && !row.drafted) {
           let projPtsAvg = row.udProjPts > 0 ? (row.totalPts + row.udProjPts) / 2 : row.totalPts;
-          csvContent += row.id + ',' + row.firstName + ',' + row.lastName + ',' + row.suggested.toFixed(1) + ',' + Math.round(projPtsAvg) + ',,G\n';
+          exportPos++;
+          // With a custom order, write the position in that order (1.0, 2.0, ...) so Underdog sorts the import the same way.
+          let adpOut = customOrderActive ? exportPos.toFixed(1) : row.suggested.toFixed(1);
+          csvContent += row.id + ',' + row.firstName + ',' + row.lastName + ',' + adpOut + ',' + Math.round(projPtsAvg) + ',,G\n';
         }
       });
       let blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8;'});
@@ -557,6 +686,7 @@
       loadAdp(adpUrl)
     ]).then(([proj, adpRes]) => {
       meta = proj.meta || {};
+      eventKinds = proj.kinds || {};
       rounds = proj.rounds;
       allTournaments = proj.events;
       document.getElementById('subhead').innerHTML = 'The Scramble ' + (meta.season || '') + ' &middot; projections built ' + (meta.built || '?') +
@@ -588,7 +718,7 @@
         let events = {};
         let rp = {round1: [0, 0], round2: [0, 0], round3: [0, 0], round4: [0, 0]};
         proj.events.forEach((ev, i) => {
-          events[ev] = {plays: p.p[i], pts: p.x[i], hist: p.h[i], basis: p.b[i], lt: p.lt ? (p.lt[i] || '') : ''};
+          events[ev] = {plays: p.p[i], pts: p.x[i], hist: p.h[i], h5: p.h5 ? p.h5[i] : null, basis: p.b[i], lt: p.lt ? (p.lt[i] || '') : ''};
         });
         Object.keys(rounds).forEach(r => rounds[r].forEach(ev => { rp[r][0] += events[ev].plays; rp[r][1] += events[ev].pts; }));
         let totalPlays = rp.round1[0] + rp.round2[0] + rp.round3[0] + rp.round4[0];
@@ -651,6 +781,7 @@
         closeOnSelect: false
       }).on('change', filterByEvent);
       bindTableEvents();
+      bindDragReorder();
       buildTable('draftTable', 'totalPts', 'Overall', true);
       $('#loading').hide();
       $('#tableContainer').show();
@@ -658,6 +789,198 @@
       console.error(err);
       document.getElementById('loading').innerHTML = 'Error loading projections (' + escapeHtml(err.message) + '). If you opened index.html straight from your computer, run it through GitHub Pages or a local web server instead.';
     });
+
+    // ------------------------------------------------------------------------------------------
+    // Custom Sug Rank order (drag and drop). The order is stored as customPos on the base rows.
+    // ------------------------------------------------------------------------------------------
+    function customPosOf(d) {
+      let b = tableDataBase.find(r => r.player === d.player);
+      return b && b.customPos != null ? b.customPos : 1e9;
+    }
+    function rankedSequence() {
+      return tableDataBase.filter(d => d.suggested !== 9999);
+    }
+    // Start a custom order from the current order: calculated Sug Draft Pick order (drafted golfers keep their slot).
+    function startCustomOrder() {
+      if (customOrderActive) return;
+      let seq = rankedSequence().slice().sort((a, b) => a.suggested - b.suggested);
+      seq.forEach((d, i) => d.customPos = i);
+      customOrderActive = true;
+    }
+    function customSequence() {
+      return rankedSequence().slice().sort((a, b) => (a.customPos ?? 1e9) - (b.customPos ?? 1e9) || a.suggested - b.suggested);
+    }
+    function saveSequence(seq) {
+      seq.forEach((d, i) => d.customPos = i);
+    }
+    // Move dragged golfer before/after the target golfer in the custom order.
+    function moveInCustomOrder(dragName, targetName, after) {
+      if (dragName === targetName) return false;
+      startCustomOrder();
+      let seq = customSequence();
+      let from = seq.findIndex(d => d.player === dragName);
+      if (from < 0) return false;
+      let moved = seq.splice(from, 1)[0];
+      let ti = seq.findIndex(d => d.player === targetName);
+      if (ti < 0) { seq.splice(from, 0, moved); return false; }
+      seq.splice(after ? ti + 1 : ti, 0, moved);
+      saveSequence(seq);
+      return true;
+    }
+    // Sug Draft Pick edit while a custom order is on: move only that golfer to where his new Sug Draft Pick
+    // fits among the other golfers' Sug Draft Pick values; everyone else keeps the custom order.
+    function placeBySuggested(player) {
+      if (!customOrderActive) return;
+      let seq = customSequence();
+      let i = seq.findIndex(d => d.player === player);
+      if (i < 0) return;
+      let me = seq.splice(i, 1)[0];
+      let at = seq.findIndex(d => d.suggested > me.suggested);
+      if (at < 0) at = seq.length;
+      seq.splice(at, 0, me);
+      saveSequence(seq);
+    }
+    function resetCustomOrder() {
+      customOrderActive = false;
+      tableDataBase.forEach(d => { d.customPos = null; });
+      buildTable('draftTable', 'totalPts', currentTitle, true);
+      table.order([[17, 'asc']]).draw();
+    }
+    let toastTimer = null;
+    function showToast(msg) {
+      let el = $('#rankToast');
+      el.text(msg).stop(true, true).fadeIn(120);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.fadeOut(300), 3200);
+    }
+    function sortedBySugRank() {
+      let o = table.order();
+      return o.length === 1 && o[0][0] === 17 && o[0][1] === 'asc';
+    }
+    function isRankedRow(d) { return d && !d.drafted && d.suggested !== 9999 && !!d.suggested_rank; }
+    function bindDragReorder() {
+      let drag = null;
+      let tbl = document.getElementById('draftTable');
+      function clearMarks() {
+        $('#draftTable > tbody > tr').removeClass('drop-before drop-after drag-source');
+      }
+      function rowFromPoint(x, y) {
+        let el = document.elementFromPoint(x, y);
+        if (!el) return null;
+        let tr = el.closest('#draftTable > tbody > tr');
+        if (!tr) return null;
+        if ($(tr).children('td.child').length) tr = tr.previousElementSibling;   // expanded detail belongs to the row above
+        return tr;
+      }
+      function findTarget(y) {
+        // rows currently shown, in display order, that have a suggested rank and are not drafted
+        let tr = rowFromPoint(Math.min(window.innerWidth - 2, Math.max(2, drag.x)), y);
+        let rows = table.rows({search: 'applied', order: 'applied'}).nodes().toArray();
+        if (tr && rows.indexOf(tr) < 0) tr = null;
+        if (!tr) {
+          // pointer is outside the rows (above the first or below the last visible row): use nearest visible ranked row
+          let best = null, bestDist = Infinity;
+          rows.forEach(r => {
+            let rect = r.getBoundingClientRect();
+            let dist = y < rect.top ? rect.top - y : (y > rect.bottom ? y - rect.bottom : 0);
+            if (dist < bestDist) { bestDist = dist; best = r; }
+          });
+          tr = best;
+          if (!tr) return null;
+        }
+        let idx = rows.indexOf(tr);
+        let d = table.row(tr).data();
+        let rect = tr.getBoundingClientRect();
+        // include an expanded detail row in the row's height
+        let next = tr.nextElementSibling;
+        let bottom = (next && $(next).children('td.child').length) ? next.getBoundingClientRect().bottom : rect.bottom;
+        let after = y > (rect.top + bottom) / 2;
+        if (!isRankedRow(d)) {
+          // drafted or unranked rows sit at the bottom when sorted by Sug Rank: dropping there means the end
+          for (let k = idx - 1; k >= 0; k--) {
+            let dd = table.row(rows[k]).data();
+            if (isRankedRow(dd)) return {tr: rows[k], data: dd, after: true};
+          }
+          for (let k = idx + 1; k < rows.length; k++) {
+            let dd = table.row(rows[k]).data();
+            if (isRankedRow(dd)) return {tr: rows[k], data: dd, after: false};
+          }
+          return null;
+        }
+        return {tr: tr, data: d, after: after};
+      }
+      function autoScroll(y) {
+        let edge = 70;
+        if (y < edge) window.scrollBy(0, -Math.ceil((edge - y) / 4));
+        else if (y > window.innerHeight - edge) window.scrollBy(0, Math.ceil((y - (window.innerHeight - edge)) / 4));
+      }
+      function endDrag(commit) {
+        if (!drag) return;
+        let d = drag;
+        drag = null;
+        document.body.classList.remove('rank-dragging');
+        if (d.ghost) d.ghost.remove();
+        if (d.active && commit && d.target && d.target.data.player !== d.player) {
+          let target = d.target;
+          let after = target.after;
+          // Dropping right next to itself is a no-op
+          if (moveInCustomOrder(d.player, target.data.player, after)) {
+            let scroller = document.querySelector('.table-scroll');
+            let sx = scroller ? scroller.scrollLeft : 0;
+            let wy = window.scrollY;
+            buildTable('draftTable', 'totalPts', currentTitle, true);
+            if (!sortedBySugRank()) table.order([[17, 'asc']]).draw();
+            if (scroller) scroller.scrollLeft = sx;
+            window.scrollTo(window.scrollX, wy);
+            let r = tableDataBase.find(x => x.player === d.player);
+            showToast(d.player + ' moved to Sug Rank ' + (r ? r.suggested_rank : ''));
+          }
+        }
+        clearMarks();
+      }
+      tbl.addEventListener('pointerdown', function (e) {
+        let h = e.target.closest ? e.target.closest('.drag-handle') : null;
+        if (!h || (e.button != null && e.button !== 0 && e.pointerType === 'mouse')) return;
+        let tr = h.closest('tr');
+        let d = table.row(tr).data();
+        if (!isRankedRow(d)) return;
+        if (!sortedBySugRank()) {
+          showToast('Sort by Sug Rank (low to high) before dragging rows.');
+          return;
+        }
+        e.preventDefault();
+        drag = {player: d.player, tr: tr, startY: e.clientY, x: e.clientX, active: false, pointerId: e.pointerId, target: null, ghost: null};
+        try { h.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      tbl.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        if (!drag.active) {
+          if (Math.abs(e.clientY - drag.startY) < 5) return;
+          drag.active = true;
+          document.body.classList.add('rank-dragging');
+          $(drag.tr).addClass('drag-source');
+          drag.ghost = $('<div class="drag-ghost"></div>').text(drag.player).appendTo(document.body)[0];
+        }
+        e.preventDefault();
+        drag.x = e.clientX;
+        drag.ghost.style.left = Math.min(window.innerWidth - 160, e.clientX + 14) + 'px';
+        drag.ghost.style.top = (e.clientY - 36) + 'px';
+        autoScroll(e.clientY);
+        $('#draftTable > tbody > tr').removeClass('drop-before drop-after');
+        let t = findTarget(e.clientY);
+        drag.target = t;
+        if (t && t.data.player !== drag.player) $(t.tr).addClass(t.after ? 'drop-after' : 'drop-before');
+      });
+      tbl.addEventListener('pointerup', function (e) {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        endDrag(true);
+      });
+      tbl.addEventListener('pointercancel', function (e) {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        endDrag(false);
+      });
+      $('#resetRankBtn').on('click', resetCustomOrder);
+    }
 
     function buildTable(tableId, ptsKey, title, showAllColumns) {
       currentTitle = title;
@@ -687,9 +1010,16 @@
           d.suggested = 9999;
         }
       });
-      let sortable = data.filter(d => d.suggested !== 9999 && !d.drafted).sort((a, b) => a.suggested - b.suggested);
+      let sortable;
+      if (customOrderActive) {
+        // Custom order lives on the base rows (customPos). Drafted golfers keep their slot but are not numbered.
+        sortable = data.filter(d => d.suggested !== 9999).sort((a, b) => customPosOf(a) - customPosOf(b) || a.suggested - b.suggested).filter(d => !d.drafted);
+      } else {
+        sortable = data.filter(d => d.suggested !== 9999 && !d.drafted).sort((a, b) => a.suggested - b.suggested);
+      }
       data.forEach(d => d.suggested_rank = null);
       sortable.forEach((d, i) => d.suggested_rank = i + 1);
+      $('#customRankBar').css('display', customOrderActive ? 'flex' : 'none');
       // keep computed ranks on the base rows too (used by the coverage suggestions)
       let byPlayer = {};
       data.forEach(d => byPlayer[d.player] = d);
@@ -697,7 +1027,11 @@
       let columns = [];
       columns.push({ className: 'dt-control', orderable: false, data: null, defaultContent: '', title: '' });
       columns.push(
-        {data: "player", render: function(data, type, row) { return type === 'display' ? escapeHtml(data) + badges(row) : data; }, title: "Player"},
+        {data: "player", className: 'player-cell', render: function(data, type, row) {
+          if (type !== 'display') return data;
+          let handle = (!row.drafted && row.suggested_rank) ? DRAG_GRIP : '';
+          return handle + '<span class="player-name" title="Click to show his event breakdown">' + escapeHtml(data) + '</span>' + badges(row);
+        }, title: "Player"},
         {data: ptsKey, render: function(data, type) { return type === 'display' ? Math.round(data) : data; }, title: "Proj Pts (" + title + ")"},
         {data: "totalEvents", render: function(data) { return Math.round(parseFloat(data)); }, title: "Tot Evts"},
         {data: "r1Events", render: function(data) { return Math.round(parseFloat(data)); }, title: "R1 Evts"},
@@ -771,8 +1105,11 @@
     // so after a few clicks one click toggled a player several times).
     function bindTableEvents() {
       let $t = $('#draftTable');
-      $t.on('click', 'td.dt-control', function () {
+      $t.on('click', 'td.dt-control, td.player-cell', function (ev) {
+        if ($(ev.target).closest('.drag-handle').length) return;
         let tr = $(this).closest('tr');
+        if (tr.hasClass('child')) return;
+        if (!table.row(tr).data()) return;
         let row = table.row(tr);
         if (row.child.isShown()) {
           row.child.hide();
@@ -828,6 +1165,7 @@
             tableDataBase[idx][prop] = val;
             if (prop === 'suggested') {
               tableDataBase[idx].overriddenSuggested = true;
+              if (val !== oldVal) placeBySuggested(rowData.player);
             }
           }
           buildTable('draftTable', 'totalPts', currentTitle, true);
