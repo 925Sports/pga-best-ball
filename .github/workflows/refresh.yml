@@ -14,6 +14,12 @@ on:
 permissions:
   contents: write
 
+# Only one refresh runs at a time, so two refreshes can't race to push to main.
+# A refresh that is already running is allowed to finish; newer runs wait in line.
+concurrency:
+  group: refresh-projections
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,12 +33,45 @@ jobs:
         run: python scripts/build_projections.py --download
       - name: Commit updated data
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/projections.json
           if git diff --cached --quiet; then
             echo "No data changes"
-          else
-            git commit -m "Refresh projections $(date -u +'%Y-%m-%d %H:%M UTC')"
-            git push
+            exit 0
           fi
+          git commit -m "Refresh projections $(date -u +'%Y-%m-%d %H:%M UTC')"
+
+          # Push to main. If someone else pushed to main while this run was building,
+          # fetch their commits, put this freshly built projections.json on top, and try again.
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              conflicts="$(git diff --name-only --diff-filter=U)"
+              echo "Rebase conflicts in: $conflicts"
+              if [ "$conflicts" = "data/projections.json" ]; then
+                # During a rebase, --theirs is the commit being replayed: this run's freshly built file.
+                echo "Keeping this run's freshly built data/projections.json"
+                git checkout --theirs -- data/projections.json
+                git add data/projections.json
+                GIT_EDITOR=true git rebase --continue
+              else
+                git rebase --abort || true
+                echo "Unexpected conflict outside data/projections.json; stopping without pushing."
+                exit 1
+              fi
+            fi
+            if git diff --quiet origin/main HEAD -- data/projections.json; then
+              echo "main already has this data/projections.json; nothing to push"
+              exit 0
+            fi
+            if git push origin HEAD:main; then
+              echo "Pushed projections (attempt $attempt)"
+              exit 0
+            fi
+            echo "Push rejected on attempt $attempt; retrying"
+            sleep $((attempt * 3))
+          done
+          echo "Could not push after 5 attempts"
+          exit 1
