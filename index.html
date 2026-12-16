@@ -171,9 +171,66 @@
     #gradeContent p:first-child { font-size: 28px; font-weight: 800; color: var(--navy-2); margin: 0 0 8px; }
     .site-footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 16px 28px; }
 
+
+    /* Draft Roadmap */
+    #roadmapModal .modal-content { max-width: 980px; }
+    .rm-intro { font-size: 13px; color: #4a5568; margin: 0 0 12px; }
+    .rm-controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .rm-controls label { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 6px; }
+    .rm-slots { display: inline-flex; border: 1px solid #bfd3ea; border-radius: 10px; overflow: hidden; }
+    .rm-slots button { border: 0; border-right: 1px solid #bfd3ea; background: #fff; color: var(--blue-dark); font: 700 14px/1 'Inter', sans-serif; width: 40px; height: 36px; cursor: pointer; }
+    .rm-slots button:last-child { border-right: 0; }
+    .rm-slots button.on { background: var(--blue); color: #fff; }
+    .rm-controls select { font: 500 14px 'Inter', sans-serif; padding: 7px 8px; border: 1px solid #cbd5e0; border-radius: 10px; background: #fff; max-width: 100%; }
+    .rm-board-note { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+    .rm-picks { margin-top: 14px; display: grid; gap: 10px; }
+    .rm-pick { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; }
+    .rm-pick.focus { border-color: #93c5fd; background: #f8fbff; box-shadow: 0 0 0 3px rgba(49,130,206,.08); }
+    .rm-pick-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+    .rm-rd { font-weight: 800; color: var(--navy-2); font-size: 13px; min-width: 64px; }
+    .rm-no { font-size: 12px; color: var(--muted); }
+    .rm-chosen { font-weight: 700; color: var(--ink); font-size: 15px; }
+    .rm-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 7px; border-radius: 999px; background: var(--blue-soft); color: var(--blue-dark); }
+    .rm-tag.you { background: #fef3c7; color: #92400e; }
+    .rm-gaps { font-size: 12px; color: #4a5568; margin: 6px 0 0; }
+    .rm-gaps b { color: var(--red-dark); font-weight: 600; }
+    .rm-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .rm-opt { flex: 1 1 230px; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 10px; cursor: pointer; font: 400 12px/1.4 'Inter', sans-serif; color: var(--text); }
+    .rm-opt:hover { border-color: var(--blue); }
+    .rm-opt.sel { border-color: var(--green); background: #f0fdf4; box-shadow: inset 3px 0 0 var(--green); }
+    .rm-opt .nm { font-weight: 700; color: var(--ink); font-size: 13px; }
+    .rm-opt .st { color: var(--muted); }
+    .rm-opt .why { display: block; margin-top: 3px; }
+    .rm-opt .star { color: var(--green-dark); font-weight: 800; font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; margin-left: 4px; }
+    .rm-other { margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .rm-other select { font: 400 12px 'Inter', sans-serif; padding: 4px 6px; border: 1px solid #cbd5e0; border-radius: 8px; max-width: 220px; }
+    .rm-gone { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+    .rm-summary { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 4px; }
+    .rm-summary table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .rm-summary th, .rm-summary td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line-2); }
+    .rm-summary th { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .rm-summary td.num, .rm-summary th.num { text-align: right; }
+    .rm-kpis { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .rm-kpi { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 12px; color: var(--muted); }
+    .rm-kpi b { display: block; font-size: 18px; color: var(--ink); }
+    .rm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .rm-actions button { padding: 9px 14px; border-radius: 10px; border: 1px solid #bfd3ea; background: #fff; color: var(--blue-dark); font: 600 13px/1 'Inter', sans-serif; cursor: pointer; }
+    .rm-actions button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .rm-actions button:hover { border-color: var(--blue); }
+
     /* Phones and small tablets */
     @media (max-width: 768px) {
       .header { padding: 20px 14px 46px; }
+
+      #roadmapModal { padding: 10px 6px; }
+      #roadmapModal .modal-content { padding: 16px 14px; }
+      .rm-controls { padding: 10px; }
+      .rm-controls > div { width: 100%; }
+      .rm-controls select { width: 100%; }
+      .rm-opt { flex-basis: 100%; }
+      .export-btn button.ghost { grid-column: 1 / -1; }
+      .rm-summary table { font-size: 12px; }
+      .rm-summary .hide-sm { display: none; }
       .subhead { font-size: 12px; }
       .export-btn { margin: -30px 10px 12px; padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
       .export-btn button { width: 100%; padding: 11px 8px; font-size: 13px; white-space: normal; }
@@ -241,6 +298,7 @@
     <button class="primary" onclick="exportCSV()" title="Download your rankings in Underdog's CSV format">Export CSV</button>
     <button onclick="showTeamCoverage()" title="Event-by-event coverage for the golfers you marked as My Team">View My Team Coverage</button>
     <button id="r1Btn" onclick="toggleEmphasis()" title="Blend overall rank with Round 1 rank">Toggle R1 Emphasis</button>
+    <button class="rm-btn" onclick="showRoadmap()" title="Mock a 6-team snake draft from your slot and see suggested picks that fill your team's thin events">Draft Roadmap</button>
     <button class="ghost" onclick="showHelp()">Help</button>
     <select id="eventFilter" multiple>
     </select>
@@ -307,9 +365,23 @@
         <li><strong>Sort and Filter:</strong> Click on column headers to sort the table. The table is initially sorted by Suggested Rank. Sorting only changes how the table is displayed: a custom Sug Rank order from dragging is kept, and the Sug Rank numbers stay with each golfer. Click the Sug Rank header (low to high) to see your custom order again.</li>
         <li><strong>Drag to Change Sug Rank:</strong> Drag the grip (the dots) at the left of a player's name, with the mouse or with a finger, and drop the row where you want him. Sug Rank is renumbered to the new order for undrafted golfers; drafted golfers stay labeled Drafted. Your custom order is kept when you mark golfers drafted, undo, add to My Team, search, filter by event, or toggle R1 Emphasis. If you then edit a golfer's Sug Draft Pick, only that golfer moves, to where his new Sug Draft Pick fits among the others. Export CSV follows the custom order. Use "Reset to calculated ranks" to go back to the calculated order. Dragging works while the table is sorted by Sug Rank (low to high).</li>
         <li><strong>Toggle R1 Emphasis:</strong> Switch to a mode that blends overall projected rank with R1 projected rank for suggested rankings, helping to prioritize R1 advance rates while considering season-long value.</li>
+        <li><strong>Draft Roadmap:</strong> Pick your draft slot (1-6) and your Round 1 golfer, and the roadmap mocks the rest of a 6-team snake draft (slot 1 picks 1, 12, 13, 24, ...; slot 6 picks 6, 7, 18, 19, ...). The other teams take the best golfer left by Sug Rank (your dragged order if it is on). At each of your picks it shows 2-3 golfers who should still be there, with the suggested one marked and the events he helps, weighing projected points, how many of your golfers are expected in each event so far, and how far past his rank you would be reaching. Tap another option to take him instead and the rest of the path updates. It does not change the table. "Add mock team to My Team" puts the 12 golfers on My Team (it asks first if My Team already has golfers).</li>
         <li><strong>Export Data:</strong> Click the "Export CSV" button to download a CSV file with suggested ADPs and projections, which can be imported into Underdog for drafting assistance. Note: Only undrafted players with an Underdog ID are included in the export. After you drag rows into a custom order, the adp column holds each golfer's place in that order (1.0, 2.0, 3.0, ...) so Underdog lists them in your order.</li>
       </ul>
       <p>Use this tool during your draft to track available players, adjust rankings in real-time, and optimize your team selections.</p>
+    </div>
+  </div>
+  <div id="roadmapModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeRoadmap()">&times;</span>
+      <h2>Draft Roadmap</h2>
+      <p class="rm-intro">A mock draft from your slot in a 6-team snake room (12 rounds). The other five teams take the best golfer left on the board each pick. At each of your picks the roadmap suggests golfers who should still be there and who fill the events your team is thin on, without reaching far past their rank. Tap an option to take him instead, and the rest of the path updates.</p>
+      <div class="rm-controls">
+        <div><label>Your draft slot</label><div class="rm-slots" id="rmSlots"></div></div>
+        <div style="flex:1 1 240px;"><label for="rmFirst">Your Round 1 golfer</label><select id="rmFirst"></select></div>
+      </div>
+      <p class="rm-board-note" id="rmBoardNote"></p>
+      <div id="rmContent"></div>
     </div>
   </div>
   <div id="teamModal" class="modal">
@@ -1184,6 +1256,207 @@
         });
       });
     }
+    // ------------------------------------------------------------------------------------------
+    // Draft Roadmap: mock 6-team snake draft from the user's slot. Read-only; it never changes the table
+    // unless the user clicks "Add mock team to My Team".
+    // ------------------------------------------------------------------------------------------
+    const RM_TEAMS = 6, RM_ROUNDS = 12;
+    let RM_PACE_FINAL = 6.5;   // expected golfers per event a full 12-golfer team should reach (grade wants 6+)
+    let RM_NEED_FLOOR = 0.25;  // an event the team already covers still counts this much of his points
+    let RM_REACH = 0.025;      // score cut per spot he sits below the best golfer left on the board
+    let rmSlot = 1;
+    let rmPicks = {};            // draft round index -> golfer the user chose instead of the suggestion
+    let rmResult = null;
+    function rmPickNo(round, slot) { return round * RM_TEAMS + (round % 2 === 0 ? slot : RM_TEAMS + 1 - slot); }
+    function rmSlotAt(n) { let r = Math.floor((n - 1) / RM_TEAMS), i = (n - 1) % RM_TEAMS; return r % 2 === 0 ? i + 1 : RM_TEAMS - i; }
+    function rmEvents() { let out = []; Object.keys(rounds).forEach(r => rounds[r].forEach(ev => out.push([r, ev]))); return out; }
+    function rmShort(ev) {
+      return ev.replace(/^(The|THE) /, '').replace("Texas Children's ", '').replace(' Championship', '').replace(' Tournament', '')
+        .replace(' Invitational', '').replace(' Pro-Am', '').replace('CJ CUP ', '').replace('Genesis Scottish Open', 'Scottish Open').replace('Challenge', '').trim();
+    }
+    function rmBoard() {
+      let rows = tableDataBase.filter(d => d.inModel && d.suggested != null && d.suggested !== 9999);
+      if (customOrderActive) return rows.sort((a, b) => (a.customPos == null ? 1e9 : a.customPos) - (b.customPos == null ? 1e9 : b.customPos) || a.suggested - b.suggested);
+      return rows.sort((a, b) => a.suggested - b.suggested);
+    }
+    function rmScore(c, E, pace, rel) {
+      let fit = 0, helps = [];
+      rmEvents().forEach(([r, ev]) => {
+        let e = c.events[ev];
+        if (!e) return;
+        let need = Math.max(0, Math.min(1, 1 - E[ev] / pace));
+        fit += e.pts * (RM_NEED_FLOOR + (1 - RM_NEED_FLOOR) * need);
+        if (need >= 0.3 && e.plays >= 0.4) helps.push({ev: ev, r: r, v: e.plays * need, p: e.plays});
+      });
+      helps.sort((a, b) => b.v - a.v);
+      return {score: fit * (1 - Math.min(0.5, Math.max(0, rel - 1) * RM_REACH)), fit: fit, helps: helps};
+    }
+    function rmSimulate() {
+      let board = rmBoard();
+      let taken = new Set();
+      let evs = rmEvents();
+      let E = {};
+      evs.forEach(([r, ev]) => E[ev] = 0);
+      let mine = [], team = [];
+      let myNos = [];
+      for (let r = 0; r < RM_ROUNDS; r++) myNos.push(rmPickNo(r, rmSlot));
+      for (let n = 1; n <= RM_TEAMS * RM_ROUNDS; n++) {
+        let avail = board.filter(d => !taken.has(d.player));
+        if (!avail.length) break;
+        if (rmSlotAt(n) !== rmSlot) {
+          taken.add(avail[0].player);
+          if (mine.length) mine[mine.length - 1].gone.push(avail[0]);
+          continue;
+        }
+        let round = mine.length;
+        let next = round + 1 < RM_ROUNDS ? myNos[round + 1] : null;
+        let gap = next ? next - n - 1 : 0;
+        let pace = RM_PACE_FINAL * (round + 1) / RM_ROUNDS;
+        let scoreOf = (c) => { let rel = avail.indexOf(c); return Object.assign({c: c, rel: rel}, rmScore(c, E, pace, rel)); };
+        let opts;
+        if (round === 0) opts = avail.slice(0, 3).map(scoreOf);   // Round 1: best available by board order
+        else opts = avail.slice(0, Math.max(5, Math.min(12, gap + 2))).map(scoreOf).sort((a, b) => b.score - a.score);
+        let rec = opts[0];
+        let chosen = null;
+        if (rmPicks[round]) {
+          chosen = avail.find(d => d.player === rmPicks[round]) || null;
+          if (!chosen) delete rmPicks[round];
+        }
+        if (!chosen) chosen = rec.c;
+        let chosenOpt = opts.find(o => o.c === chosen) || scoreOf(chosen);
+        let shown = opts.slice(0, 3);
+        if (!shown.includes(chosenOpt)) shown.push(chosenOpt);
+        let thin = evs.filter(([r, ev]) => round > 0 && E[ev] < pace * 0.6).map(([r, ev]) => ({ev: ev, r: r, e: E[ev]})).sort((a, b) => a.e - b.e);
+        mine.push({round: round, n: n, next: next, gap: gap, rec: rec, shown: shown, chosen: chosenOpt, avail: avail.slice(0, 25), thin: thin, gone: []});
+        taken.add(chosen.player);
+        team.push(chosen);
+        evs.forEach(([r, ev]) => E[ev] += chosen.events[ev] ? chosen.events[ev].plays : 0);
+      }
+      return {mine: mine, team: team, E: E};
+    }
+    function rmReason(o, pk) {
+      let c = o.c, bits = [];
+      if (pk.round === 0) {
+        let r1 = parseFloat(c.r1Events);
+        bits.push((o.rel === 0 ? 'Best available' : '#' + (o.rel + 1) + ' available') + ' at pick ' + pk.n + '. Projects ' + Math.round(parseFloat(c.totalEvents)) + ' starts, ' + Math.round(r1) + ' of ' + rounds.round1.length + ' in Round 1 events.');
+      } else if (o.helps.length) {
+        bits.push('Fills ' + o.helps.slice(0, 3).map(h => escapeHtml(rmShort(h.ev)) + ' ' + Math.round(h.p * 100) + '%').join(', '));
+        let byR = {};
+        o.helps.forEach(h => byR[h.r] = (byR[h.r] || 0) + 1);
+        let top = Object.keys(byR).sort((a, b) => byR[b] - byR[a])[0];
+        if (top && byR[top] >= 2) bits.push('helps ' + byR[top] + ' thin ' + top.replace('round', 'R') + ' events');
+      } else {
+        bits.push('Top points left; your team is on pace in his events');
+      }
+      if (pk.round > 0 && pk.next && pk.gap > 0) {
+        if (o.rel < pk.gap) bits.push('likely gone by pick ' + pk.next);
+        else if (o.rel > pk.gap) bits.push('may still be there at pick ' + pk.next);
+      }
+      return bits.join(' &middot; ');
+    }
+    function rmGrade(team) {
+      let low = [];
+      rmEvents().forEach(([r, ev]) => {
+        let cnt = team.reduce((s, p) => s + (p.events[ev] ? p.events[ev].plays : 0), 0);
+        if (cnt < COVERAGE_TARGET) low.push(ev);
+      });
+      let n = low.length;
+      return {grade: n === 0 ? 'A' : n <= 2 ? 'B' : n <= 4 ? 'C' : n <= 6 ? 'D' : 'F', low: low};
+    }
+    function rmRender() {
+      if (!tableDataBase.length) return;
+      $('#rmSlots').html([1, 2, 3, 4, 5, 6].map(s => '<button type="button" data-slot="' + s + '" class="' + (s === rmSlot ? 'on' : '') + '" aria-pressed="' + (s === rmSlot) + '">' + s + '</button>').join(''));
+      let res = rmResult = rmSimulate();
+      if (!res.mine.length) { $('#rmContent').html('<p>No ranked golfers to draft.</p>'); return; }
+      let first = res.mine[0];
+      $('#rmFirst').html(first.avail.slice(0, 15).map(d => '<option value="' + escapeHtml(d.player) + '"' + (d === first.chosen.c ? ' selected' : '') + '>' + escapeHtml(d.player) + ' (Sug Rank ' + (d.suggested_rank || '-') + ', ADP ' + (d.adp === 9999 ? '-' : d.adp.toFixed(1)) + ')</option>').join(''));
+      $('#rmBoardNote').html('Your picks: ' + res.mine.map(p => p.n).join(', ') + '. Other teams draft in ' + (customOrderActive ? '<strong>your custom dragged Sug Rank order</strong>' : 'Sug Rank order' + (isR1Emphasis ? ' (R1 Emphasis on)' : '')) + '. Golfers marked X in the table are still in the mock.');
+      let html = '<div class="rm-picks">';
+      res.mine.forEach(pk => {
+        let focus = pk.round === 1 || pk.round === 2;
+        html += '<div class="rm-pick' + (focus ? ' focus' : '') + '" data-round="' + pk.round + '">';
+        html += '<div class="rm-pick-head"><span class="rm-rd">Draft Rd ' + (pk.round + 1) + '</span><span class="rm-no">Pick ' + pk.n + (pk.next && pk.gap === 0 ? ' (back-to-back with ' + pk.next + ')' : '') + '</span><span class="rm-chosen">' + escapeHtml(pk.chosen.c.player) + '</span>' +
+          (pk.chosen.c === pk.rec.c ? '<span class="rm-tag">Suggested</span>' : '<span class="rm-tag you">Your pick</span>') + '</div>';
+        if (pk.round > 0 && pk.thin.length && (focus || pk.round < 6)) {
+          html += '<div class="rm-gaps">Thin so far: ' + pk.thin.slice(0, focus ? 6 : 4).map(t => '<b>' + escapeHtml(rmShort(t.ev)) + '</b> ' + t.e.toFixed(1)).join(', ') + ' expected golfers</div>';
+        }
+        html += '<div class="rm-opts">';
+        pk.shown.forEach(o => {
+          let c = o.c;
+          html += '<button type="button" class="rm-opt' + (o === pk.chosen ? ' sel' : '') + '" data-round="' + pk.round + '" data-player="' + escapeHtml(c.player) + '">' +
+            '<span class="nm">' + escapeHtml(c.player) + '</span>' + (o === pk.rec ? '<span class="star">&#9733; Suggested</span>' : '') +
+            '<br><span class="st">Sug Rank ' + (c.suggested_rank || '-') + ' &middot; ADP ' + (c.adp === 9999 ? '-' : c.adp.toFixed(1)) + ' &middot; ' + Math.round(c.totalPts) + ' pts &middot; ' + Math.round(parseFloat(c.totalEvents)) + ' starts</span>' +
+            '<span class="why">' + rmReason(o, pk) + '</span></button>';
+        });
+        html += '</div>';
+        if (pk.round > 0) {
+          html += '<div class="rm-other">Someone else: <select class="rm-pick-other" data-round="' + pk.round + '"><option value="">Choose a golfer still on the board</option>' +
+            pk.avail.map(d => '<option value="' + escapeHtml(d.player) + '">' + escapeHtml(d.player) + ' (Sug ' + (d.suggested_rank || '-') + ')</option>').join('') + '</select></div>';
+        }
+        if (pk.gone.length) html += '<div class="rm-gone">Taken before your next pick: ' + pk.gone.map(d => escapeHtml(d.player)).join(', ') + '</div>';
+        html += '</div>';
+      });
+      html += '</div>';
+      let g = rmGrade(res.team);
+      let totPts = res.team.reduce((s, p) => s + p.totalPts, 0);
+      let evs = rmEvents();
+      let weakest = evs.map(([r, ev]) => [ev, res.E[ev]]).sort((a, b) => a[1] - b[1]).slice(0, 4);
+      html += '<div class="rm-summary"><h3>Your mock team</h3><div class="rm-kpis">' +
+        '<div class="rm-kpi"><b>' + g.grade + '</b>Coverage grade</div>' +
+        '<div class="rm-kpi"><b>' + Math.round(totPts) + '</b>Projected points</div>' +
+        '<div class="rm-kpi"><b>' + g.low.length + ' of ' + evs.length + '</b>Events under ' + COVERAGE_TARGET + ' golfers</div>' +
+        Object.keys(rounds).map(r => '<div class="rm-kpi"><b>' + (rounds[r].reduce((s, ev) => s + res.E[ev], 0) / rounds[r].length).toFixed(1) + '</b>' + r.replace('round', 'R') + ' avg golfers</div>').join('') +
+        '</div><p class="rm-gaps">Weakest events: ' + weakest.map(w => '<b>' + escapeHtml(rmShort(w[0])) + '</b> ' + w[1].toFixed(1)).join(', ') + '</p>';
+      html += '<table><thead><tr><th>Rd</th><th>Pick</th><th>Golfer</th><th class="num hide-sm">ADP</th><th class="num">Pts</th><th class="num">Starts</th><th class="num hide-sm">R1-R4 starts</th></tr></thead><tbody>';
+      res.mine.forEach(pk => {
+        let c = pk.chosen.c;
+        html += '<tr><td>' + (pk.round + 1) + '</td><td>' + pk.n + '</td><td>' + escapeHtml(c.player) + '</td><td class="num hide-sm">' + (c.adp === 9999 ? '-' : c.adp.toFixed(1)) + '</td><td class="num">' + Math.round(c.totalPts) +
+          '</td><td class="num">' + Math.round(parseFloat(c.totalEvents)) + '</td><td class="num hide-sm">' + [c.r1Events, c.r2Events, c.r3Events, c.r4Events].map(v => Math.round(parseFloat(v))).join(' / ') + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      let cur = tableDataBase.filter(d => d.myTeam).length;
+      html += '<div class="rm-actions"><button type="button" class="primary" id="rmAddTeam">' + (cur ? 'Replace My Team (' + cur + ') with this mock team' : 'Add mock team to My Team') + '</button>' +
+        '<button type="button" id="rmReset">Reset to suggestions</button></div></div>';
+      $('#rmContent').html(html);
+    }
+    function showRoadmap() {
+      if (!tableDataBase.length) return;
+      rmRender();
+      document.getElementById('roadmapModal').style.display = 'block';
+    }
+    function closeRoadmap() { document.getElementById('roadmapModal').style.display = 'none'; }
+    function rmAddToMyTeam() {
+      if (!rmResult) return;
+      let cur = tableDataBase.filter(d => d.myTeam).length;
+      if (cur && !window.confirm('Replace the ' + cur + ' golfer(s) on My Team with this 12-golfer mock team?')) return;
+      let names = new Set(rmResult.team.map(p => p.player));
+      tableDataBase.forEach(d => d.myTeam = names.has(d.player));
+      buildTable('draftTable', 'totalPts', currentTitle, true);
+      closeRoadmap();
+      computeAndShowGrade();
+    }
+    $(function () {
+      let $m = $('#roadmapModal');
+      $m.on('click', function (ev) { if (ev.target === this) closeRoadmap(); });
+      $m.on('click', '#rmSlots button', function () { rmSlot = +$(this).data('slot'); rmPicks = {}; rmRender(); });
+      $m.on('change', '#rmFirst', function () { rmPicks = {0: $(this).val()}; rmRender(); });
+      $m.on('click', '.rm-opt', function () {
+        let round = +$(this).data('round');
+        rmPicks[round] = $(this).attr('data-player');
+        Object.keys(rmPicks).forEach(k => { if (+k > round) delete rmPicks[k]; });
+        rmRender();
+      });
+      $m.on('change', '.rm-pick-other', function () {
+        let round = +$(this).data('round'), v = $(this).val();
+        if (!v) return;
+        rmPicks[round] = v;
+        Object.keys(rmPicks).forEach(k => { if (+k > round) delete rmPicks[k]; });
+        rmRender();
+      });
+      $m.on('click', '#rmReset', function () { rmPicks = {}; rmRender(); });
+      $m.on('click', '#rmAddTeam', rmAddToMyTeam);
+      $(document).on('keydown', function (ev) { if (ev.key === 'Escape' && $m.is(':visible')) closeRoadmap(); });
+    });
     function showHelp() {
       document.getElementById('helpModal').style.display = "block";
     }
