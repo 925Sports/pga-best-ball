@@ -38,7 +38,17 @@ OPEN_TIER_W = {'T1': 1.0, 'T2': 0.8, 'T3': 0.6, 'T4': 0.3, 'T5': 0.15, 'T6': 0.1
 OPEN_TIER_W_MAJOR = {'T1': 1.0, 'T2': 0.8, 'T3': 0.6, 'T4': 0.4, 'T5': 0.25, 'T6': 0.5, 'LIV': 0.3}
 OPEN_CAP = {'signature': 0.85, 'players': 0.9, 'major': 0.75}
 SKILL_GAMMA = 1.2
-LIV_SCOTTISH = 0.15              # LIV golfers who are DP World Tour members (Rahm, DeChambeau, Hatton...)
+LIV_SCOTTISH = 0.02              # LIV golfer with DP World Tour ties who did NOT play the latest Scottish Open
+LIV_SCOTTISH_PLAYED = 0.6        # LIV golfer who played the latest Scottish Open (2026: Rahm, Hatton, Puig, Meronk)
+# Local ties (data/config/player_ties.csv: birthplace, residence, college, plays-from, from the pga-tour-data ties file).
+# Tested on the 2024-26 logs (615 member seasons, 63 full-field events): golfers start more often at full-field events
+# within 200 miles of a tie (odds x2.9 within 60 miles, x1.7 at 60-200 miles vs their own overall rate), but most of
+# that is already in their own history at the event. Predicting 2025-26 from the prior seasons' event history, a tie
+# within 200 miles still added odds x1.4 (95% 1.1-1.7), with no extra gain for the closest ties. Best out-of-sample fit:
+# odds x1.75 on the prior, fading as event history builds up (about x1.33 after three seasons of history there).
+# Only full-field events; never Signature events, THE PLAYERS, majors, LIV golfers, overrides or announced fields.
+LOCAL_TIE_MAX_MI = 200
+LOCAL_TIE_ODDS = 1.75
 MIN_PTS_PER_START = 15.0
 EXCLUDE_EVENTS = re.compile(r'Q-School|Zurich|Olympic|Hero World|TOUR Championship|Qualifying', re.I)
 SIGNATURE_HISTORY = ['The Sentry', 'AT&T Pebble Beach Pro-Am', 'The Genesis Invitational',
@@ -75,6 +85,13 @@ def display_name(name):
         last, first = name.split(',', 1)
         return (first.strip() + ' ' + last.strip()).strip()
     return name.strip()
+
+
+def haversine(lat1, lon1, lat2, lon2):
+    """Great-circle miles. (The DISTANCE column in the pga-tour-data ties file is half of this, so it is not used.)"""
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
+    return 2 * 3958.8 * math.asin(math.sqrt(h))
 
 
 def parse_date(v):
@@ -235,6 +252,27 @@ def main():
     ecfg = sched['events']
     alias = {name_key(r['alias']): name_key(r['canonical']) for r in read_csv_cfg('player_aliases.csv')}
     K = lambda n: alias.get(name_key(n), name_key(n))
+
+    # ---- local ties: nearest birthplace / residence / college / plays-from within LOCAL_TIE_MAX_MI of each venue
+    ties = {}
+    if os.path.exists(os.path.join(CFG, 'player_ties.csv')):
+        for r in read_csv_cfg('player_ties.csv'):
+            try:
+                ties.setdefault(K(r['player']), []).append((float(r['lat']), float(r['lon']), r['type'].strip(), r['location'].strip()))
+            except (ValueError, KeyError, TypeError):
+                continue
+    TIE = {}   # (key, ev) -> (miles, display text)
+    for k, locs in ties.items():
+        for ev in events:
+            c = ecfg[ev]
+            if c.get('lat') is None:
+                continue
+            d = [(haversine(la, lo, c['lat'], c['lon']), ty, loc) for la, lo, ty, loc in locs]
+            best = min(d)
+            if best[0] <= LOCAL_TIE_MAX_MI:
+                types = sorted({ty for mi, ty, loc in d if loc == best[2]})
+                TIE[(k, ev)] = (best[0], '%s (%s, %d mi)' % (best[2], '/'.join(types), round(best[0])))
+    print('Local ties: %d golfers with locations, %d golfer-event pairs within %d miles' % (len(ties), len(TIE), LOCAL_TIE_MAX_MI))
 
     print('Loading logs ...')
     logs = load_logs(args.logs_dir, args.download)
@@ -462,6 +500,25 @@ def main():
     zs = np.array([p['skill'] for p in P])
     mu, sd = float(np.mean(zs)), float(np.std(zs) or 1)
 
+    # ---- local-tie bump (odds multiplier that fades with event history)
+    tie_used = {}
+
+    def tie_odds(p, ev, prior_share):
+        t, c = TIE.get((p['key'], ev)), ecfg[ev]
+        if not t or c['kind'] != 'full' or c.get('dpwt_cosanctioned') or p['tier'] == 'LIV':
+            return 1.0
+        if c.get('country_boost', {}).get(p['country'], 1.0) != 1.0:
+            return 1.0      # the home-country boost already covers it (Canadians at the RBC Canadian Open)
+        return 1.0 + (LOCAL_TIE_ODDS - 1.0) * prior_share
+
+    def bump(x, m, p, ev):
+        if m <= 1.0 or x <= 0:
+            return x
+        x0 = min(x, 0.995)
+        o = x0 / (1 - x0) * m
+        tie_used[(p['key'], ev)] = m
+        return min(0.995, o / (1 + o))
+
     # ---- choice (willingness) for full-field events
     def choice(p, ev):
         dg, c = p['dg'], ecfg[ev]
@@ -473,7 +530,7 @@ def main():
         g *= c.get('country_boost', {}).get(p['country'], 1.0)
         g = min(g, 1.0)
         if dg is None or p['rookie']:
-            return g, 0
+            return bump(g, tie_odds(p, ev, 1.0), p, ev), 0
         yrs = active_years.get(dg, set()) | set(ev_years(dg, ev).keys())
         played_y = ev_years(dg, ev)
         num = sum(YEAR_WEIGHT[y] for y in yrs if y in played_y)
@@ -482,6 +539,7 @@ def main():
         if p['shift'] != 1.0 and not c.get('dpwt_cosanctioned'):
             o = ch / (1 - ch) * p['shift']
             ch = o / (1 + o)
+        ch = bump(ch, tie_odds(p, ev, HISTORY_SHRINK / (den + HISTORY_SHRINK)), p, ev)
         return ch, den
 
     def sig_attend(p, ev):
@@ -510,12 +568,16 @@ def main():
                 # DP World Tour members fill their own half of the field
                 for p in P:
                     if p['tier'] == 'LIV':
-                        ch[p['key']] = LIV_SCOTTISH if p['euro_share'] > 0 or p['country'] in EUROPE else 0.0
+                        last = max(ev_years(p['dg'], ev), default=0) if p['dg'] is not None else 0
+                        if last >= max(HISTORY_YEARS):
+                            ch[p['key']] = LIV_SCOTTISH_PLAYED      # played it last year while on LIV
+                        else:
+                            ch[p['key']] = LIV_SCOTTISH if p['euro_share'] > 0 or p['country'] in EUROPE else 0.0
             for t in TIER_ORDER + ['LIV']:
                 members = [p for p in P if p['tier'] == t]
                 if c.get('dpwt_cosanctioned') and t == 'LIV':
                     for p in members:
-                        prob[(p['key'], ev)] = (ch[p['key']], 'DPWT member (LIV)')
+                        prob[(p['key'], ev)] = (ch[p['key']], 'DPWT member (LIV), played in %d' % max(HISTORY_YEARS) if ch[p['key']] == LIV_SCOTTISH_PLAYED else 'DPWT member (LIV)')
                     continue
                 demand = sum(ch[p['key']] for p in members)
                 fill = min(1.0, spots / demand) if demand > 0 else 0.0
@@ -600,9 +662,13 @@ def main():
     # ---- output
     out_players = []
     for p in P:
-        probs, pts, hist, basis = [], [], [], []
-        for ev in events:
+        probs, pts, hist, basis, lt = [], [], [], [], {}
+        for i, ev in enumerate(events):
             v, bs = prob.get((p['key'], ev), (0.0, ''))
+            if (p['key'], ev) in TIE:
+                lt[str(i)] = TIE[(p['key'], ev)][1]
+            if tie_used.get((p['key'], ev), 1.0) > 1.0 and bs.startswith('full field'):
+                bs += ' + local tie'
             per = max(MIN_PTS_PER_START, p['skill'] + B[ev])
             probs.append(round(v, 3))
             pts.append(round(v * per, 1))
@@ -617,7 +683,7 @@ def main():
             'tier': p['tier'], 'fedex': p['fedex'], 'card': p['card'], 'owgr': p['owgr'], 'country': p['country'],
             'flags': p['flags'], 'ppStart': round(p['skill'] + float(np.mean(list(B.values()))), 1),
             'adj': p['adj'], 'skill': round(p['skill'], 1), 'nStarts': round(p['n_w'], 1), 'euroShare': round(p['euro_share'], 2),
-            'p': probs, 'x': pts, 'h': hist, 'b': basis})
+            'p': probs, 'x': pts, 'h': hist, 'b': basis, **({'lt': lt} if lt else {})})
     out_players.sort(key=lambda r: -sum(r['x']))
     meta = {
         'season': sched['season'], 'built': datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
@@ -626,6 +692,9 @@ def main():
         'scoring': 'Underdog 2027: hole scores + bogey-free rounds + estimated consecutive birdie/bogey bonuses + finish points',
         'event_level': {ev: round(B[ev], 1) for ev in events},
         'field': {ev: ecfg[ev]['field'] for ev in events},
+        'local_ties': {'max_miles': LOCAL_TIE_MAX_MI, 'odds': LOCAL_TIE_ODDS,
+                       'golfers_with_locations': len(ties), 'pairs_within_max': len(TIE), 'bumped': len(tie_used)},
+        'venues': {ev: ecfg[ev].get('venue', '') for ev in events},
         'expected_pool_starts': {ev: round(sum(prob.get((p['key'], ev), (0, ''))[0] for p in P), 1) for ev in events},
     }
     out = {'meta': meta, 'rounds': rounds, 'events': events,
