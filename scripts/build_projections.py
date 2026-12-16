@@ -26,7 +26,7 @@ YEAR_WEIGHT = {2026: 1.0, 2025: 0.6, 2024: 0.35}   # recent seasons count more
 SKILL_SHRINK_STARTS = 6.0        # weighted starts of "average fringe player" blended into thin samples
 ACTIVE_YEAR_MIN_STARTS = 8       # a season with 8+ PGA starts counts as a "member" season
 HISTORY_SHRINK = 1.5             # weighted seasons of the generic rate blended into an event's own rate
-SIG_ATTEND_PRIOR, SIG_ATTEND_K = 0.95, 3.0
+SIG_ATTEND_PRIOR, SIG_ATTEND_K = 0.95, 3.0   # prior is re-measured from the logs each build (see sig_attend_prior below)
 ATTEND = {'players': 0.97, 'major': 0.98}
 HEALTH = 0.97                    # injury / WD haircut on every projected start
 EURO_SKIP = 0.6                  # generic US full-field rate x (1 - EURO_SKIP * DP World share of starts)
@@ -50,6 +50,52 @@ LIV_SCOTTISH_PLAYED = 0.6        # LIV golfer who played the latest Scottish Ope
 LOCAL_TIE_MAX_MI = 200
 LOCAL_TIE_ODDS = 1.75
 MIN_PTS_PER_START = 15.0
+# ---- Full-field choice model (Dec 2026 deep dive, tested on 2025 and 2026 out of sample) -------------------------
+# Who plays a full-field event depends mostly on status. Measured on the 2024-26 logs, golfers in the Signature tier
+# started 46% of the full-field Scramble events they could enter, exempt non-Signature members 83%. Event by event the
+# gap is very different: Signature-tier golfers played the WM Phoenix Open 70% and the Scottish Open 64%, but the
+# CJ CUP Byron Nelson 21%, the John Deere 31% and the RBC Canadian Open 33%. 24 golfers moved up to the Signature tier
+# in 2025-26: they went from 79% of full-field events the year before to 53% in the first Signature year.
+# So each golfer's chance = event rate for his 2027 status (Signature or exempt member), shifted by how much more or
+# less than his status peers he played in 2024-26 (log-odds, shrunk), plus a smaller shift for his own record at that
+# event. Only seasons he was on tour at the time of the event count (see ON_TOUR_MIN_STARTS).
+# Out of sample (predict 2026 from 2023-25, and 2025 from 2023-24): log loss 0.55 vs 0.64 for the old history-plus-
+# shift formula; Round 1 events 0.47 vs 0.62; first-year Signature golfers 0.64 vs 0.83.
+ON_TOUR_MIN_STARTS = 8           # a season counts for an event if he made 8+ PGA TOUR starts that year AND had starts
+                                 # before and after the event week (so mid-season call-ups and late debuts don't count as skips)
+SIG_STATUS_MIN = 5               # 5+ Signature starts in a season = Signature tier that season
+SIG_TIER_OTHERS = 4              # Starts column: a Signature event counts if he played 4+ other Signature events that year
+MAJOR_OTHERS = 2                 # Starts column: a major counts if he played 2+ other majors that year
+CHOICE_SD_PLAYER = 1.0           # prior SD (log-odds) of a golfer's overall lean vs his status peers
+CHOICE_SD_EVENT = 1.2            # prior SD (log-odds) of his lean at one event on top of that
+# Seasons used for each golfer's lean (event rates by status still use HISTORY_YEARS). Adding a 4th season at a small
+# weight helped a little out of sample (2026 log loss 0.548 -> 0.544).
+CHOICE_YEAR_WEIGHT = {2026: 1.0, 2025: 0.6, 2024: 0.35, 2023: 0.25}
+# Genesis Scottish Open (2023-26 logs, PGA TOUR members on tour that week): in The Open field and played the Scottish
+# the year before 83% (175/210); in The Open, no Scottish the year before 53% (54/102); played the Scottish the year
+# before but not in The Open 46% (53/116); neither 15% (62/417). The table is re-measured each build and blended 60/40
+# with the golfer's own model chance (best out-of-sample weight 0.75; 0.6 used because 2027 Open entry is uncertain).
+SCOTTISH_TABLE_WEIGHT = 0.6
+# Own-record layer (review fix). The status-relative lean above can wash out a golfer's own record at an event when the
+# skips happened in Signature years (Signature golfers skip those events a lot, so the skips look "normal"), and it
+# under-reacted to last year's Round 1 schedule. So the final full-field logit is a stacked blend, fit out of sample
+# on 2025 and 2026 (features built only from the three seasons before):
+#   b0 + b1*model logit + b2*logit(his own start rate at the event, 2024-26 seasons on tour, weighted, x confidence)
+#      + Round 1 event and he played it last year + Round 1 event and he skipped it last year
+#      + played it last year + skipped it last year
+# Log loss 0.553 -> 0.543 pooled (0.548 -> 0.540 on 2026, 0.559 -> 0.549 on 2025). First-year Signature golfers who
+# played a Round 1 event the year before played it again 75% of the time (Phoenix 93%, Farmers 80%, AmEx 77%,
+# Cognizant 53%); the blend moves them from 65% to 67% on average.
+# Caveat measured in the same test: golfers who lost Signature status and had skipped an event in every season on tour
+# still started it 65% of the time the next year (n=20); the blend puts them at 52%, the model alone at 62%.
+CHOICE_STACK = {'b0': -0.121, 'model': 0.705, 'own_rate': 0.186, 'r1_played': 0.227, 'r1_skipped': -0.063,
+                'played': 0.073, 'skipped': 0.056}
+# Round 1 for golfers moving up to the Signature tier: even after the blend, those who played a Round 1 full-field
+# event the year before were under-predicted in both test years (2025: 67% predicted, 77% actual; 2026: 67% vs 71%).
+# +0.35 log-odds closes most of that gap (about +6 to +8 points at 65-75%).
+RISER_R1_PLAYED = 0.35
+# RBC Canadian Open: Canadians on tour that week started it 25 of 25 times in 2023-26. Canadians get the measured rate
+# (re-measured each build) instead of the old x1.3 boost.
 EXCLUDE_EVENTS = re.compile(r'Q-School|Zurich|Olympic|Hero World|TOUR Championship|Qualifying', re.I)
 SIGNATURE_HISTORY = ['The Sentry', 'AT&T Pebble Beach Pro-Am', 'The Genesis Invitational',
                      'Arnold Palmer Invitational presented by Mastercard', 'RBC Heritage', 'Wells Fargo Championship',
@@ -152,7 +198,7 @@ DISPLAY_HISTORY_ALIASES = {
 def load_display_history(logs_dir, download):
     """PGA TOUR results 2022-2026 for the player breakdown. Returns (played, held, years_loaded).
     played: (dg_id, log event name) -> {year: fin_text}; held: log event name -> set of years it was played."""
-    played, held, years_loaded = {}, {}, []
+    played, held, years_loaded, frames = {}, {}, [], []
     for y in DISPLAY_HISTORY_YEARS:
         fn = 'pga_tour_player_logs_%d_PGA.csv' % y
         local = os.path.join(logs_dir, fn) if logs_dir else None
@@ -164,18 +210,47 @@ def load_display_history(logs_dir, download):
             print('  missing', fn, file=sys.stderr)
             continue
         try:
-            d = pd.read_csv(src, usecols=['event_name', 'dg_id', 'fin_text'], low_memory=False,
+            d = pd.read_csv(src, usecols=['event_name', 'dg_id', 'fin_text', 'event_completed'], low_memory=False,
                             encoding='utf-8-sig', encoding_errors='replace')
         except Exception as ex:
             print('  display history not loaded:', fn, ex, file=sys.stderr)
             continue
         d = d[d['dg_id'].notna() & d['event_name'].notna()]
         years_loaded.append(y)
+        f = d.groupby(['dg_id', 'event_name'], sort=False).agg(fin=('fin_text', 'first'), date=('event_completed', 'first')).reset_index()
+        f['year'] = y
+        frames.append(f)
         for ev, dg, fin in zip(d['event_name'], d['dg_id'].astype(int), d['fin_text']):
             held.setdefault(ev, set()).add(y)
             played.setdefault((dg, ev), {})[y] = str(fin).strip()
         print('  display history loaded %-32s %7d rows' % (fn, len(d)))
-    return played, held, years_loaded
+    d5 = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=['dg_id', 'event_name', 'fin', 'date', 'year'])
+    if len(d5):
+        d5['dg'] = d5['dg_id'].astype(int)
+        d5['date'] = pd.to_datetime(d5['date'].map(parse_date))
+        d5 = d5[~d5['event_name'].astype(str).str.contains(EXCLUDE_EVENTS)]
+    return played, held, years_loaded, d5
+
+
+def logit(x):
+    x = min(max(x, 1e-4), 1 - 1e-4)
+    return math.log(x / (1 - x))
+
+
+def sigmoid(z):
+    return 1.0 / (1.0 + math.exp(-z))
+
+
+def shrunk_offset(obs, off, w, sd, iters=25):
+    """MAP estimate of one log-odds shift d: obs ~ Bernoulli(sigmoid(off + d)), weights w, prior d ~ N(0, sd^2)."""
+    obs, off, w = np.asarray(obs, float), np.asarray(off, float), np.asarray(w, float)
+    d = 0.0
+    for _ in range(iters):
+        p = 1.0 / (1.0 + np.exp(-(off + d)))
+        g = float(np.sum(w * (obs - p))) - d / sd ** 2
+        h = -float(np.sum(w * p * (1 - p))) - 1.0 / sd ** 2
+        d -= g / h
+    return d
 
 
 def load_logs(logs_dir, download):
@@ -332,6 +407,52 @@ def main():
     n_pga_year = pga_ff.groupby(['dg_id', 'year']).size()
     pga_regulars = [dg for dg, n in pga_ff[pga_ff['year'] == 2026].groupby('dg_id').size().items() if n >= 10]
 
+    # ---- who could have played: seasons on tour around each event (used by the choice model and the Starts column)
+    print('Loading five-year display history ...')
+    dplayed, dheld, dyears, d5 = load_display_history(args.logs_dir, args.download)
+    if not len(d5):
+        d5 = pga.rename(columns={'dg_id': 'dg'})[['dg', 'year', 'event_name', 'date', 'fin']].copy()
+        d5['date'] = pd.to_datetime(d5['date'])
+    yr_n = d5.groupby(['dg', 'year']).size()
+    yr_first = d5.groupby(['dg', 'year'])['date'].min()
+    yr_last = d5.groupby(['dg', 'year'])['date'].max()
+    ev_date = d5.groupby(['event_name', 'year'])['date'].median()
+    sig_n5 = d5[d5['event_name'].isin(SIGNATURE_HISTORY)].groupby(['dg', 'year'])['event_name'].nunique()
+    maj_n5 = d5[d5['event_name'].isin(MAJORS_HISTORY)].groupby(['dg', 'year'])['event_name'].nunique()
+    started5 = set(zip(d5['dg'], d5['year'], d5['event_name']))
+    tpc5 = d5[d5['event_name'] == 'THE PLAYERS Championship'].groupby('year')['dg'].apply(set).to_dict()
+    WEEK = pd.Timedelta(days=3)
+
+    def display_names(ev):
+        names = []
+        for h in ecfg[ev]['history']:
+            names.append(h)
+            names.extend(DISPLAY_HISTORY_ALIASES.get(h, []))
+        return names
+
+    def did_start(dg, y, names):
+        return any((dg, y, n) in started5 for n in names)
+
+    def on_tour(dg, y, names):
+        """8+ PGA TOUR starts that season, with starts on both sides of the event week."""
+        if yr_n.get((dg, y), 0) < ON_TOUR_MIN_STARTS:
+            return False
+        dts = [ev_date[(n, y)] for n in names if (n, y) in ev_date.index]
+        if not dts:
+            return False
+        return yr_first[(dg, y)] <= dts[0] + WEEK and yr_last[(dg, y)] >= dts[0] - WEEK
+
+    def could_play(dg, y, ev, names):
+        """Starts-column rule: does this season count as one he could have played?"""
+        if did_start(dg, y, names):
+            return True
+        kind = ecfg[ev]['kind']
+        if kind == 'signature':
+            return sig_n5.get((dg, y), 0) >= SIG_TIER_OTHERS
+        if kind == 'major':
+            return maj_n5.get((dg, y), 0) >= MAJOR_OTHERS
+        return on_tour(dg, y, names)
+
     print('Fitting skill model ...')
     a, b, wstarts = fit_skill(starts)
     print('  players rated:', len(a), ' PGA regulars (10+ 2026 starts):', len(pga_regulars))
@@ -467,6 +588,99 @@ def main():
     n_all = starts.groupby(['dg_id', 'year']).size()
     pga_year_n = pga.groupby(['dg_id', 'year']).size()
 
+    # ---- full-field choice model: event rates by status, then each golfer's lean vs his status peers
+    def status_y(dg, y):
+        return 'SIG' if sig_n5.get((dg, y), 0) >= SIG_STATUS_MIN else 'MEM'
+    full_evs = [ev for ev in events if ecfg[ev]['kind'] == 'full']
+    choice_rows = {}            # dg -> list of (ev, year, status that year, started)
+    rate_ct = {}                # (ev, status) -> [starts, chances]
+    for ev in full_evs:
+        names = display_names(ev)
+        for y in sorted(CHOICE_YEAR_WEIGHT):
+            if not any((n, y) in ev_date.index for n in names) or y not in yr_n.index.get_level_values(1):
+                continue
+            for dg in yr_n.xs(y, level='year').index:
+                if not on_tour(dg, y, names):
+                    continue
+                st, s_ = did_start(dg, y, names), status_y(dg, y)
+                choice_rows.setdefault(dg, []).append((ev, y, s_, st))
+                if y in HISTORY_YEARS and (s_ == 'SIG' or dg in tpc5.get(y, ())):     # MEM rate: exempt members (in that year's PLAYERS field)
+                    c_ = rate_ct.setdefault((ev, s_), [0, 0])
+                    c_[0] += st
+                    c_[1] += 1
+    RATE = {}
+    for ev in full_evs:
+        for s_ in ('SIG', 'MEM'):
+            k_, n_ = rate_ct.get((ev, s_), [0, 0])
+            RATE[(ev, s_)] = (k_ + 1.0) / (n_ + 2.0)
+    print('  full-field start rate by 2027 event (Signature tier / exempt members, 2024-26 logs):')
+    for ev in full_evs:
+        print('    %-32s SIG %3.0f%% (n=%3d)   MEM %3.0f%% (n=%3d)' % (ev, 100 * RATE[(ev, 'SIG')], rate_ct.get((ev, 'SIG'), [0, 0])[1],
+                                                                 100 * RATE[(ev, 'MEM')], rate_ct.get((ev, 'MEM'), [0, 0])[1]))
+    DELTA, EPS, CH_DEN = {}, {}, {}
+    for dg, rows_ in choice_rows.items():
+        off = [logit(RATE[(ev, s_)]) for ev, y, s_, st in rows_]
+        obs = [float(st) for ev, y, s_, st in rows_]
+        w = [CHOICE_YEAR_WEIGHT.get(y, 0.0) for ev, y, s_, st in rows_]
+        d_ = shrunk_offset(obs, off, w, CHOICE_SD_PLAYER)
+        DELTA[dg] = d_
+        by_ev = {}
+        for i_, (ev, y, s_, st) in enumerate(rows_):
+            by_ev.setdefault(ev, []).append(i_)
+        for ev, ix in by_ev.items():
+            EPS[(dg, ev)] = shrunk_offset([obs[i] for i in ix], [off[i] + d_ for i in ix], [w[i] for i in ix], CHOICE_SD_EVENT)
+            CH_DEN[(dg, ev)] = sum(w[i] for i in ix)
+    # home-country rate (Canadians at the RBC Canadian Open), measured
+    dg_country = {dg: country.get(K(nm), '') for dg, nm in pname.items()}
+    HOME_RATE = {}
+    for ev in full_evs:
+        for cty_ in ecfg[ev].get('country_boost', {}):
+            k_ = n_ = 0
+            for dg, rows_ in choice_rows.items():
+                if dg_country.get(dg) == cty_:
+                    for e_, y, s_, st in rows_:
+                        if e_ == ev:
+                            k_ += st
+                            n_ += 1
+            HOME_RATE[(ev, cty_)] = (k_ + 0.5) / (n_ + 1.0)
+            print('  %s golfers at the %s: started %d of %d chances -> %.0f%%' % (cty_, ev, k_, n_, 100 * HOME_RATE[(ev, cty_)]))
+    # Scottish-then-Open table
+    scot_ev = next((ev for ev in full_evs if ecfg[ev].get('dpwt_cosanctioned')), None)
+    open_ev = next((ev for ev in events if ecfg[ev].get('qual') == 'OPEN'), None)
+    SCOT = {}
+    if scot_ev and open_ev:
+        sn, on = display_names(scot_ev), display_names(open_ev)
+        ct = {}
+        for y in dyears:
+            if y - 1 not in dyears or not any((n, y) in ev_date.index for n in sn):
+                continue
+            for dg in yr_n.xs(y, level='year').index:
+                if not on_tour(dg, y, sn):
+                    continue
+                k_ = (did_start(dg, y, on), did_start(dg, y - 1, sn))
+                c_ = ct.setdefault(k_, [0, 0])
+                c_[0] += did_start(dg, y, sn)
+                c_[1] += 1
+        for k_ in [(o, pv) for o in (True, False) for pv in (True, False)]:
+            v_ = ct.get(k_, [0, 0])
+            SCOT[k_] = (v_[0] + 1.0) / (v_[1] + 2.0)
+            print('  Scottish Open | in Open field=%s, played Scottish the year before=%s: %d/%d -> %.0f%%' % (k_[0], k_[1], v_[0], v_[1], 100 * SCOT[k_]))
+    # Signature attendance of golfers in the Signature tier, measured (Sentry excluded: full-field in 2027)
+    k_ = n_ = 0
+    for ev_name in SIGNATURE_HISTORY:
+        if ev_name == 'The Sentry':
+            continue
+        for y in HISTORY_YEARS:
+            if (ev_name, y) not in ev_date.index:
+                continue
+            for dg in sig_n5.xs(y, level='year').index if y in sig_n5.index.get_level_values(1) else []:
+                st = (dg, y, ev_name) in started5
+                if sig_n5[(dg, y)] - st >= SIG_STATUS_MIN:
+                    k_ += st
+                    n_ += 1
+    sig_attend_prior = k_ / n_ if n_ >= 200 else SIG_ATTEND_PRIOR
+    print('  Signature-tier attendance at Signature events 2024-26: %d/%d = %.1f%% (prior used for qualified golfers)' % (k_, n_, 100 * sig_attend_prior))
+
     # ---- assemble player records
     P = []
     for k, pl in pool.items():
@@ -533,7 +747,8 @@ def main():
             flags.append('dpwt')
         if dg is None or n_w == 0:
             flags.append('no-data')
-        P.append(dict(key=k, dg=dg, name=pl['name'], tier=tier, fedex=fr, card=card, q=q, skill=skill, n_w=n_w,
+        status27 = 'SIG' if (q.get('SE') == '1' or (fr is not None and fr <= 50)) else 'MEM'
+        P.append(dict(key=k, dg=dg, name=pl['name'], tier=tier, status27=status27, fedex=fr, card=card, q=q, skill=skill, n_w=n_w,
                       g=g, euro_share=euro_share, country=cty, flags=flags, rookie=rookie, activity=activity, adj=adj, shift=shift,
                       owgr=int(owgr[k]['rank']) if k in owgr else None, adp=adp_keys.get(k, (None,))[0]))
 
@@ -560,8 +775,48 @@ def main():
         return min(0.995, o / (1 + o))
 
     # ---- choice (willingness) for full-field events
-    def choice(p, ev):
+    CHOICE_NOTE = {}
+
+    def choice(p, ev, p_open=None):
         dg, c = p['dg'], ecfg[ev]
+        if dg is not None and not p['rookie'] and dg in DELTA and (ev, p['status27']) in RATE:
+            ch = sigmoid(logit(RATE[(ev, p['status27'])]) + DELTA[dg] + EPS.get((dg, ev), 0.0))
+            # own-record layer (see CHOICE_STACK)
+            own = [(y, st) for e_, y, s_, st in choice_rows[dg] if e_ == ev and y in HISTORY_YEARS]
+            sw_ = sum(YEAR_WEIGHT[y] for y, st in own)
+            so_ = sum(YEAR_WEIGHT[y] for y, st in own if st)
+            rate_ = (so_ + 0.5) / (sw_ + 1.0)
+            last = [st for y, st in own if y == max(HISTORY_YEARS)]
+            pl_ = 1.0 if last and last[0] else 0.0
+            sk_ = 1.0 if last and not last[0] else 0.0
+            r1_ = 1.0 if ev in rounds.get('round1', []) else 0.0
+            B_ = CHOICE_STACK
+            ch = sigmoid(B_['b0'] + B_['model'] * logit(ch) + B_['own_rate'] * logit(rate_) * sw_ / (sw_ + 1.0)
+                         + B_['r1_played'] * pl_ * r1_ + B_['r1_skipped'] * sk_ * r1_ + B_['played'] * pl_ + B_['skipped'] * sk_
+                         + (RISER_R1_PLAYED if (r1_ and pl_ and p['status27'] == 'SIG'
+                                                and sig_n5.get((dg, max(HISTORY_YEARS)), 0) < SIG_STATUS_MIN) else 0.0))
+            note = []
+            if c.get('dpwt_cosanctioned'):
+                if p_open is not None and SCOT:
+                    prev = did_start(dg, max(HISTORY_YEARS), display_names(ev))
+                    t_ = p_open * SCOT[(True, prev)] + (1 - p_open) * SCOT[(False, prev)]
+                    ch = sigmoid((1 - SCOTTISH_TABLE_WEIGHT) * logit(ch) + SCOTTISH_TABLE_WEIGHT * logit(t_))
+                    if prev and p_open >= 0.5:
+                        note.append('played Scottish %d, likely in The Open' % max(HISTORY_YEARS))
+                if p['euro_share'] >= 0.3 or p['country'] in EUROPE:
+                    ch = max(ch, 0.5 + 0.5 * p['euro_share'])
+            home = HOME_RATE.get((ev, p['country']))
+            if home is not None and p['tier'] in ('T1', 'T2', 'T3'):
+                if home > ch:
+                    note.append('home-country Open')
+                ch = max(ch, home)
+            ch = min(ch, 0.995)
+            if note:
+                CHOICE_NOTE[(p['key'], ev)] = ', '.join(note)
+            den = CH_DEN.get((dg, ev), 0.0)
+            ch = bump(ch, tie_odds(p, ev, HISTORY_SHRINK / (den + HISTORY_SHRINK)), p, ev)
+            return ch, den
+        # no season on tour in 2024-26 (rookies, newly carded, part-timers): rate-based path as before
         g = p['g']
         if c.get('dpwt_cosanctioned'):
             g = max(g, 0.5 + 0.5 * p['euro_share']) if p['euro_share'] >= 0.3 or p['country'] in EUROPE else g
@@ -585,7 +840,7 @@ def main():
     def sig_attend(p, ev):
         dg = p['dg']
         if dg is None:
-            return SIG_ATTEND_PRIOR
+            return sig_attend_prior
         hist = ev_years(dg, ev)
         num = den = 0.0
         for y in HISTORY_YEARS:
@@ -595,15 +850,18 @@ def main():
             if len(others) >= 4:
                 den += YEAR_WEIGHT[y]
                 num += YEAR_WEIGHT[y] * (y in hist)
-        return (num + SIG_ATTEND_K * SIG_ATTEND_PRIOR) / (den + SIG_ATTEND_K)
+        return (num + SIG_ATTEND_K * sig_attend_prior) / (den + SIG_ATTEND_K)
 
     prob = {}   # (key, ev) -> (p, basis)
-    for ev in events:
+    for ev in sorted(events, key=lambda e_: ecfg[e_]['kind'] == 'full'):   # majors first: the Scottish uses The Open chance
         c = ecfg[ev]
         kind = c['kind']
         if kind == 'full':
             spots = c['field'] - c.get('reserved', 8)
-            ch = {p['key']: choice(p, ev)[0] for p in P}
+            if c.get('dpwt_cosanctioned') and open_ev:
+                ch = {p['key']: choice(p, ev, prob.get((p['key'], open_ev), (0.0, ''))[0])[0] for p in P}
+            else:
+                ch = {p['key']: choice(p, ev)[0] for p in P}
             if c.get('dpwt_cosanctioned'):
                 # DP World Tour members fill their own half of the field
                 for p in P:
@@ -626,7 +884,7 @@ def main():
                     v = ch[p['key']] * fill
                     if c.get('dpwt_cosanctioned') and t in ('T4', 'T5', 'T6') and p['euro_share'] >= 0.5:
                         v = ch[p['key']]     # DP World Tour members get in through the DPWT allocation
-                    prob[(p['key'], ev)] = (v, 'full field: ' + TIER_LABEL[t])
+                    prob[(p['key'], ev)] = (v, 'full field: ' + TIER_LABEL[t] + (' + ' + CHOICE_NOTE[(p['key'], ev)] if (p['key'], ev) in CHOICE_NOTE else ''))
                     spots -= v
                 spots = max(spots, 0)
         else:
@@ -700,16 +958,6 @@ def main():
         prob[(kk, ev)] = (float(r['prob']), 'override: ' + r.get('source', ''))
 
     # ---- five-year display history (2022-2026), separate from the 2024-26 model history
-    print('Loading five-year display history ...')
-    dplayed, dheld, dyears = load_display_history(args.logs_dir, args.download)
-
-    def display_names(ev):
-        names = []
-        for h in ecfg[ev]['history']:
-            names.append(h)
-            names.extend(DISPLAY_HISTORY_ALIASES.get(h, []))
-        return names
-
     held_codes = {}   # ev -> string of 5 chars, '1' if the event was played that year ('?' if that year's log did not load)
     for ev in events:
         code = ''
@@ -721,7 +969,8 @@ def main():
         held_codes[ev] = code
 
     def display_hist(dg, ev):
-        """5 chars/results joined by '|': fin_text if he started, '-' if not, '' if the event was not held that year."""
+        """5 results joined by '|': fin_text if he started, '-' if he could have played but did not, '~' if he could
+        not have (not on tour / not eligible that year, see could_play), '' if the event was not held that year."""
         res = {}
         if dg is not None:
             for n in display_names(ev):
@@ -732,8 +981,10 @@ def main():
                 out.append('')
             elif y in res:
                 out.append(res[y].replace('|', ''))
-            else:
+            elif dg is not None and could_play(dg, y, ev, display_names(ev)):
                 out.append('-')
+            else:
+                out.append('~')
         return '|'.join(out)
 
     # ---- output
@@ -767,6 +1018,11 @@ def main():
         'season': sched['season'], 'built': datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
         'history_years': HISTORY_YEARS, 'year_weights': YEAR_WEIGHT,
         'display_history_years': DISPLAY_HISTORY_YEARS, 'display_history_held': held_codes,
+        'display_history_rule': ('Starts counts only seasons he could have played: full-field events and THE PLAYERS need %d+ PGA TOUR '
+                                 'starts that season with starts before and after the event week; Signature events need %d+ other '
+                                 'Signature starts that season; majors need %d+ other majors that season. A season he started '
+                                 'always counts. Other seasons show n/e.' % (ON_TOUR_MIN_STARTS, SIG_TIER_OTHERS, MAJOR_OTHERS)),
+        'choice_rates': {ev: {'SIG': round(RATE[(ev, 'SIG')], 3), 'MEM': round(RATE[(ev, 'MEM')], 3)} for ev in full_evs},
         'rookie_rates': {k: round(v, 3) for k, v in ROOKIE_RATE.items()}, 'field_note': field_note,
         'scoring': 'Underdog 2027: hole scores + bogey-free rounds + estimated consecutive birdie/bogey bonuses + finish points',
         'event_level': {ev: round(B[ev], 1) for ev in events},
