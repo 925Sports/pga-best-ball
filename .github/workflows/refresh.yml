@@ -31,12 +31,14 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Build projections (downloads logs from pga-tour-data; ADP comes from data/underdog_adp.csv and is never overwritten)
         run: python scripts/build_projections.py --download
+      - name: Save today's ADP and Proj Rank snapshot for Risers & Fallers
+        run: python scripts/update_rank_history.py
       - name: Commit updated data
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/projections.json
+          git add data/projections.json data/history/rank_history.csv
           if git diff --cached --quiet; then
             echo "No data changes"
             exit 0
@@ -50,20 +52,37 @@ jobs:
             if ! git rebase origin/main; then
               conflicts="$(git diff --name-only --diff-filter=U)"
               echo "Rebase conflicts in: $conflicts"
-              if [ "$conflicts" = "data/projections.json" ]; then
-                # During a rebase, --theirs is the commit being replayed: this run's freshly built file.
-                echo "Keeping this run's freshly built data/projections.json"
-                git checkout --theirs -- data/projections.json
-                git add data/projections.json
+              expected=1
+              for f in $conflicts; do
+                case "$f" in
+                  data/projections.json|data/history/rank_history.csv) ;;
+                  *) expected=0 ;;
+                esac
+              done
+              if [ "$expected" = "1" ]; then
+                # During a rebase, --theirs is the commit being replayed: this run's freshly built files.
+                for f in $conflicts; do
+                  echo "Keeping this run's $f"
+                  git checkout --theirs -- "$f"
+                  git add "$f"
+                done
+                # Rebuild today's history snapshot on top of whatever history is now on main.
+                if echo "$conflicts" | grep -qx "data/history/rank_history.csv"; then
+                  if git cat-file -e origin/main:data/history/rank_history.csv 2>/dev/null; then
+                    git checkout origin/main -- data/history/rank_history.csv
+                  fi
+                  python scripts/update_rank_history.py
+                  git add data/history/rank_history.csv
+                fi
                 GIT_EDITOR=true git rebase --continue
               else
                 git rebase --abort || true
-                echo "Unexpected conflict outside data/projections.json; stopping without pushing."
+                echo "Unexpected conflict outside the projections and history files; stopping without pushing."
                 exit 1
               fi
             fi
-            if git diff --quiet origin/main HEAD -- data/projections.json; then
-              echo "main already has this data/projections.json; nothing to push"
+            if git diff --quiet origin/main HEAD -- data/projections.json data/history/rank_history.csv; then
+              echo "main already has this data; nothing to push"
               exit 0
             fi
             if git push origin HEAD:main; then

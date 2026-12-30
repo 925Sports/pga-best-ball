@@ -222,6 +222,62 @@
     .rm-actions button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
     .rm-actions button:hover { border-color: var(--blue); }
 
+    /* Live draft tracking in the Draft Roadmap */
+    .rm-live { margin-top: 12px; border: 1px solid #bfd3ea; border-radius: 12px; padding: 12px 14px; background: #f8fbff; }
+    .rm-live-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+    .rm-live-head h3 { margin: 0; font-size: 15px; color: var(--navy-2); }
+    .rm-live-head span { font-size: 12px; color: var(--muted); }
+    .rm-live-status { margin-top: 8px; font-size: 13.5px; color: var(--ink); line-height: 1.45; }
+    .rm-live-you { color: var(--green-dark); }
+    .rm-live-count { color: var(--muted); font-size: 12px; margin-left: 4px; }
+    .rm-live-entry { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin-top: 10px; }
+    .rm-live-search { position: relative; flex: 1 1 280px; min-width: 0; }
+    .rm-live-search label, .rm-live-lbl { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 6px; }
+    .rm-live-search input { width: 100%; box-sizing: border-box; font: 500 15px 'Inter', sans-serif; padding: 9px 10px; border: 1px solid #cbd5e0; border-radius: 10px; background: #fff; }
+    .rm-live-results { position: relative; z-index: 5; margin-top: 4px; background: #fff; border: 1px solid #cbd5e0; border-radius: 10px; box-shadow: 0 10px 24px rgba(15,23,42,.14); max-height: 300px; overflow-y: auto; }
+    .rm-live-res { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line-2); background: #fff; padding: 9px 10px; cursor: pointer; font: 400 13px 'Inter', sans-serif; color: var(--text); }
+    .rm-live-res:last-child { border-bottom: 0; }
+    .rm-live-res.active, .rm-live-res:hover { background: #eef5fd; }
+    .rm-live-res .nm { font-weight: 700; color: var(--ink); flex: 1 1 auto; }
+    .rm-live-res .st { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+    .rm-live-res .go { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 3px 7px; border-radius: 999px; white-space: nowrap; }
+    .rm-live-res .go.mine { background: #dcfce7; color: #166534; }
+    .rm-live-res .go.other { background: #e2e8f0; color: #334155; }
+    .rm-live-none { padding: 10px; font-size: 12.5px; color: var(--muted); }
+    .rm-live-seg { display: inline-flex; border: 1px solid #bfd3ea; border-radius: 10px; overflow: hidden; }
+    .rm-live-seg button { border: 0; background: #fff; color: var(--blue-dark); font: 700 13px/1 'Inter', sans-serif; padding: 0 12px; height: 38px; cursor: pointer; }
+    .rm-live-seg button + button { border-left: 1px solid #bfd3ea; }
+    .rm-live-seg button.on.mine { background: var(--green); color: #fff; }
+    .rm-live-seg button.on.other { background: #475569; color: #fff; }
+    .rm-live-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .rm-live-actions button { padding: 8px 12px; border-radius: 10px; border: 1px solid #bfd3ea; background: #fff; color: var(--blue-dark); font: 600 12.5px/1 'Inter', sans-serif; cursor: pointer; }
+    .rm-live-actions button:disabled { opacity: .45; cursor: default; }
+    .rm-live-log { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; max-height: 132px; overflow-y: auto; }
+    .rm-live-log li { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px 3px 4px; background: #fff; font-size: 12px; }
+    .rm-live-log li .n { min-width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; background: #e2e8f0; color: #334155; }
+    .rm-live-log li.mine { border-color: #86efac; background: #f0fdf4; }
+    .rm-live-log li.mine .n { background: var(--green); color: #fff; }
+    .rm-live-log li .nm { font-weight: 600; color: var(--ink); }
+    .rm-live-log li .who { color: var(--muted); font-size: 11px; }
+    .rm-pick.locked { background: #f0fdf4; border-color: #bbf7d0; padding: 8px 12px; }
+    .rm-tag.mine { background: #dcfce7; color: #166534; }
+    .rm-tag.next { background: #fef3c7; color: #92400e; }
+    .rm-locked-row td { background: #f0fdf4; }
+    .rm-cov { margin: 10px 0 12px; }
+    .rm-cov h4 { margin: 0 0 8px; font-size: 13px; color: var(--navy-2); }
+    .rm-cov h4 span { font-weight: 500; color: var(--muted); }
+    .rm-cov-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .rm-cov-round { border: 1px solid var(--line); border-radius: 10px; padding: 6px; background: #fff; }
+    .rm-cov-rh { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 2px 4px; }
+    .rm-cov-ev { display: flex; align-items: center; gap: 6px; border-radius: 7px; padding: 4px 7px; margin-top: 3px; font-size: 12px; color: var(--ink); }
+    .rm-cov-ev span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rm-cov-ev b { font-weight: 800; }
+    .rm-cov-ev small { color: #4a5568; font-size: 10.5px; white-space: nowrap; }
+    .rm-cov-ev.low { background: #fecaca; }
+    .rm-cov-ev.medium { background: #fef08a; }
+    .rm-cov-ev.good { background: #bbf7d0; }
+    .rm-cov-ev.excellent { background: #a5f3fc; }
+
     /* Phones and small tablets */
     @media (max-width: 768px) {
       .header { padding: 20px 14px 46px; }
@@ -233,6 +289,13 @@
       .rm-controls select { width: 100%; }
       .rm-opt { flex-basis: 100%; }
       .export-btn button.ghost { grid-column: 1 / -1; }
+      .rm-live { padding: 10px; }
+      .rm-live-search, .rm-live-who { width: 100%; flex-basis: 100%; }
+      .rm-live-seg { display: flex; width: 100%; }
+      .rm-live-seg button { flex: 1 1 0; }
+      .rm-live-actions button { flex: 1 1 0; padding: 11px 8px; }
+      .rm-live-res .st { display: none; }
+      .rm-cov-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .rm-summary table { font-size: 12px; }
       .rm-summary .hide-sm { display: none; }
       .subhead { font-size: 12px; }
@@ -471,6 +534,75 @@
       .tour-x { width: 34px; height: 34px; }
     }
     @media (prefers-reduced-motion: reduce) { #tourSpot, #tourPop, .hu-play { transition: none; animation: none; } }
+
+    /* ===== Risers & Fallers ===== */
+    .export-btn button.rf-open-btn { color: var(--navy-2); border-color: #9fc0e6; background: linear-gradient(180deg, #fff, #f3f8ff); font-weight: 700; }
+    .export-btn button.rf-open-btn:hover { background: var(--blue-soft); border-color: var(--blue); }
+    .export-btn button.rf-open-btn.active { background: var(--navy-2); color: #fff; border-color: var(--navy-2); }
+    #risersView { display: none; max-width: 1180px; margin: 0 auto 24px; padding: 0 16px; }
+    body.risers-open #risersView { display: block; }
+    body.risers-open #tableContainer, body.risers-open #loading, body.risers-open #customRankBar, body.risers-open #dataNotice, body.risers-open #howtoView { display: none !important; }
+    body.howto-open #risersView { display: none !important; }
+    .rf-wrap { display: grid; gap: 14px; }
+    .rf-wrap > * { min-width: 0; }
+    .rf-top { display: flex; justify-content: flex-start; }
+    .rf-hero { border-radius: 18px; padding: 22px 26px; color: #fff; background: radial-gradient(120% 140% at 0% 0%, rgba(99,179,237,.35), transparent 55%), radial-gradient(90% 120% at 100% 0%, rgba(74,222,128,.14), transparent 60%), linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, #1f4f8a 100%); box-shadow: 0 12px 32px rgba(15,39,71,.22); }
+    .rf-hero .rf-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #bcd4f2; }
+    .rf-hero h2 { margin: 6px 0 6px; font-size: 24px; letter-spacing: -.01em; }
+    .rf-hero p { margin: 0; color: #dbe7f6; font-size: 14px; line-height: 1.55; max-width: 820px; }
+    .rf-controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; }
+    .rf-ctl label, .rf-ctl .rf-lbl { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .rf-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: #eef3f9; border-radius: 12px; }
+    .rf-seg button { border: 0; background: transparent; color: var(--blue-dark); font: 600 13px/1 'Inter', sans-serif; padding: 9px 13px; border-radius: 9px; cursor: pointer; min-height: 36px; }
+    .rf-seg button:hover { background: #fff; }
+    .rf-seg button.on { background: linear-gradient(135deg, var(--navy-2), var(--blue)); color: #fff; box-shadow: 0 3px 10px rgba(44,82,130,.3); }
+    .rf-seg button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(49,130,206,.35); }
+    .rf-note { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .rf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .rf-grid.rf-single { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rf-card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; border-top: 4px solid var(--line); }
+    .rf-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .rf-card.up { border-top-color: var(--green); }
+    .rf-card.down { border-top-color: var(--red); }
+    .rf-card.split { border-top-color: #8b5cf6; }
+    .rf-card h3 { margin: 0; padding: 13px 16px 10px; font-size: 15px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+    .rf-card h3 .rf-sub { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .rf-card h3 .rf-arrow { font-size: 16px; }
+    .rf-card.up h3 .rf-arrow { color: var(--green-dark); }
+    .rf-card.down h3 .rf-arrow { color: var(--red-dark); }
+    table.rf-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.rf-table th { text-align: right; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 6px 10px; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line); background: #f8fafc; white-space: nowrap; }
+    table.rf-table th.l, table.rf-table td.l { text-align: left; }
+    table.rf-table td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    table.rf-table tr:last-child td { border-bottom: 0; }
+    table.rf-table td.rf-name { font-weight: 600; color: var(--ink); white-space: normal; }
+    table.rf-table td.rf-pos { color: var(--muted); width: 26px; padding-right: 0; text-align: right; }
+    .rf-chg { display: inline-block; font-weight: 800; padding: 2px 7px; border-radius: 999px; font-size: 12.5px; }
+    .rf-chg.up { color: #047857; background: #e6f8f1; }
+    .rf-chg.down { color: #b91c1c; background: #fdecec; }
+    .rf-chg.flat { color: var(--muted); background: #f1f5f9; font-weight: 600; }
+    .rf-ctx { font-weight: 600; }
+    .rf-ctx.up { color: var(--green-dark); }
+    .rf-ctx.down { color: var(--red-dark); }
+    .rf-ctx.flat { color: var(--muted); font-weight: 500; }
+    .rf-empty { padding: 14px 16px 18px; color: var(--muted); font-size: 13.5px; line-height: 1.55; border-top: 1px solid var(--line-2); }
+    .rf-wide { grid-column: 1 / -1; }
+    .rf-foot { font-size: 12.5px; color: var(--muted); line-height: 1.55; padding: 0 4px; }
+    @media (max-width: 820px) {
+      .rf-grid, .rf-grid.rf-single { grid-template-columns: 1fr; }
+      .rf-hero { padding: 18px 18px; }
+      .rf-hero h2 { font-size: 21px; }
+      #risersView { padding: 0 10px; }
+    }
+    .rf-long { }
+    @media (max-width: 560px) { .rf-long { display: none; } table.rf-table td.rf-pos { display: none; } table.rf-table th.l { padding-left: 10px; } }
+    @media (max-width: 480px) {
+      table.rf-table { font-size: 12.5px; }
+      table.rf-table th, table.rf-table td { padding: 7px 6px; }
+      table.rf-table td.rf-pos { width: 18px; }
+      .rf-controls { padding: 12px; }
+      .rf-seg button { padding: 9px 10px; font-size: 12.5px; }
+    }
   </style>
 </head>
 <body>
@@ -485,6 +617,7 @@
     <button id="r1Btn" onclick="toggleEmphasis()" title="Blend overall rank with Round 1 rank">Toggle R1 Emphasis</button>
     <button class="rm-btn" onclick="showRoadmap()" title="Mock a 6-team snake draft from your slot and see suggested picks that fill your team's thin events">Draft Roadmap</button>
     <button class="ghost" onclick="showHelp()">Help</button>
+    <button type="button" class="rf-open-btn" id="rfBtn" aria-pressed="false" title="Biggest risers and fallers in Underdog ADP and 925 Proj Rank">Risers &amp; Fallers</button>
     <button type="button" class="hu-open-btn" id="howToBtn" aria-pressed="false" title="Open the designed How to Use guide and interactive tour">How to Use</button>
     <select id="eventFilter" multiple>
     </select>
@@ -524,6 +657,28 @@
     </table>
     </div>
   </div>
+  <div id="risersView" aria-label="Risers and Fallers">
+    <div class="rf-wrap">
+      <div class="rf-top"><button type="button" class="hu-back" id="rfBack">&larr; Back to Draft Board</button></div>
+      <section class="rf-hero">
+        <span class="rf-eyebrow">925 Sports &middot; The Scramble 2027</span>
+        <h2>Risers &amp; Fallers</h2>
+        <p>See which golfers are moving up or down in Underdog ADP and in our 925 Proj Rank. Pick a time window to compare today's numbers with an earlier day, and spot golfers the market and our projections disagree on.</p>
+      </section>
+      <div class="rf-controls">
+        <div class="rf-ctl"><span class="rf-lbl" id="rfWinLbl">Compare</span><div class="rf-seg" id="rfWindows" role="group" aria-labelledby="rfWinLbl"></div></div>
+        <div class="rf-ctl"><span class="rf-lbl" id="rfMetLbl">Show</span><div class="rf-seg" id="rfMetrics" role="group" aria-labelledby="rfMetLbl">
+          <button type="button" data-rf-metric="both" class="on" aria-pressed="true">Both</button>
+          <button type="button" data-rf-metric="adp" aria-pressed="false">Underdog ADP</button>
+          <button type="button" data-rf-metric="rank" aria-pressed="false">925 Proj Rank</button>
+        </div></div>
+      </div>
+      <p class="rf-note" id="rfCompareNote"></p>
+      <div id="rfBody"></div>
+      <p class="rf-foot">A riser is a golfer being drafted earlier (lower ADP) or ranked higher by our projections (lower Proj Rank number). Only golfers with an Underdog ADP of 72 or better, now or on the earlier day, are listed, and small moves (under 1.0 ADP or under 2 Proj Rank spots) are left out. Proj Rank is the overall rank by season projected points.</p>
+    </div>
+  </div>
+
   <div id="howtoView" aria-label="How to Use guide">
     <div class="hu-wrap">
       <div class="hu-top"><button type="button" class="hu-back" data-hu-go="board">&larr; Back to Draft Board</button></div>
@@ -694,8 +849,20 @@
               <li>Pick your draft slot (1&ndash;6) and a Round 1 golfer. The Roadmap mocks a full 6-team snake draft from the start.</li>
               <li>At each of your picks it suggests 2&ndash;3 golfers who should still be there, marks the suggested one, and shows the thin events he helps.</li>
               <li>Tap another option to take him instead, and the rest of the path updates. "Taken before your next pick" shows who is likely gone.</li>
-              <li>It is a <b>planning tool for before the draft</b>. It ignores golfers you marked with X.</li>
+              <li>Before the draft it plans from the start. Once picks are logged, it follows your real draft (see below).</li>
               <li><b>Add mock team to My Team</b> loads the 12 mock golfers so you can study their Coverage.</li>
+            </ul>
+            <div class="hu-links"><button type="button" class="hu-jump" data-hu-go="roadmap">Open Draft Roadmap &rarr;</button></div>
+          </article>
+          <article class="hu-card" style="--hu-accent:#16a34a">
+            <h4><span class="hu-ico">&#128221;</span>Using the Roadmap during a live draft</h4>
+            <ul>
+              <li>Open <b>Draft Roadmap</b> and choose <b>Your draft slot</b>. The <b>Live draft</b> box shows the current pick and round, and how many picks until your next turn.</li>
+              <li>As each golfer is picked, type his name in <b>Find the golfer who was picked</b> and tap him. <b>Log as</b> picks <b>My pick</b> on your turn and <b>Taken by others</b> otherwise; switch it if needed.</li>
+              <li>Marking golfers on the board works too: <b>Add</b> counts as your pick and <b>X</b> as taken. Picks logged in the Roadmap show up on the board the same way.</li>
+              <li>After every pick the roadmap locks in your golfers, removes everyone taken, and re-plans only your remaining picks. It also updates the expected golfers per event and your <b>Projected Draft Grade</b>.</li>
+              <li><b>Undo last pick</b> reverses the latest change. <b>New draft</b> clears the logged picks and the board marks.</li>
+              <li>Your logged picks are saved on this device, so reloading the page mid-draft keeps them. Start <b>New draft</b> before your next draft.</li>
             </ul>
             <div class="hu-links"><button type="button" class="hu-jump" data-hu-go="roadmap">Open Draft Roadmap &rarr;</button></div>
           </article>
@@ -718,6 +885,17 @@
               <li>Open <b>View My Team Coverage</b> for the event-by-event Chance of 6+.</li>
             </ul>
             <div class="hu-links"><button type="button" class="hu-jump" data-hu-go="coverage">Open My Team Coverage &rarr;</button></div>
+          </article>
+          <article class="hu-card" style="--hu-accent:#10b981">
+            <h4><span class="hu-ico">&#128200;</span>Risers &amp; Fallers</h4>
+            <ul>
+              <li>Open <b>Risers &amp; Fallers</b> to see who is moving up or down in <b>Underdog ADP</b> and in our <b>925 Proj Rank</b>.</li>
+              <li>Pick a time window, such as since yesterday, the last 7 days, or since tracking began, and switch between Both, Underdog ADP, and 925 Proj Rank.</li>
+              <li>Each row shows the golfer, the value now, the earlier value, and the change. Green with &#9650; means moving up (drafted earlier or ranked higher); red with &#9660; means moving down.</li>
+              <li>The last column shows how the other measure moved, and <b>Market vs Us</b> lists golfers whose ADP and Proj Rank moved in opposite directions.</li>
+              <li>Only golfers with an Underdog ADP of 72 or better are listed, and very small moves are left out.</li>
+            </ul>
+            <div class="hu-links"><button type="button" class="hu-jump" data-hu-go="risers">Open Risers &amp; Fallers &rarr;</button></div>
           </article>
           <article class="hu-card" style="--hu-accent:#2563eb">
             <h4><span class="hu-ico">&#128229;</span>Export CSV &amp; Underdog Rankings</h4>
@@ -776,10 +954,10 @@
         <div class="hu-sec-head"><h3>Member FAQ</h3><span>Tap a question to expand.</span></div>
         <div class="hu-faq">
           <details><summary>Does the tool sync with my Underdog draft automatically?</summary><div class="hu-a">No. Keep the tool open beside your Underdog draft and mark picks by hand: <b>X</b> for anyone's pick, and both <b>Add</b> and <b>X</b> for your own picks. To have Underdog's autopick follow your board, upload your exported CSV to your Underdog rankings before the draft.</div></details>
-          <details><summary>Will my marks and custom rankings be saved if I refresh the page?</summary><div class="hu-a">No. X marks, My Team, your drag order, and edits reset when the page reloads. Never refresh during a draft. Export your CSV before the draft as a backup of your rankings. Opening and closing this guide does not reload the page, so your marks stay put.</div></details>
+          <details><summary>Will my marks and custom rankings be saved if I refresh the page?</summary><div class="hu-a">Your draft picks are saved: X marks, My Team, and picks logged in the Roadmap come back after a reload. Your drag order and edits still reset when the page reloads. Never refresh during a draft. Export your CSV before the draft as a backup of your rankings. Opening and closing this guide does not reload the page, so your marks stay put.</div></details>
           <details><summary>Why does a star rank lower than his ADP?</summary><div class="hu-a">Usually it's his schedule. Open his breakdown and check his Round 1 chances, Starts, and the Why column. Same-week conflicts, a DP World Tour-heavy schedule, injuries, or a habit of skipping certain events all lower his expected starts.</div></details>
           <details><summary>What does "Currently not qualified" mean?</summary><div class="hu-a">He isn't in that Signature event, THE PLAYERS, or major right now, but he can still play his way in during the season. His chance reflects that. It isn't zero.</div></details>
-          <details><summary>Does the Draft Roadmap know who has been drafted in my real draft?</summary><div class="hu-a">No. It mocks a draft from scratch every time and ignores X marks. Use it to plan before the draft, then use the main table during the draft.</div></details>
+          <details><summary>Does the Draft Roadmap know who has been drafted in my real draft?</summary><div class="hu-a">Yes. Log each pick in the <b>Live draft</b> box in the Roadmap, or mark golfers with <b>Add</b> and <b>X</b> on the board. The Roadmap keeps your picks, removes everyone taken, and re-plans your remaining picks after every pick.</div></details>
           <details><summary>If I edit a golfer's projected points, does Coverage change?</summary><div class="hu-a">No. Editing Proj Pts changes his season total and his ranking, but not his event-by-event chances or points. Coverage and the Roadmap keep using the tool's play chances.</div></details>
           <details><summary>Why do I need to click both Add and X for my own picks?</summary><div class="hu-a">Add puts the golfer on My Team, which feeds Coverage and the Draft Grade. X marks him drafted so he drops out of the available board, the export, and the Suggested Players to Draft list. Adding him does not mark him drafted.</div></details>
           <details><summary>How often is the data updated?</summary><div class="hu-a">Projections refresh every Monday and Thursday, and whenever new ADP or commitment and injury news is added. Refresh the page before a draft, not during one.</div></details>
@@ -817,7 +995,8 @@
         <li><strong>Sort and Filter:</strong> Click on column headers to sort the table. The table is initially sorted by Suggested Rank. Sorting only changes how the table is displayed: a custom Sug Rank order from dragging is kept, and the Sug Rank numbers stay with each golfer. Click the Sug Rank header (low to high) to see your custom order again.</li>
         <li><strong>Drag to Change Sug Rank:</strong> Drag the grip (the dots) at the left of a player's name, with the mouse or with a finger, and drop the row where you want him. Sug Rank is renumbered to the new order for undrafted golfers; drafted golfers stay labeled Drafted. Your custom order is kept when you mark golfers drafted, undo, add to My Team, search, filter by event, or toggle R1 Emphasis. If you then edit a golfer's Sug Draft Pick, only that golfer moves, to where his new Sug Draft Pick fits among the others. Export CSV follows the custom order. Use "Reset to calculated ranks" to go back to the calculated order. Dragging works while the table is sorted by Sug Rank (low to high).</li>
         <li><strong>Toggle R1 Emphasis:</strong> Switch to a mode that blends overall projected rank with R1 projected rank for suggested rankings, helping to prioritize R1 advance rates while considering season-long value.</li>
-        <li><strong>Draft Roadmap:</strong> Pick your draft slot (1-6) and your Round 1 golfer, and the roadmap mocks the rest of a 6-team snake draft (slot 1 picks 1, 12, 13, 24, ...; slot 6 picks 6, 7, 18, 19, ...). The other teams take the best golfer left by Sug Rank (your dragged order if it is on). At each of your picks it shows 2-3 golfers who should still be there, with the suggested one marked and the events he helps, weighing projected points, how many of your golfers are expected in each event so far, and how far past his rank you would be reaching. Tap another option to take him instead and the rest of the path updates. It does not change the table. "Add mock team to My Team" puts the 12 golfers on My Team (it asks first if My Team already has golfers).</li>
+        <li><strong>Draft Roadmap:</strong> Pick your draft slot (1-6) and your Round 1 golfer, and the roadmap mocks the rest of a 6-team snake draft (slot 1 picks 1, 12, 13, 24, ...; slot 6 picks 6, 7, 18, 19, ...). The other teams take the best golfer left by Sug Rank (your dragged order if it is on). At each of your picks it shows 2-3 golfers who should still be there, with the suggested one marked and the events he helps, weighing projected points, how many of your golfers are expected in each event so far, and how far past his rank you would be reaching. Tap another option to take him instead and the rest of the path updates. During a live draft, use the <b>Live draft</b> box to log each pick in order: search the golfer, choose <b>My pick</b> or <b>Taken by others</b>, and tap him. It shows the current pick and round and when you pick next. <b>Undo last pick</b> reverses the latest change, and <b>New draft</b> clears everything. Add and X marks on the board count too, and picks logged in the Roadmap mark the board the same way. After each pick the roadmap locks in your golfers, removes everyone taken, and re-plans only your remaining picks, updating the expected golfers per event and your projected Draft Grade. Logged picks are saved on this device if the page reloads. Before any picks are logged, it does not change the table. "Add mock team to My Team" puts the 12 golfers on My Team (it asks first if My Team already has golfers).</li>
+        <li><strong>Risers &amp; Fallers:</strong> Click "Risers &amp; Fallers" to see the biggest risers and fallers in Underdog ADP and in our 925 Proj Rank. Choose a time window to compare with an earlier day, and use Both, Underdog ADP, or 925 Proj Rank to switch views. Green &#9650; means a golfer is moving up (drafted earlier or ranked higher), red &#9660; means moving down. "Market vs Us" lists golfers whose ADP and Proj Rank moved in opposite directions.</li>
         <li><strong>Export Data:</strong> Click the "Export CSV" button to download a CSV file with suggested ADPs and projections, which can be imported into Underdog for drafting assistance. Note: Only undrafted players with an Underdog ID are included in the export. After you drag rows into a custom order, the adp column holds each golfer's place in that order (1.0, 2.0, 3.0, ...) so Underdog lists them in your order.</li>
       </ul>
       <p>Use this tool during your draft to track available players, adjust rankings in real-time, and optimize your team selections.</p>
@@ -827,11 +1006,12 @@
     <div class="modal-content">
       <span class="close" onclick="closeRoadmap()">&times;</span>
       <h2>Draft Roadmap</h2>
-      <p class="rm-intro">A mock draft from your slot in a 6-team snake room (12 rounds). The other five teams take the best golfer left on the board each pick. At each of your picks the roadmap suggests golfers who should still be there and who fill the events your team is thin on, without reaching far past their rank. Tap an option to take him instead, and the rest of the path updates.</p>
+      <p class="rm-intro">A mock draft from your slot in a 6-team snake room (12 rounds). The other five teams take the best golfer left on the board each pick. At each of your picks the roadmap suggests golfers who should still be there and who fill the events your team is thin on, without reaching far past their rank. Tap an option to take him instead, and the rest of the path updates. During your draft, log each pick in <b>Live draft</b> below (or mark it with Add and X on the board) and the roadmap keeps your picks, drops everyone taken, and re-plans your remaining picks.</p>
       <div class="rm-controls">
         <div><label>Your draft slot</label><div class="rm-slots" id="rmSlots"></div></div>
         <div style="flex:1 1 240px;"><label for="rmFirst">Your Round 1 golfer</label><select id="rmFirst"></select></div>
       </div>
+      <div id="rmLiveWrap"></div>
       <p class="rm-board-note" id="rmBoardNote"></p>
       <div id="rmContent"></div>
     </div>
@@ -1320,6 +1500,7 @@
       }).on('change', filterByEvent);
       bindTableEvents();
       bindDragReorder();
+      rmLiveLoad();
       buildTable('draftTable', 'totalPts', 'Overall', true);
       $('#loading').hide();
       $('#tableContainer').show();
@@ -1664,6 +1845,7 @@
           tableDataBase[idx].drafted = !tableDataBase[idx].drafted;
         }
         buildTable('draftTable', 'totalPts', currentTitle, true);
+        if (idx > -1) rmLiveBoardChanged(tableDataBase[idx].player);
       });
       $t.on('click', 'button.add-team-btn, button.remove-team-btn', function () {
         let rowData = table.row($(this).closest('tr')).data();
@@ -1675,6 +1857,7 @@
           if (!wasMyTeam && tableDataBase.filter(d => d.myTeam).length === 12) showGrade = true;
         }
         buildTable('draftTable', 'totalPts', currentTitle, true);
+        if (idx > -1) rmLiveBoardChanged(tableDataBase[idx].player);
         if (showGrade) computeAndShowGrade();
       });
       $t.on('dblclick', 'tbody td', function () {
@@ -1750,7 +1933,9 @@
       helps.sort((a, b) => b.v - a.v);
       return {score: fit * (1 - Math.min(0.5, Math.max(0, rel - 1) * RM_REACH)), fit: fit, helps: helps};
     }
-    function rmSimulate() {
+    // start (optional, live draft): {picks: [{player, mine, n}], from: next overall pick number}.
+    // Golfers already picked are locked in (mine) or removed (taken); planning runs only from pick "from".
+    function rmSimulate(start) {
       let board = rmBoard();
       let taken = new Set();
       let evs = rmEvents();
@@ -1759,14 +1944,30 @@
       let mine = [], team = [];
       let myNos = [];
       for (let r = 0; r < RM_ROUNDS; r++) myNos.push(rmPickNo(r, rmSlot));
-      for (let n = 1; n <= RM_TEAMS * RM_ROUNDS; n++) {
+      let startN = 1;
+      if (start) {
+        let byName = {};
+        tableDataBase.forEach(d => byName[d.player] = d);
+        start.picks.forEach(pk => {
+          taken.add(pk.player);
+          let row = byName[pk.player];
+          if (!pk.mine || !row) return;
+          let round = mine.length;
+          mine.push({round: round, n: pk.n, next: null, gap: 0, rec: null, shown: [], chosen: {c: row}, avail: [], thin: [], gone: [], locked: true});
+          team.push(row);
+          evs.forEach(([r, ev]) => E[ev] += row.events[ev] ? row.events[ev].plays : 0);
+        });
+        startN = start.from;
+      }
+      for (let n = startN; n <= RM_TEAMS * RM_ROUNDS; n++) {
         let avail = board.filter(d => !taken.has(d.player));
         if (!avail.length) break;
         if (rmSlotAt(n) !== rmSlot) {
           taken.add(avail[0].player);
-          if (mine.length) mine[mine.length - 1].gone.push(avail[0]);
+          if (mine.length && !mine[mine.length - 1].locked) mine[mine.length - 1].gone.push(avail[0]);
           continue;
         }
+        if (team.length >= RM_ROUNDS) continue;   // live draft: roster already full
         let round = mine.length;
         let next = round + 1 < RM_ROUNDS ? myNos[round + 1] : null;
         let gap = next ? next - n - 1 : 0;
@@ -1822,20 +2023,262 @@
       let n = low.length;
       return {grade: n === 0 ? 'A' : n <= 2 ? 'B' : n <= 4 ? 'C' : n <= 6 ? 'D' : 'F', low: low};
     }
+    // ------------------------------------------------------------------------------------------
+    // Live draft tracking for the Roadmap. Picks logged here and Add / X marks on the board are one list.
+    // ------------------------------------------------------------------------------------------
+    const RM_LIVE_KEY = 'scrambleLiveDraft';
+    let rmLivePicks = [];      // in draft order: {player, mine, drafted, fromBoard}
+    let rmLiveUndo = [];       // snapshots for Undo
+    let rmLiveWho = null;      // 'mine' | 'other' chosen by the user for the next logged pick; null = follow the clock
+    let rmLiveTimer = null;
+    let rmLiveActive = -1;
+    function rmLiveLoad() {
+      try {
+        let raw = window.localStorage.getItem(RM_LIVE_KEY);
+        if (!raw) return;
+        let s = JSON.parse(raw);
+        if (!s || !Array.isArray(s.picks)) return;
+        if (s.slot >= 1 && s.slot <= RM_TEAMS) rmSlot = s.slot;
+        let names = new Set(tableDataBase.map(d => d.player));
+        rmLivePicks = s.picks.filter(p => p && names.has(p.player)).map(p => ({player: p.player, mine: !!p.mine, drafted: p.drafted !== false, fromBoard: !!p.fromBoard}));
+        rmLiveUndo = Array.isArray(s.undo) ? s.undo.filter(u => u && Array.isArray(u.picks)).slice(-40) : [];
+        rmLiveApplyToBoard();
+      } catch (e) { rmLivePicks = []; }
+    }
+    function rmLiveSave() {
+      try {
+        if (!rmLivePicks.length && !rmLiveUndo.length) window.localStorage.removeItem(RM_LIVE_KEY);
+        else window.localStorage.setItem(RM_LIVE_KEY, JSON.stringify({slot: rmSlot, picks: rmLivePicks, undo: rmLiveUndo.slice(-40)}));
+      } catch (e) {}
+    }
+    function rmLiveSnapshot() {
+      rmLiveUndo.push({picks: rmLivePicks.map(p => Object.assign({}, p)), slot: rmSlot});
+      if (rmLiveUndo.length > 40) rmLiveUndo.shift();
+    }
+    function rmLiveApplyToBoard() {
+      let by = {};
+      rmLivePicks.forEach(p => by[p.player] = p);
+      tableDataBase.forEach(d => {
+        let p = by[d.player];
+        d.myTeam = !!(p && p.mine);
+        d.drafted = !!(p && p.drafted);
+      });
+    }
+    function rmLiveFind(name) { return rmLivePicks.findIndex(p => p.player === name); }
+    // Called after an Add / Remove / X / Undo click on the board.
+    function rmLiveBoardChanged(name) {
+      let d = tableDataBase.find(r => r.player === name);
+      if (!d) return;
+      let i = rmLiveFind(name);
+      let before = JSON.stringify(rmLivePicks);
+      if (d.myTeam) {
+        if (i > -1) { rmLivePicks[i].mine = true; rmLivePicks[i].drafted = !!d.drafted; }
+        else rmLivePicks.push({player: name, mine: true, drafted: !!d.drafted, fromBoard: true});
+      } else if (d.drafted) {
+        if (i > -1) { rmLivePicks[i].mine = false; rmLivePicks[i].drafted = true; }
+        else rmLivePicks.push({player: name, mine: false, drafted: true, fromBoard: true});
+      } else if (i > -1) {
+        rmLivePicks.splice(i, 1);
+      }
+      if (JSON.stringify(rmLivePicks) !== before) {
+        rmLiveUndo.push({picks: JSON.parse(before), slot: rmSlot});
+        if (rmLiveUndo.length > 40) rmLiveUndo.shift();
+      }
+      rmLiveWho = null;
+      rmLiveSave();
+      rmLiveSchedule();
+    }
+    function rmLiveSchedule() {
+      clearTimeout(rmLiveTimer);
+      rmLiveTimer = setTimeout(function () {
+        rmLiveTimer = null;
+        if (document.getElementById('roadmapModal').style.display === 'block') rmRender();
+      }, 120);
+    }
+    function rmLiveNumbered() {
+      let clock = 0, out = [];
+      rmLivePicks.forEach(p => {
+        if (p.fromBoard && !p.drafted) { out.push(Object.assign({n: null}, p)); return; }
+        clock++;
+        out.push(Object.assign({n: clock}, p));
+      });
+      return {list: out, clock: clock};
+    }
+    function rmLiveLog(name, mine) {
+      let d = tableDataBase.find(r => r.player === name);
+      if (!d) return;
+      let i = rmLiveFind(name);
+      if (i > -1 && (rmLivePicks[i].drafted || !mine)) { showToast(name + ' is already logged.'); return; }
+      rmLiveSnapshot();
+      if (i > -1) { rmLivePicks[i].drafted = true; rmLivePicks[i].mine = true; rmLivePicks[i].fromBoard = false; }
+      else rmLivePicks.push({player: name, mine: !!mine, drafted: true, fromBoard: false});
+      rmLiveWho = null;
+      rmLiveApplyToBoard();
+      buildTable('draftTable', 'totalPts', currentTitle, true);
+      rmLiveSave();
+      rmRender();
+      let inp = document.getElementById('rmLiveSearch');
+      if (inp) { inp.value = ''; }
+      rmLiveHideResults();
+    }
+    function rmLiveUndoLast() {
+      if (!rmLiveUndo.length) return;
+      let s = rmLiveUndo.pop();
+      rmLivePicks = s.picks.map(p => Object.assign({}, p));
+      if (s.slot >= 1 && s.slot <= RM_TEAMS) rmSlot = s.slot;
+      rmLiveWho = null;
+      rmLiveApplyToBoard();
+      buildTable('draftTable', 'totalPts', currentTitle, true);
+      rmLiveSave();
+      rmRender();
+    }
+    function rmLiveNewDraft() {
+      if ((rmLivePicks.length || tableDataBase.some(d => d.myTeam || d.drafted)) &&
+          !window.confirm('Start a new draft? This clears every logged pick and every Add and X mark on the board.')) return;
+      rmLivePicks = [];
+      rmLiveUndo = [];
+      rmLiveWho = null;
+      rmPicks = {};
+      rmLiveApplyToBoard();
+      buildTable('draftTable', 'totalPts', currentTitle, true);
+      rmLiveSave();
+      rmRender();
+    }
+    function rmLiveSearchKey(s) {
+      return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    function rmLiveMatches(q) {
+      q = rmLiveSearchKey(q);
+      if (!q) return [];
+      let parts = q.split(' ');
+      let taken = new Set(rmLivePicks.filter(p => p.drafted || p.mine).map(p => p.player));
+      let rows = tableDataBase.filter(d => !taken.has(d.player));
+      let scored = [];
+      rows.forEach(d => {
+        let n = rmLiveSearchKey(d.player);
+        if (!parts.every(t => n.includes(t))) return;
+        let starts = n.startsWith(q) || n.split(' ').some(w => w.startsWith(parts[0]));
+        scored.push({d: d, s: starts ? 0 : 1, r: d.suggested_rank || 9999});
+      });
+      scored.sort((a, b) => a.s - b.s || a.r - b.r);
+      return scored.slice(0, 8).map(x => x.d);
+    }
+    function rmLiveHideResults() {
+      let box = document.getElementById('rmLiveResults');
+      if (box) { box.hidden = true; box.innerHTML = ''; }
+      rmLiveActive = -1;
+    }
+    function rmLiveShowResults() {
+      let inp = document.getElementById('rmLiveSearch'), box = document.getElementById('rmLiveResults');
+      if (!inp || !box) return;
+      let list = rmLiveMatches(inp.value);
+      if (!rmLiveSearchKey(inp.value)) { rmLiveHideResults(); return; }
+      let mine = rmLiveWhoNow();
+      if (!list.length) {
+        box.innerHTML = '<div class="rm-live-none">No available golfer matches. He may already be logged.</div>';
+      } else {
+        box.innerHTML = list.map((d, i) => '<button type="button" class="rm-live-res' + (i === 0 ? ' active' : '') + '" data-player="' + escapeHtml(d.player) + '">' +
+          '<span class="nm">' + escapeHtml(d.player) + '</span><span class="st">Sug Rank ' + (d.suggested_rank || '-') + ' &middot; ADP ' + (d.adp === 9999 ? '-' : d.adp.toFixed(1)) + '</span>' +
+          '<span class="go ' + (mine ? 'mine' : 'other') + '">' + (mine ? 'My pick' : 'Taken') + '</span></button>').join('');
+      }
+      rmLiveActive = list.length ? 0 : -1;
+      box.hidden = false;
+    }
+    function rmLiveWhoNow() {
+      if (rmLiveWho) return rmLiveWho === 'mine';
+      let clock = rmLiveNumbered().clock + 1;
+      return clock <= RM_TEAMS * RM_ROUNDS && rmSlotAt(clock) === rmSlot;
+    }
+    function rmLivePanel() {
+      let num = rmLiveNumbered();
+      let total = RM_TEAMS * RM_ROUNDS;
+      let clock = num.clock + 1;
+      let done = clock > total;
+      let round = done ? RM_ROUNDS : Math.floor((clock - 1) / RM_TEAMS) + 1;
+      let onClock = !done && rmSlotAt(clock) === rmSlot;
+      let myCount = rmLivePicks.filter(p => p.mine).length;
+      let nextMine = null;
+      for (let n = clock; n <= total; n++) if (rmSlotAt(n) === rmSlot) { nextMine = n; break; }
+      let status;
+      if (!rmLivePicks.length) {
+        status = '<b>No picks logged yet.</b> Planning from the start of the draft. Your picks from slot ' + rmSlot + ': ' + Array.from({length: RM_ROUNDS}, (_, r) => rmPickNo(r, rmSlot)).join(', ') + '.';
+      } else if (done) {
+        status = '<b>Draft complete.</b> ' + num.clock + ' picks logged, ' + myCount + ' on your team.';
+      } else {
+        let until = nextMine == null ? '' : (nextMine === clock ? '<b class="rm-live-you">You are on the clock.</b>' : 'Your next pick: <b>' + nextMine + '</b> (in ' + (nextMine - clock) + ' pick' + (nextMine - clock === 1 ? '' : 's') + ').');
+        if (nextMine == null) until = 'You have no picks left.';
+        status = '<b>Pick ' + clock + '</b> &middot; Round ' + round + ' &middot; ' + (onClock ? '' : 'Slot ' + rmSlotAt(clock) + ' is on the clock. ') + until + ' <span class="rm-live-count">' + myCount + ' of ' + RM_ROUNDS + ' on your team</span>';
+      }
+      let mine = rmLiveWhoNow();
+      let html = '<div class="rm-live" id="rmLive"><div class="rm-live-head"><h3>Live draft</h3><span>Log each pick as it happens, here or with Add and X on the board.</span></div>';
+      html += '<div class="rm-live-status" id="rmLiveStatus" aria-live="polite">' + status + '</div>';
+      if (!done) {
+        html += '<div class="rm-live-entry">' +
+          '<div class="rm-live-search"><label for="rmLiveSearch">Find the golfer who was picked</label>' +
+          '<input type="search" id="rmLiveSearch" autocomplete="off" placeholder="Type a golfer\'s name" aria-autocomplete="list" aria-controls="rmLiveResults">' +
+          '<div class="rm-live-results" id="rmLiveResults" role="listbox" hidden></div></div>' +
+          '<div class="rm-live-who"><span class="rm-live-lbl">Log as</span><div class="rm-live-seg" role="group" aria-label="Log the pick as">' +
+          '<button type="button" data-who="mine" class="' + (mine ? 'on mine' : '') + '" aria-pressed="' + mine + '">My pick</button>' +
+          '<button type="button" data-who="other" class="' + (!mine ? 'on other' : '') + '" aria-pressed="' + (!mine) + '">Taken by others</button>' +
+          '</div></div></div>';
+      }
+      html += '<div class="rm-live-actions"><button type="button" id="rmLiveUndo"' + (rmLiveUndo.length ? '' : ' disabled') + '>Undo last pick</button>' +
+        '<button type="button" id="rmLiveNew"' + (rmLivePicks.length || rmLiveUndo.length ? '' : ' disabled') + '>New draft</button></div>';
+      if (num.list.length) {
+        html += '<ol class="rm-live-log" id="rmLiveLog">' + num.list.map(p => '<li class="' + (p.mine ? 'mine' : 'other') + '"><span class="n">' + (p.n == null ? '&ndash;' : p.n) + '</span><span class="nm">' + escapeHtml(p.player) + '</span><span class="who">' + (p.mine ? (p.drafted ? 'My pick' : 'My Team') : 'Taken') + '</span></li>').join('') + '</ol>';
+      }
+      html += '</div>';
+      return html;
+    }
+    function rmLiveCoverage(res, live) {
+      let locked = live ? res.mine.filter(p => p.locked).map(p => p.chosen.c) : [];
+      let html = '<div class="rm-cov"><h4>Expected golfers per event' + (live ? ' <span>(projected team, with your picks so far)</span>' : ' <span>(mock team)</span>') + '</h4><div class="rm-cov-grid">';
+      Object.keys(rounds).forEach(r => {
+        html += '<div class="rm-cov-round"><div class="rm-cov-rh">' + r.replace('round', 'Round ') + '</div>';
+        rounds[r].forEach(ev => {
+          let proj = res.E[ev] || 0;
+          let sofar = locked.reduce((s, p) => s + (p.events[ev] ? p.events[ev].plays : 0), 0);
+          html += '<div class="rm-cov-ev ' + coverageClass(proj) + '"><span>' + escapeHtml(rmShort(ev)) + '</span><b>' + proj.toFixed(1) + '</b>' + (live ? '<small>now ' + sofar.toFixed(1) + '</small>' : '') + '</div>';
+        });
+        html += '</div>';
+      });
+      return html + '</div></div>';
+    }
     function rmRender() {
       if (!tableDataBase.length) return;
       $('#rmSlots').html([1, 2, 3, 4, 5, 6].map(s => '<button type="button" data-slot="' + s + '" class="' + (s === rmSlot ? 'on' : '') + '" aria-pressed="' + (s === rmSlot) + '">' + s + '</button>').join(''));
-      let res = rmResult = rmSimulate();
-      if (!res.mine.length) { $('#rmContent').html('<p>No ranked golfers to draft.</p>'); return; }
+      let num = rmLiveNumbered();
+      let live = rmLivePicks.length > 0;
+      let start = live ? {picks: num.list.filter(p => p.n != null), from: num.clock + 1} : null;
+      // golfers added to My Team on the board but not marked drafted still count as yours and are off the board
+      if (live) start.picks = start.picks.concat(num.list.filter(p => p.n == null));
+      let keepSearch = null;
+      let oldSearch = document.getElementById('rmLiveSearch');
+      if (oldSearch && document.activeElement === oldSearch) keepSearch = {v: oldSearch.value, a: oldSearch.selectionStart};
+      $('#rmLiveWrap').html(rmLivePanel());
+      if (keepSearch) { let ns = document.getElementById('rmLiveSearch'); if (ns) { ns.value = keepSearch.v; ns.focus(); try { ns.setSelectionRange(keepSearch.a, keepSearch.a); } catch (e) {} rmLiveShowResults(); } }
+      let res = rmResult = rmSimulate(start);
+      let lockedN = res.mine.filter(p => p.locked).length;
       let first = res.mine[0];
-      $('#rmFirst').html(first.avail.slice(0, 15).map(d => '<option value="' + escapeHtml(d.player) + '"' + (d === first.chosen.c ? ' selected' : '') + '>' + escapeHtml(d.player) + ' (Sug Rank ' + (d.suggested_rank || '-') + ', ADP ' + (d.adp === 9999 ? '-' : d.adp.toFixed(1)) + ')</option>').join(''));
-      $('#rmBoardNote').html('Your picks: ' + res.mine.map(p => p.n).join(', ') + '. Other teams draft in ' + (customOrderActive ? '<strong>your custom dragged Sug Rank order</strong>' : 'Sug Rank order' + (isR1Emphasis ? ' (R1 Emphasis on)' : '')) + '. Golfers marked X in the table are still in the mock.');
+      let firstOpen = first && !first.locked;
+      $('#rmFirst').closest('div')[0].style.display = firstOpen ? '' : 'none';
+      if (firstOpen) $('#rmFirst').html(first.avail.slice(0, 15).map(d => '<option value="' + escapeHtml(d.player) + '"' + (d === first.chosen.c ? ' selected' : '') + '>' + escapeHtml(d.player) + ' (Sug Rank ' + (d.suggested_rank || '-') + ', ADP ' + (d.adp === 9999 ? '-' : d.adp.toFixed(1)) + ')</option>').join(''));
+      let orderTxt = customOrderActive ? '<strong>your custom dragged Sug Rank order</strong>' : 'Sug Rank order' + (isR1Emphasis ? ' (R1 Emphasis on)' : '');
+      $('#rmBoardNote').html(live
+        ? 'Your picks: ' + res.mine.map(p => p.n == null ? '&ndash;' : p.n).join(', ') + '. Golfers already picked are locked in or removed, and the plan below covers only your remaining picks. Later picks by other teams are projected in ' + orderTxt + '.'
+        : 'Your picks: ' + res.mine.map(p => p.n).join(', ') + '. Other teams draft in ' + orderTxt + '. Once the draft starts, log picks below and the plan follows your draft.');
+      if (!res.mine.length) { $('#rmContent').html('<p>No ranked golfers to draft.</p>'); return; }
+      let nextIdx = res.mine.findIndex(p => !p.locked);
       let html = '<div class="rm-picks">';
-      res.mine.forEach(pk => {
-        let focus = pk.round === 1 || pk.round === 2;
+      res.mine.forEach((pk, idx) => {
+        if (pk.locked) {
+          html += '<div class="rm-pick locked" data-round="' + pk.round + '"><div class="rm-pick-head"><span class="rm-rd">Draft Rd ' + (pk.round + 1) + '</span><span class="rm-no">' + (pk.n == null ? 'Added on the board' : 'Pick ' + pk.n) + '</span><span class="rm-chosen">' + escapeHtml(pk.chosen.c.player) + '</span><span class="rm-tag mine">&#10003; Your pick</span></div></div>';
+          return;
+        }
+        let focus = idx === nextIdx || idx === nextIdx + 1;
         html += '<div class="rm-pick' + (focus ? ' focus' : '') + '" data-round="' + pk.round + '">';
         html += '<div class="rm-pick-head"><span class="rm-rd">Draft Rd ' + (pk.round + 1) + '</span><span class="rm-no">Pick ' + pk.n + (pk.next && pk.gap === 0 ? ' (back-to-back with ' + pk.next + ')' : '') + '</span><span class="rm-chosen">' + escapeHtml(pk.chosen.c.player) + '</span>' +
-          (pk.chosen.c === pk.rec.c ? '<span class="rm-tag">Suggested</span>' : '<span class="rm-tag you">Your pick</span>') + '</div>';
+          (pk.chosen.c === pk.rec.c ? '<span class="rm-tag">Suggested</span>' : '<span class="rm-tag you">Your pick</span>') + (live && idx === nextIdx ? '<span class="rm-tag next">Next up</span>' : '') + '</div>';
         if (pk.round > 0 && pk.thin.length && (focus || pk.round < 6)) {
           html += '<div class="rm-gaps">Thin so far: ' + pk.thin.slice(0, focus ? 6 : 4).map(t => '<b>' + escapeHtml(rmShort(t.ev)) + '</b> ' + t.e.toFixed(1)).join(', ') + ' expected golfers</div>';
         }
@@ -1860,26 +2303,28 @@
       let totPts = res.team.reduce((s, p) => s + p.totalPts, 0);
       let evs = rmEvents();
       let weakest = evs.map(([r, ev]) => [ev, res.E[ev]]).sort((a, b) => a[1] - b[1]).slice(0, 4);
-      html += '<div class="rm-summary"><h3>Your mock team</h3><div class="rm-kpis">' +
-        '<div class="rm-kpi"><b>' + g.grade + '</b>Coverage grade</div>' +
+      let planDone = live && nextIdx === -1;
+      html += '<div class="rm-summary"><h3>' + (!live ? 'Your mock team' : planDone ? 'Your drafted team' : 'Your team if you follow this plan') + '</h3><div class="rm-kpis">' +
+        '<div class="rm-kpi"><b>' + g.grade + '</b>' + (live && !planDone ? 'Projected Draft Grade' : live ? 'Draft Grade' : 'Coverage grade') + '</div>' +
         '<div class="rm-kpi"><b>' + Math.round(totPts) + '</b>Projected points</div>' +
         '<div class="rm-kpi"><b>' + g.low.length + ' of ' + evs.length + '</b>Events under ' + COVERAGE_TARGET + ' golfers</div>' +
         Object.keys(rounds).map(r => '<div class="rm-kpi"><b>' + (rounds[r].reduce((s, ev) => s + res.E[ev], 0) / rounds[r].length).toFixed(1) + '</b>' + r.replace('round', 'R') + ' avg golfers</div>').join('') +
-        '</div><p class="rm-gaps">Weakest events: ' + weakest.map(w => '<b>' + escapeHtml(rmShort(w[0])) + '</b> ' + w[1].toFixed(1)).join(', ') + '</p>';
+        '</div><p class="rm-gaps">Weakest events: ' + weakest.map(w => '<b>' + escapeHtml(rmShort(w[0])) + '</b> ' + w[1].toFixed(1)).join(', ') + '</p>' + rmLiveCoverage(res, live);
       html += '<table><thead><tr><th>Rd</th><th>Pick</th><th>Golfer</th><th class="num hide-sm">ADP</th><th class="num">Pts</th><th class="num">Starts</th><th class="num hide-sm">R1-R4 starts</th></tr></thead><tbody>';
       res.mine.forEach(pk => {
         let c = pk.chosen.c;
-        html += '<tr><td>' + (pk.round + 1) + '</td><td>' + pk.n + '</td><td>' + escapeHtml(c.player) + '</td><td class="num hide-sm">' + (c.adp === 9999 ? '-' : c.adp.toFixed(1)) + '</td><td class="num">' + Math.round(c.totalPts) +
+                html += '<tr' + (pk.locked ? ' class="rm-locked-row"' : '') + '><td>' + (pk.round + 1) + '</td><td>' + (pk.n == null ? '&ndash;' : pk.n) + '</td><td>' + escapeHtml(c.player) + (pk.locked ? ' <span class="rm-tag mine">Drafted</span>' : live ? ' <span class="rm-tag">Planned</span>' : '') + '</td><td class="num hide-sm">' + (c.adp === 9999 ? '-' : c.adp.toFixed(1)) + '</td><td class="num">' + Math.round(c.totalPts) +
           '</td><td class="num">' + Math.round(parseFloat(c.totalEvents)) + '</td><td class="num hide-sm">' + [c.r1Events, c.r2Events, c.r3Events, c.r4Events].map(v => Math.round(parseFloat(v))).join(' / ') + '</td></tr>';
       });
       html += '</tbody></table>';
       let cur = tableDataBase.filter(d => d.myTeam).length;
-      html += '<div class="rm-actions"><button type="button" class="primary" id="rmAddTeam">' + (cur ? 'Replace My Team (' + cur + ') with this mock team' : 'Add mock team to My Team') + '</button>' +
+      html += '<div class="rm-actions">' + (live ? '' : '<button type="button" class="primary" id="rmAddTeam">' + (cur ? 'Replace My Team (' + cur + ') with this mock team' : 'Add mock team to My Team') + '</button>') +
         '<button type="button" id="rmReset">Reset to suggestions</button></div></div>';
       $('#rmContent').html(html);
     }
     function showRoadmap() {
       if (!tableDataBase.length) return;
+      rmLiveWho = null;
       rmRender();
       document.getElementById('roadmapModal').style.display = 'block';
     }
@@ -1891,13 +2336,17 @@
       let names = new Set(rmResult.team.map(p => p.player));
       tableDataBase.forEach(d => d.myTeam = names.has(d.player));
       buildTable('draftTable', 'totalPts', currentTitle, true);
+      rmLivePicks = [];
+      rmLiveUndo = [];
+      tableDataBase.forEach(d => { if (d.myTeam || d.drafted) rmLivePicks.push({player: d.player, mine: !!d.myTeam, drafted: !!d.drafted, fromBoard: true}); });
+      rmLiveSave();
       closeRoadmap();
       computeAndShowGrade();
     }
     $(function () {
       let $m = $('#roadmapModal');
       $m.on('click', function (ev) { if (ev.target === this) closeRoadmap(); });
-      $m.on('click', '#rmSlots button', function () { rmSlot = +$(this).data('slot'); rmPicks = {}; rmRender(); });
+      $m.on('click', '#rmSlots button', function () { rmSlot = +$(this).data('slot'); rmPicks = {}; rmLiveWho = null; rmLiveSave(); rmRender(); });
       $m.on('change', '#rmFirst', function () { rmPicks = {0: $(this).val()}; rmRender(); });
       $m.on('click', '.rm-opt', function () {
         let round = +$(this).data('round');
@@ -1914,6 +2363,30 @@
       });
       $m.on('click', '#rmReset', function () { rmPicks = {}; rmRender(); });
       $m.on('click', '#rmAddTeam', rmAddToMyTeam);
+      $m.on('click', '#rmLiveUndo', rmLiveUndoLast);
+      $m.on('click', '#rmLiveNew', rmLiveNewDraft);
+      $m.on('click', '.rm-live-seg button', function () { rmLiveWho = $(this).data('who'); rmRender(); let i = document.getElementById('rmLiveSearch'); if (i) { i.focus(); if (i.value) rmLiveShowResults(); } });
+      $m.on('input', '#rmLiveSearch', rmLiveShowResults);
+      $m.on('focus', '#rmLiveSearch', function () { if (this.value) rmLiveShowResults(); });
+      $m.on('click', '.rm-live-res', function () { rmLiveLog($(this).attr('data-player'), rmLiveWhoNow()); });
+      $m.on('keydown', '#rmLiveSearch', function (ev) {
+        let box = document.getElementById('rmLiveResults');
+        let items = box && !box.hidden ? Array.prototype.slice.call(box.querySelectorAll('.rm-live-res')) : [];
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+          if (!items.length) return;
+          ev.preventDefault();
+          rmLiveActive = (rmLiveActive + (ev.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+          items.forEach((b, i) => b.classList.toggle('active', i === rmLiveActive));
+          items[rmLiveActive].scrollIntoView({block: 'nearest'});
+        } else if (ev.key === 'Enter') {
+          ev.preventDefault();
+          if (items.length) rmLiveLog(items[Math.max(0, rmLiveActive)].getAttribute('data-player'), rmLiveWhoNow());
+        } else if (ev.key === 'Escape' && items.length) {
+          ev.stopPropagation();
+          rmLiveHideResults();
+        }
+      });
+      $m.on('click', function (ev) { if (!$(ev.target).closest('.rm-live-search').length) rmLiveHideResults(); });
       $(document).on('keydown', function (ev) { if (ev.key === 'Escape' && $m.is(':visible')) closeRoadmap(); });
     });
     function showHelp() {
@@ -2017,6 +2490,7 @@
       setTimeout(function () {
         try {
           if (where === 'board') { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+          else if (where === 'risers') { if (window.rfOpen) window.rfOpen(); }
           else if (where === 'roadmap') { if (ready) { showRoadmap(); } }
           else if (where === 'coverage') { if (ready) { showTeamCoverage(); } }
           else if (where === 'detail') {
@@ -2054,12 +2528,12 @@
         '<b>Customize your board.</b> Drag the grip beside a golfer\'s name to reorder him, or double-click <b>Sug Draft Pick</b> to type a new spot. Double-click <b>Proj Pts</b> only if you want to change his season total.',
         '<b>Plan with the Draft Roadmap.</b> Pick your slot and a Round 1 golfer, follow the suggested path, and try a couple of different Round 1 golfers to see how the build changes.',
         '<b>Export and upload.</b> With nothing marked X, click <b>Export CSV</b> and upload the file to your rankings on Underdog so your queue and autopick follow your board. Keep the file as a backup.'
-      ], note: ['info', 'Do your ranking work before the draft. Reloading the page clears marks, My Team, your drag order, and edits.'] },
+      ], note: ['info', 'Do your ranking work before the draft. Reloading the page keeps draft marks, but clears your drag order and edits.'] },
       live: { title: 'During the Draft', chip: 'Track every pick', links: [['board', 'Open Draft Board \u2192'], ['coverage', 'Open My Team Coverage \u2192']], steps: [
         '<b>Keep the tool open beside Underdog.</b> There is no automatic sync, so mark picks as they happen.',
         '<b>Mark every pick with X.</b> Click <b>X</b> in the Actions column for every golfer drafted by anyone. The row is struck through and Sug Rank shows Drafted. <b>Undo</b> reverses a mistake.',
         '<b>For your own picks, click Add and X.</b> <b>Add</b> puts him on My Team (green row) for Coverage and the Draft Grade. <b>X</b> takes him off the available board.',
-        '<b>Never refresh mid-draft.</b> A reload clears your marks, My Team, drag order, and edits.',
+        '<b>Reloading keeps your draft marks and Roadmap picks,</b> but clears your drag order and edits, so avoid reloading mid-draft if you reordered your board.',
         '<b>Check coverage every few picks.</b> Open <b>View My Team Coverage</b> and look at <b>Chance of 6+</b>, especially in Round 1. Use <b>Filter Events</b> to find golfers who are 50%+ likely to play your thin weeks.'
       ], note: ['warn', 'Opening this guide or running the tour does not reload the page, so your draft marks stay as they are.'] },
       after: { title: 'After Your 12th Pick', chip: 'Review your build', links: [['coverage', 'Open My Team Coverage \u2192']], steps: [
@@ -2150,13 +2624,13 @@
         text: 'Drag the <b>grip</b> beside a golfer\'s name to move him in <b>Sug Rank</b>. Double-click <b>Sug Draft Pick</b> or <b>Proj Pts</b> to edit a value. Your custom order carries into <b>Export CSV</b>.',
         targets: function () { return firstRows(5); } },
       { view: 'board', title: 'Mark Picks: Add & X', enter: collapseTourRow,
-        text: 'During the draft, click <b>X</b> for every golfer drafted by anyone. For your own picks, click <b>Add</b> as well so he counts on My Team. Don\'t refresh mid-draft: marks and edits reset.',
+        text: 'During the draft, click <b>X</b> for every golfer drafted by anyone. For your own picks, click <b>Add</b> as well so he counts on My Team. Draft marks and Roadmap picks are saved if the page reloads, but drag order and edits reset.',
         targets: function () { return firstRows(5); } },
       { view: 'board', title: 'Toggle R1 Emphasis',
         text: '<b>Toggle R1 Emphasis</b> blends overall projected rank with Round 1 projected rank, so golfers who are likely to play and score early move up. Click it again to go back to Overall.',
         targets: function () { return [$id('r1Btn')]; } },
       { view: 'roadmap', title: 'Draft Roadmap',
-        text: 'Pick your slot and a Round 1 golfer, and the <b>Draft Roadmap</b> mocks a 6-team snake draft with suggested picks that fill your thin events. Use it to plan before the draft; it ignores golfers marked X.',
+        text: 'Pick your slot and a Round 1 golfer, and the <b>Draft Roadmap</b> mocks a 6-team snake draft with suggested picks that fill your thin events. During your draft, log picks in its Live draft box and it re-plans your remaining picks around who has been taken.',
         enter: showModal(function () { showRoadmap(); }),
         targets: function () { const m = $id('roadmapModal'); return [m && m.style.display === 'block' ? m.querySelector('.modal-content') : document.querySelector('.rm-btn')]; } },
       { view: 'coverage', title: 'My Team Coverage',
@@ -2343,6 +2817,264 @@
     window.addEventListener('resize', schedule);
     window.addEventListener('scroll', schedule, { passive: true, capture: true });
     window.addEventListener('orientationchange', schedule);
+  })();
+  </script>
+<script>
+  // ---------- Risers & Fallers ----------
+  (function () {
+    const view = document.getElementById('risersView');
+    const btn = document.getElementById('rfBtn');
+    if (!view || !btn) return;
+    const HISTORY_URL = 'data/history/rank_history.csv';
+    const ADP_CUTOFF = 72;      // list golfers with an ADP this good or better (now or on the earlier day)
+    const MIN_ADP_MOVE = 1.0;   // ignore smaller ADP moves
+    const MIN_RANK_MOVE = 2;    // ignore smaller Proj Rank moves
+    const LIST_SIZE = 10;
+
+    let historyPromise = null;
+    let history = null;         // {dates: [...], byDate: {date: {key: {adp, rank}}}}
+    let historyFailed = false;
+    let selWindow = null;
+    let selMetric = 'both';
+
+    function centralToday() {
+      try { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); }
+      catch (e) { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    }
+    function dayNum(s) { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+    function fmtDay(s) {
+      const [y, m, d] = s.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    }
+    function loadHistory() {
+      if (historyPromise) return historyPromise;
+      historyPromise = fetch(HISTORY_URL, { cache: 'no-cache' })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(text => {
+          const parsed = Papa.parse(text.trim(), { header: true, skipEmptyLines: true });
+          const byDate = {};
+          parsed.data.forEach(r => {
+            if (!r.date || !r.key) return;
+            const adp = r.adp === '' || r.adp == null ? null : parseFloat(r.adp);
+            const rank = parseInt(r.proj_rank, 10);
+            (byDate[r.date] = byDate[r.date] || {})[r.key] = { adp: isNaN(adp) ? null : adp, rank: isNaN(rank) ? null : rank };
+          });
+          const dates = Object.keys(byDate).sort();
+          history = { dates, byDate };
+        })
+        .catch(() => { historyFailed = true; history = { dates: [], byDate: {} }; });
+      return historyPromise;
+    }
+
+    // Current values from the loaded board: overall Proj Rank by season projected points (not R1 Emphasis).
+    function currentValues() {
+      const rows = tableDataBase.map((r, i) => ({ r, i }));
+      rows.sort((a, b) => (b.r.totalPts - a.r.totalPts) || (a.i - b.i));
+      const cur = {};
+      rows.forEach((o, idx) => {
+        cur[o.r.key] = { name: o.r.player, rank: idx + 1, adp: (o.r.adp && o.r.adp !== 9999) ? o.r.adp : null };
+      });
+      return cur;
+    }
+
+    function windows() {
+      if (!history || !history.dates.length) return [];
+      const today = centralToday();
+      const past = history.dates.filter(d => d < today);
+      if (!past.length) return [];
+      const todayN = dayNum(today);
+      const latestOnOrBefore = target => { let best = null; past.forEach(d => { if (dayNum(d) <= target) best = d; }); return best; };
+      const out = [];
+      const prev = past[past.length - 1];
+      const gap = todayN - dayNum(prev);
+      out.push({ id: 'prev', date: prev, label: gap === 1 ? 'Since yesterday' : 'Since ' + fmtDay(prev) });
+      const w7 = latestOnOrBefore(todayN - 7);
+      if (w7 && w7 !== prev) out.push({ id: 'w7', date: w7, label: 'Last 7 days' });
+      const w14 = latestOnOrBefore(todayN - 14);
+      if (w14 && w14 !== prev && w14 !== w7) out.push({ id: 'w14', date: w14, label: 'Last 14 days' });
+      const first = past[0];
+      if (first !== prev && first !== w7 && first !== w14) out.push({ id: 'first', date: first, label: 'Since ' + fmtDay(first) });
+      return out;
+    }
+
+    function inPool(a, b) {
+      return (a != null && a <= ADP_CUTOFF) || (b != null && b <= ADP_CUTOFF);
+    }
+
+    function moves(baseDate) {
+      const cur = currentValues();
+      const base = history.byDate[baseDate] || {};
+      const list = [];
+      Object.keys(cur).forEach(k => {
+        const c = cur[k], b = base[k];
+        if (!b) return;                                   // not on the board on the earlier day
+        if (!inPool(c.adp, b.adp)) return;
+        const adpMove = (c.adp != null && b.adp != null) ? b.adp - c.adp : null;   // positive = drafted earlier = rising
+        const rankMove = (c.rank != null && b.rank != null) ? b.rank - c.rank : null; // positive = ranked higher = rising
+        list.push({ key: k, name: c.name, adpNow: c.adp, adpThen: b.adp, rankNow: c.rank, rankThen: b.rank, adpMove, rankMove });
+      });
+      return list;
+    }
+
+    const fmtAdp = v => v == null ? '&ndash;' : v.toFixed(1);
+    const fmtRank = v => v == null ? '&ndash;' : String(v);
+    function chg(v, digits) {
+      if (v == null) return '<span class="rf-chg flat">&ndash;</span>';
+      const a = Math.abs(v);
+      if (a < 0.05) return '<span class="rf-chg flat">0</span>';
+      const cls = v > 0 ? 'up' : 'down';
+      return '<span class="rf-chg ' + cls + '">' + (v > 0 ? '&#9650;' : '&#9660;') + ' ' + a.toFixed(digits) + '</span>';
+    }
+    function ctx(v, digits, prefix) {
+      if (v == null) return '<span class="rf-ctx flat">&ndash;</span>';
+      const a = Math.abs(v);
+      if (a < 0.05) return '<span class="rf-ctx flat">No change</span>';
+      const cls = v > 0 ? 'up' : 'down';
+      return '<span class="rf-ctx ' + cls + '">' + (v > 0 ? '&#9650;' : '&#9660;') + ' ' + a.toFixed(digits) + '</span>';
+    }
+
+    function listCard(kind, dir, rows, baseLabel) {
+      const isAdp = kind === 'adp';
+      const title = (isAdp ? 'Underdog ADP ' : '925 Proj Rank ') + (dir === 'up' ? 'risers' : 'fallers');
+      let h = '<section class="rf-card ' + dir + '"><h3><span class="rf-arrow">' + (dir === 'up' ? '&#9650;' : '&#9660;') + '</span>' + title + '<span class="rf-sub">vs ' + baseLabel + '</span></h3>';
+      if (!rows.length) {
+        h += '<div class="rf-empty">' + (dir === 'up' ? 'No risers' : 'No fallers') + ' of ' + (isAdp ? MIN_ADP_MOVE.toFixed(1) + ' ADP or more' : MIN_RANK_MOVE + ' spots or more') + ' in this window.</div></section>';
+        return h;
+      }
+      h += '<div class="rf-scroll"><table class="rf-table"><thead><tr><th class="l" colspan="2">Golfer</th><th>Now</th><th>' + baseLabel + '</th><th>Change</th><th>' + (isAdp ? 'Proj Rank' : 'ADP') + '</th></tr></thead><tbody>';
+      rows.forEach((m, i) => {
+        h += '<tr><td class="rf-pos">' + (i + 1) + '</td><td class="l rf-name">' + escapeHtml(m.name) + '</td>' +
+          '<td>' + (isAdp ? fmtAdp(m.adpNow) : fmtRank(m.rankNow)) + '</td>' +
+          '<td>' + (isAdp ? fmtAdp(m.adpThen) : fmtRank(m.rankThen)) + '</td>' +
+          '<td>' + chg(isAdp ? m.adpMove : m.rankMove, isAdp ? 1 : 0) + '</td>' +
+          '<td>' + (isAdp ? ctx(m.rankMove, 0) : ctx(m.adpMove, 1)) + '</td></tr>';
+      });
+      h += '</tbody></table></div></section>';
+      return h;
+    }
+
+    function splitCard(rows, baseLabel) {
+      let h = '<section class="rf-card split rf-wide"><h3><span class="rf-arrow" style="color:#7c3aed">&#8646;</span>Market vs Us<span class="rf-sub">ADP and Proj Rank moved opposite ways</span></h3>';
+      if (!rows.length) {
+        h += '<div class="rf-empty">No golfers moved in opposite directions in Underdog ADP and our Proj Rank in this window.</div></section>';
+        return h;
+      }
+      h += '<div class="rf-scroll"><table class="rf-table"><thead><tr><th class="l" colspan="2">Golfer</th><th>ADP now</th><th>ADP<span class="rf-long"> change</span></th><th>Proj Rank<span class="rf-long"> now</span></th><th><span class="rf-long">Proj </span>Rank<span class="rf-long"> change</span></th></tr></thead><tbody>';
+      rows.forEach((m, i) => {
+        h += '<tr><td class="rf-pos">' + (i + 1) + '</td><td class="l rf-name">' + escapeHtml(m.name) + '</td>' +
+          '<td>' + fmtAdp(m.adpNow) + '</td><td>' + chg(m.adpMove, 1) + '</td>' +
+          '<td>' + fmtRank(m.rankNow) + '</td><td>' + chg(m.rankMove, 0) + '</td></tr>';
+      });
+      return h + '</tbody></table></div></section>';
+    }
+
+    function render() {
+      const body = document.getElementById('rfBody');
+      const note = document.getElementById('rfCompareNote');
+      const winBox = document.getElementById('rfWindows');
+      if (!tableDataBase.length) {
+        winBox.innerHTML = '';
+        note.textContent = '';
+        body.innerHTML = '<section class="rf-card"><div class="rf-empty">The draft board is still loading. Open this tab again in a moment.</div></section>';
+        return;
+      }
+      if (historyFailed) {
+        winBox.innerHTML = '';
+        note.textContent = '';
+        body.innerHTML = '<section class="rf-card"><div class="rf-empty">Movement history could not be loaded right now. Please try again later.</div></section>';
+        return;
+      }
+      const wins = windows();
+      if (!wins.length) {
+        winBox.innerHTML = '';
+        note.textContent = '';
+        body.innerHTML = '<section class="rf-card"><div class="rf-empty">Risers and fallers will appear once there is an earlier day to compare with. Check back tomorrow.</div></section>';
+        return;
+      }
+      if (!selWindow || !wins.some(w => w.id === selWindow)) {
+        selWindow = (wins.find(w => w.id === 'w7') || wins[wins.length - 1]).id;
+      }
+      winBox.innerHTML = wins.map(w => '<button type="button" data-rf-win="' + w.id + '" class="' + (w.id === selWindow ? 'on' : '') + '" aria-pressed="' + (w.id === selWindow) + '">' + w.label + '</button>').join('');
+      const win = wins.find(w => w.id === selWindow);
+      const baseLabel = fmtDay(win.date);
+      note.textContent = 'Comparing today with ' + new Date(dayNum(win.date) * 86400000).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }) + '.';
+
+      const all = moves(win.date);
+      const adpRows = all.filter(m => m.adpMove != null && Math.abs(m.adpMove) >= MIN_ADP_MOVE);
+      const rankRows = all.filter(m => m.rankMove != null && Math.abs(m.rankMove) >= MIN_RANK_MOVE);
+      const adpUp = adpRows.filter(m => m.adpMove > 0).sort((a, b) => b.adpMove - a.adpMove || a.adpNow - b.adpNow).slice(0, LIST_SIZE);
+      const adpDown = adpRows.filter(m => m.adpMove < 0).sort((a, b) => a.adpMove - b.adpMove || a.adpNow - b.adpNow).slice(0, LIST_SIZE);
+      const rkUp = rankRows.filter(m => m.rankMove > 0).sort((a, b) => b.rankMove - a.rankMove || a.rankNow - b.rankNow).slice(0, LIST_SIZE);
+      const rkDown = rankRows.filter(m => m.rankMove < 0).sort((a, b) => a.rankMove - b.rankMove || a.rankNow - b.rankNow).slice(0, LIST_SIZE);
+
+      let html = '';
+      const adpAny = all.some(m => m.adpMove != null && Math.abs(m.adpMove) >= 0.05);
+      if (selMetric === 'both' || selMetric === 'adp') {
+        if (!adpAny) {
+          html += '<section class="rf-card rf-wide" style="margin-bottom:14px"><h3>Underdog ADP</h3><div class="rf-empty">Underdog ADP has not changed since ' + baseLabel + ', so there are no ADP risers or fallers yet. This fills in when Underdog ADP moves.</div></section>';
+        } else {
+          html += '<div class="rf-grid" style="margin-bottom:14px">' + listCard('adp', 'up', adpUp, baseLabel) + listCard('adp', 'down', adpDown, baseLabel) + '</div>';
+        }
+      }
+      if (selMetric === 'both' || selMetric === 'rank') {
+        html += '<div class="rf-grid" style="margin-bottom:14px">' + listCard('rank', 'up', rkUp, baseLabel) + listCard('rank', 'down', rkDown, baseLabel) + '</div>';
+      }
+      const split = all.filter(m => m.adpMove != null && m.rankMove != null && Math.abs(m.adpMove) >= MIN_ADP_MOVE && Math.abs(m.rankMove) >= MIN_RANK_MOVE && Math.sign(m.adpMove) !== Math.sign(m.rankMove))
+        .sort((a, b) => (Math.abs(b.adpMove) + Math.abs(b.rankMove) / 2) - (Math.abs(a.adpMove) + Math.abs(a.rankMove) / 2)).slice(0, LIST_SIZE);
+      if (adpAny) html += '<div class="rf-grid">' + splitCard(split, baseLabel) + '</div>';
+      body.innerHTML = html;
+    }
+
+    function setHash(on) {
+      try {
+        if (on) history2('#risers');
+        else if (location.hash === '#risers') history2('');
+      } catch (e) {}
+    }
+    function history2(hash) { window.history.replaceState(null, '', location.pathname + location.search + hash); }
+
+    window.rfOpen = function (updateHash) {
+      if (window.huCloseGuide) window.huCloseGuide(false);
+      document.body.classList.add('risers-open');
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      if (updateHash !== false) setHash(true);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      const body = document.getElementById('rfBody');
+      if (!history) body.innerHTML = '<section class="rf-card"><div class="rf-empty">Loading movement history...</div></section>';
+      loadHistory().then(render);
+    };
+    window.rfClose = function (updateHash) {
+      document.body.classList.remove('risers-open');
+      btn.classList.remove('active');
+      btn.setAttribute('aria-pressed', 'false');
+      if (updateHash !== false) setHash(false);
+    };
+    window.rfIsOpen = function () { return document.body.classList.contains('risers-open'); };
+
+    btn.addEventListener('click', function () { if (window.rfIsOpen()) window.rfClose(); else window.rfOpen(); });
+    document.getElementById('rfBack').addEventListener('click', function () { window.rfClose(); window.scrollTo({ top: 0, behavior: 'auto' }); });
+    document.getElementById('rfWindows').addEventListener('click', function (e) {
+      const b = e.target.closest('[data-rf-win]'); if (!b) return;
+      selWindow = b.dataset.rfWin; render();
+    });
+    document.getElementById('rfMetrics').addEventListener('click', function (e) {
+      const b = e.target.closest('[data-rf-metric]'); if (!b) return;
+      selMetric = b.dataset.rfMetric;
+      document.querySelectorAll('#rfMetrics button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      render();
+    });
+    // Opening the How to Use guide leaves this tab.
+    document.addEventListener('click', function (e) {
+      const g = e.target.closest && e.target.closest('[data-hu-go], #howToBtn, [data-tour-start]');
+      if (g && window.rfIsOpen()) window.rfClose(false);
+    }, true);
+
+    if (location.hash === '#risers') window.rfOpen(false);
+    window.addEventListener('hashchange', function () {
+      if (location.hash === '#risers') window.rfOpen(false);
+      else if (window.rfIsOpen()) window.rfClose(false);
+    });
   })();
   </script>
 </body>
