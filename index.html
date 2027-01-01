@@ -603,6 +603,120 @@
       .rf-controls { padding: 12px; }
       .rf-seg button { padding: 9px 10px; font-size: 12.5px; }
     }
+    /* Draft Mode */
+    .export-btn button.dm-btn { color: var(--navy-2); border-color: #9fc0e6; font-weight: 700; }
+    .export-btn button.dm-btn.active { background: var(--navy-2); color: #fff; border-color: var(--navy-2); }
+    .export-btn button.dm-reset-btn { color: #9b2c2c; border-color: #feb2b2; }
+    .export-btn button.dm-reset-btn:hover { background: #fff5f5; border-color: #f56565; }
+    #tableContainer.dm-layout { max-width: 1760px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+    #tableContainer.dm-layout .table-scroll { grid-column: 1; grid-row: 1; }
+    #tableContainer.dm-layout .dm-dock { grid-column: 2; grid-row: 1; }
+    #tableContainer.dm-layout .table-scroll { min-width: 0; overflow-x: auto; }
+    .dm-dock { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow-y: auto; }
+    .dm-dock[hidden] { display: none; }
+    .dm-panel { border: 1px solid #bfd3ea; border-radius: 14px; background: #f8fbff; padding: 12px; font-size: 13px; }
+    .dm-bar { display: none; }
+    .dm-head { display: flex; justify-content: space-between; align-items: center; }
+    .dm-head h3 { margin: 0; font-size: 16px; color: var(--navy-2); }
+    .dm-close { border: 0; background: transparent; color: var(--muted); font: 600 12px 'Inter', sans-serif; cursor: pointer; }
+    .dm-slot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .dm-slot .rm-live-lbl, .dm-entry .rm-live-lbl, .dm-thin .rm-live-lbl { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .dm-slot .rm-slots button { width: 32px; height: 30px; }
+    .dm-status { margin-top: 10px; padding: 8px 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; line-height: 1.45; color: var(--ink); }
+    .dm-entry { margin-top: 10px; position: relative; }
+    .dm-entry input { width: 100%; box-sizing: border-box; font: 500 14px 'Inter', sans-serif; padding: 8px 10px; border: 1px solid #cbd5e0; border-radius: 10px; background: #fff; margin: 5px 0 6px; }
+    .dm-results { position: relative; margin-bottom: 6px; }
+    .dm-seg { display: flex; width: 100%; }
+    .dm-seg button { flex: 1 1 0; height: 34px; }
+    .dm-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .dm-actions button { flex: 1 1 0; padding: 8px 6px; border-radius: 9px; border: 1px solid #bfd3ea; background: #fff; color: var(--blue-dark); font: 600 12px/1.2 'Inter', sans-serif; cursor: pointer; }
+    .dm-actions button:disabled, .dm-plan-opt:disabled { opacity: .45; cursor: default; }
+    .dm-hide { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; color: var(--text); cursor: pointer; }
+    .dm-plan { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+    .dm-plan h4, .dm-grade h4 { margin: 0 0 6px; font-size: 13px; color: var(--navy-2); }
+    .dm-plan-pick { border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 6px 8px; margin-top: 6px; }
+    .dm-plan-pick.next { border-color: #eab308; box-shadow: 0 0 0 2px rgba(234,179,8,.18); }
+    .dm-plan-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .dm-plan-opts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .dm-plan-opt { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 8px; font: 600 12px 'Inter', sans-serif; color: var(--ink); cursor: pointer; display: inline-flex; gap: 5px; align-items: center; }
+    .dm-plan-opt.sug { background: #fef9c3; border-color: #eab308; }
+    .dm-plan-opt .star { color: #a16207; }
+    .dm-plan-opt small { color: var(--muted); font-weight: 500; }
+    .dm-plan-opt:hover { border-color: var(--blue); }
+    .dm-note { font-size: 11.5px; color: var(--muted); margin: 6px 0 0; }
+    .dm-link { border: 0; background: none; color: var(--blue-dark); font: 600 11.5px 'Inter', sans-serif; cursor: pointer; text-decoration: underline; padding: 0; }
+    .dm-grade { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+    .dm-grade-top { display: flex; align-items: center; gap: 10px; }
+    .dm-grade-top > b { font-size: 28px; color: var(--ink); min-width: 34px; text-align: center; }
+    .dm-grade-top span { font-size: 12.5px; font-weight: 700; color: var(--navy-2); }
+    .dm-grade-top small { display: block; font-weight: 500; color: var(--muted); }
+    .dm-thin { margin-top: 6px; }
+    .dm-log { margin-top: 10px; font-size: 12px; }
+    .dm-log summary { cursor: pointer; color: var(--blue-dark); font-weight: 600; }
+    .dm-badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; vertical-align: middle; }
+    .dm-badge.roadmap { background: #facc15; color: #713f12; }
+    .dm-badge.best { background: #e0f2fe; color: #075985; }
+    .dm-badge.alt { background: #fef9c3; color: #854d0e; border: 1px dashed #eab308; }
+    #draftTable tbody tr.dm-roadmap > td { background-color: #fffbeb !important; box-shadow: inset 0 2px 0 #eab308, inset 0 -2px 0 #eab308; }
+    #draftTable tbody tr.dm-roadmap > td:first-child { box-shadow: inset 4px 0 0 #eab308, inset 0 2px 0 #eab308, inset 0 -2px 0 #eab308; }
+    #draftTable tbody tr.dm-roadmap > td:last-child { box-shadow: inset -3px 0 0 #eab308, inset 0 2px 0 #eab308, inset 0 -2px 0 #eab308; }
+    #draftTable tbody tr.dm-flash > td { outline: 3px solid #f59e0b; outline-offset: -3px; }
+    #draftTable button.dm-mine-btn, #draftTable button.dm-log-btn { background: var(--green); color: #fff; border: 1px solid var(--green); border-radius: 8px; padding: 5px 9px; font: 700 12px 'Inter', sans-serif; cursor: pointer; }
+    #draftTable button.dm-mine-btn.dm-late { background: #fff; color: var(--green-dark); }
+    #draftTable button.dm-taken-btn { background: #fff; color: #334155; border: 1px solid #94a3b8; border-radius: 8px; padding: 5px 8px; font: 700 12px 'Inter', sans-serif; cursor: pointer; }
+    .dm-reset-content { max-width: 460px; }
+    .dm-reset-content p { font-size: 14px; color: var(--text); }
+    .dm-reset-keep { color: var(--muted) !important; font-size: 13px !important; }
+    .dm-reset-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .dm-reset-actions button { padding: 9px 14px; border-radius: 10px; border: 1px solid #cbd5e0; background: #fff; font: 600 13px 'Inter', sans-serif; cursor: pointer; color: var(--ink); }
+    .dm-reset-actions button.danger { background: #c53030; border-color: #c53030; color: #fff; }
+    @media (max-width: 1100px) {
+      #tableContainer.dm-layout { display: block; max-width: 1400px; }
+      .dm-dock { position: sticky; top: 0; z-index: 30; max-height: none; overflow: visible; margin-bottom: 10px; }
+      .dm-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .dm-bar-text { display: flex; flex-direction: column; min-width: 0; }
+      .dm-bar-title { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+      .dm-status-short { font-size: 13px; color: var(--ink); }
+      .dm-bar-toggle { border: 1px solid #bfd3ea; background: #fff; color: var(--blue-dark); border-radius: 9px; padding: 7px 12px; font: 700 12px 'Inter', sans-serif; cursor: pointer; }
+      .dm-body { display: none; max-height: 70vh; overflow-y: auto; margin-top: 8px; }
+      .dm-body.open { display: block; }
+      .dm-head { display: none; }
+      .dm-dock { background: #f8fbff; border-radius: 14px; }
+    }
+    @media (max-width: 768px) {
+      #tableContainer.dm-layout { margin-left: 10px; margin-right: 10px; }
+      body.draft-mode #draftTable thead th:nth-last-child(2), body.draft-mode #draftTable tbody tr > td:nth-last-child(2) { width: 70px; min-width: 70px; }
+    }
+
+
+    /* Draft Mode: quick actions beside the golfer's name */
+    body.draft-mode #draftTable > tbody > tr > td.dm-old-actions,
+    body.draft-mode #draftTable > thead > tr > th:nth-child(19),
+    body.draft-mode #draftTable > thead > tr > th:nth-child(20) { display: none !important; }
+    body.draft-mode #draftTable > tbody > tr > td.player-cell { white-space: normal; }
+    .dm-player { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; gap: 8px; width: 410px; }
+    .dm-player-info { min-width: 0; overflow-wrap: break-word; }
+    .dm-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; white-space: nowrap; text-decoration: none; }
+    #draftTable .dm-row-actions button { box-sizing: border-box; padding: 5px 7px !important; font-size: 11.5px !important; line-height: 1.2 !important; border-radius: 7px; min-width: 0; }
+    @media (min-width: 769px) {
+      body.draft-mode #draftTable > thead > tr > th:nth-child(2),
+      body.draft-mode #draftTable > tbody > tr > td.player-cell { position: sticky; left: 0; z-index: 2; }
+      body.draft-mode #draftTable > tbody > tr > td.player-cell { background-color: #fff; }
+      body.draft-mode #draftTable > tbody > tr.dm-roadmap > td.player-cell { background-color: #fffbeb !important; }
+      body.draft-mode #draftTable > tbody > tr.my-team > td.player-cell { background-color: #e7f9f0 !important; }
+    }
+    @media (max-width: 768px) {
+      body.draft-mode #draftTable > thead > tr > th:nth-child(2),
+      body.draft-mode #draftTable > tbody > tr > td.player-cell { min-width: 268px !important; max-width: 268px !important; width: 268px !important; box-sizing: border-box; }
+      .dm-player { width: 100%; grid-template-columns: minmax(0, 1fr) 106px; gap: 5px; }
+      #draftTable .dm-row-actions button { padding: 7px 3px !important; flex: 1 1 auto; }
+      body.draft-mode #draftTable .dm-badge { margin-left: 0; margin-top: 2px; }
+    }
+    @media (max-width: 360px) {
+      body.draft-mode #draftTable > thead > tr > th:nth-child(2),
+      body.draft-mode #draftTable > tbody > tr > td.player-cell { min-width: 240px !important; max-width: 240px !important; width: 240px !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -615,9 +729,11 @@
     <button class="primary" onclick="exportCSV()" title="Download your rankings in Underdog's CSV format">Export CSV</button>
     <button onclick="showTeamCoverage()" title="Event-by-event coverage for the golfers you marked as My Team">View My Team Coverage</button>
     <button id="r1Btn" onclick="toggleEmphasis()" title="Blend overall rank with Round 1 rank">Toggle R1 Emphasis</button>
+    <button type="button" class="dm-btn" id="dmToggle" aria-pressed="false" title="Show the live draft panel beside the board">Draft Mode</button>
     <button class="rm-btn" onclick="showRoadmap()" title="Mock a 6-team snake draft from your slot and see suggested picks that fill your team's thin events">Draft Roadmap</button>
     <button class="ghost" onclick="showHelp()">Help</button>
     <button type="button" class="rf-open-btn" id="rfBtn" aria-pressed="false" title="Biggest risers and fallers in Underdog ADP and 925 Proj Rank">Risers &amp; Fallers</button>
+    <button type="button" class="dm-reset-btn" id="dmResetBtn" title="Clear the draft and start fresh">Reset draft</button>
     <button type="button" class="hu-open-btn" id="howToBtn" aria-pressed="false" title="Open the designed How to Use guide and interactive tour">How to Use</button>
     <select id="eventFilter" multiple>
     </select>
@@ -627,6 +743,7 @@
   <div class="rank-toast" id="rankToast"></div>
   <div id="loading">Loading data and calculating projections...</div>
   <div class="table-container" style="display:none;" id="tableContainer">
+    <aside id="dmDock" class="dm-dock" hidden aria-label="Live draft"></aside>
     <div class="table-scroll">
     <table id="draftTable" class="display compact stripe hover">
       <thead>
@@ -866,6 +983,18 @@
             </ul>
             <div class="hu-links"><button type="button" class="hu-jump" data-hu-go="roadmap">Open Draft Roadmap &rarr;</button></div>
           </article>
+          <article class="hu-card" style="--hu-accent:#eab308">
+            <h4><span class="hu-ico">&#127919;</span>Drafting live on one screen</h4>
+            <ul>
+              <li>Click <b>Draft Mode</b> to keep a <b>Live draft</b> panel beside the board, so you never have to open the Draft Roadmap window during your draft. On a phone it sits above the board; tap <b>Show</b> to open it.</li>
+              <li>Choose <b>Your draft slot</b>. The panel shows the current pick and round, when you pick next, your next few planned picks with alternates, your projected Draft Grade, and your thinnest events.</li>
+              <li>Log picks right next to each golfer's name on the board: <b>Mine</b> makes him your pick in one click (My Team and drafted), and <b>Taken</b> logs him as picked by another team. You can also search in the panel or tap a planned golfer. Tapping a planned golfer logs him as <b>My pick</b> or <b>Taken by others</b>, following the panel's <b>Log as</b> choice.</li>
+              <li>The golfer the Roadmap suggests for your next pick is outlined in gold with a <b>&#9733; Roadmap pick</b> badge. <b>Best available</b> marks the top golfer left by Sug Rank when he is someone else, and <b>Alternate</b> marks the other Roadmap options. <b>Jump to Roadmap pick</b> scrolls to him.</li>
+              <li><b>Hide drafted golfers</b> keeps picked golfers out of the way. <b>Undo last pick</b> reverses the latest change.</li>
+              <li>When the draft is over, click <b>Reset draft</b> and confirm. It clears logged picks, My Team, drafted marks, custom order, edits, and filters so the tool is ready for your next draft.</li>
+            </ul>
+            <div class="hu-links"><button type="button" class="hu-jump" data-hu-go="board">Open Draft Board &rarr;</button></div>
+          </article>
           <article class="hu-card" style="--hu-accent:#06b6d4">
             <h4><span class="hu-ico">&#128197;</span>My Team Coverage &amp; Filter Events</h4>
             <ul>
@@ -996,6 +1125,8 @@
         <li><strong>Drag to Change Sug Rank:</strong> Drag the grip (the dots) at the left of a player's name, with the mouse or with a finger, and drop the row where you want him. Sug Rank is renumbered to the new order for undrafted golfers; drafted golfers stay labeled Drafted. Your custom order is kept when you mark golfers drafted, undo, add to My Team, search, filter by event, or toggle R1 Emphasis. If you then edit a golfer's Sug Draft Pick, only that golfer moves, to where his new Sug Draft Pick fits among the others. Export CSV follows the custom order. Use "Reset to calculated ranks" to go back to the calculated order. Dragging works while the table is sorted by Sug Rank (low to high).</li>
         <li><strong>Toggle R1 Emphasis:</strong> Switch to a mode that blends overall projected rank with R1 projected rank for suggested rankings, helping to prioritize R1 advance rates while considering season-long value.</li>
         <li><strong>Draft Roadmap:</strong> Pick your draft slot (1-6) and your Round 1 golfer, and the roadmap mocks the rest of a 6-team snake draft (slot 1 picks 1, 12, 13, 24, ...; slot 6 picks 6, 7, 18, 19, ...). The other teams take the best golfer left by Sug Rank (your dragged order if it is on). At each of your picks it shows 2-3 golfers who should still be there, with the suggested one marked and the events he helps, weighing projected points, how many of your golfers are expected in each event so far, and how far past his rank you would be reaching. Tap another option to take him instead and the rest of the path updates. During a live draft, use the <b>Live draft</b> box to log each pick in order: search the golfer, choose <b>My pick</b> or <b>Taken by others</b>, and tap him. It shows the current pick and round and when you pick next. <b>Undo last pick</b> reverses the latest change, and <b>New draft</b> clears everything. Add and X marks on the board count too, and picks logged in the Roadmap mark the board the same way. After each pick the roadmap locks in your golfers, removes everyone taken, and re-plans only your remaining picks, updating the expected golfers per event and your projected Draft Grade. Logged picks are saved on this device if the page reloads. Before any picks are logged, it does not change the table. "Add mock team to My Team" puts the 12 golfers on My Team (it asks first if My Team already has golfers).</li>
+        <li><strong>Draft Mode:</strong> Click "Draft Mode" to draft live on one screen. A Live draft panel stays beside the board (above it on a phone) with your slot, the current pick and round, when you pick next, a search box to log picks, your next planned picks, your projected Draft Grade, and your thinnest events. On the board, next to each golfer's name, "Mine" logs a golfer as your pick in one click and "Taken" logs him as picked by another team. Tapping a planned golfer in the panel follows the "Log as" choice: your pick when it is your turn, otherwise taken by another team. The Roadmap's suggestion for your next pick is outlined in gold with a "Roadmap pick" badge, and it updates after every pick. "Hide drafted golfers" keeps picked golfers out of view.</li>
+        <li><strong>Reset draft:</strong> Click "Reset draft" and confirm to clear logged picks, My Team, drafted marks, your custom order, edits, and filters, so the tool is ready for the next draft.</li>
         <li><strong>Risers &amp; Fallers:</strong> Click "Risers &amp; Fallers" to see the biggest risers and fallers in Underdog ADP and in our 925 Proj Rank. Choose a time window to compare with an earlier day, and use Both, Underdog ADP, or 925 Proj Rank to switch views. Green &#9650; means a golfer is moving up (drafted earlier or ranked higher), red &#9660; means moving down. "Market vs Us" lists golfers whose ADP and Proj Rank moved in opposite directions.</li>
         <li><strong>Export Data:</strong> Click the "Export CSV" button to download a CSV file with suggested ADPs and projections, which can be imported into Underdog for drafting assistance. Note: Only undrafted players with an Underdog ID are included in the export. After you drag rows into a custom order, the adp column holds each golfer's place in that order (1.0, 2.0, 3.0, ...) so Underdog lists them in your order.</li>
       </ul>
@@ -1014,6 +1145,14 @@
       <div id="rmLiveWrap"></div>
       <p class="rm-board-note" id="rmBoardNote"></p>
       <div id="rmContent"></div>
+    </div>
+  </div>
+  <div id="dmResetModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="dmResetTitle">
+    <div class="modal-content dm-reset-content">
+      <h2 id="dmResetTitle">Reset draft?</h2>
+      <p>This clears every logged pick, My Team, and drafted marks, and removes your custom Sug Rank order, edits, search, and event filters. The board goes back to how it looked before the draft.</p>
+      <p class="dm-reset-keep">Your draft slot and Draft Mode stay as they are.</p>
+      <div class="dm-reset-actions"><button type="button" id="dmResetCancel">Cancel</button><button type="button" class="danger" id="dmResetConfirm">Reset draft</button></div>
     </div>
   </div>
   <div id="teamModal" class="modal">
@@ -1500,8 +1639,12 @@
       }).on('change', filterByEvent);
       bindTableEvents();
       bindDragReorder();
+      dmPrefLoad();
       rmLiveLoad();
       buildTable('draftTable', 'totalPts', 'Overall', true);
+      dmSnapshotOriginals();
+      dmBind();
+      dmRefresh();
       $('#loading').hide();
       $('#tableContainer').show();
     }).catch(err => {
@@ -1749,7 +1892,9 @@
         {data: "player", className: 'player-cell', render: function(data, type, row) {
           if (type !== 'display') return data;
           let handle = (!row.drafted && row.suggested_rank) ? DRAG_GRIP : '';
-          return handle + '<span class="player-name" title="Click to show his event breakdown">' + escapeHtml(data) + '</span>' + badges(row);
+          let info = handle + '<span class="player-name" title="Click to show his event breakdown">' + escapeHtml(data) + '</span>' + badges(row) + dmBadges(row);
+          if (!dmOn) return info;
+          return '<div class="dm-player"><div class="dm-player-info">' + info + '</div><div class="dm-row-actions">' + dmTeamCell(row) + dmActionsCell(row) + '</div></div>';
         }, title: "Player"},
         {data: ptsKey, render: function(data, type) { return type === 'display' ? Math.round(data) : data; }, title: "Proj Pts (" + title + ")"},
         {data: "totalEvents", render: function(data) { return Math.round(parseFloat(data)); }, title: "Tot Evts"},
@@ -1791,7 +1936,9 @@
         title: 'My Team',
         orderable: false,
         data: null,
+        className: 'dm-old-actions',
         render: function (data, type, row) {
+          if (dmOn) return '';
           return row.myTeam ? '<button class="remove-team-btn" title="Remove from my team">Remove</button>' : '<button class="add-team-btn" title="Add to my team">Add</button>';
         }
       });
@@ -1799,10 +1946,13 @@
         title: 'Actions',
         orderable: false,
         data: null,
+        className: 'dm-old-actions',
         render: function (data, type, row) {
+          if (dmOn) return '';
           return row.drafted ? '<button class="undraft-btn" title="Put back on the board">Undo</button>' : '<button class="remove-btn" title="Mark as taken by anyone">X</button>';
         }
       });
+      dmComputeMarks();
       let search = table ? table.search() : '';
       table = $('#' + tableId).DataTable({
         data: data,
@@ -1817,6 +1967,9 @@
         rowCallback: function(row, data) {
           $(row).toggleClass('drafted', !!data.drafted);
           $(row).toggleClass('my-team', !!data.myTeam);
+          $(row).toggleClass('dm-roadmap', dmOn && !data.drafted && data.player === dmMarks.roadmap);
+          $(row).toggleClass('dm-best', dmOn && !data.drafted && data.player === dmMarks.best);
+          $(row).toggleClass('dm-alt', dmOn && !data.drafted && dmMarks.alts.includes(data.player));
         }
       });
     }
@@ -1825,7 +1978,7 @@
     function bindTableEvents() {
       let $t = $('#draftTable');
       $t.on('click', 'td.dt-control, td.player-cell', function (ev) {
-        if ($(ev.target).closest('.drag-handle').length) return;
+        if ($(ev.target).closest('.drag-handle, .dm-row-actions').length) return;
         let tr = $(this).closest('tr');
         if (tr.hasClass('child')) return;
         if (!table.row(tr).data()) return;
@@ -2087,6 +2240,7 @@
       rmLiveWho = null;
       rmLiveSave();
       rmLiveSchedule();
+      dmRefresh();
     }
     function rmLiveSchedule() {
       clearTimeout(rmLiveTimer);
@@ -2210,7 +2364,7 @@
         status = '<b>Pick ' + clock + '</b> &middot; Round ' + round + ' &middot; ' + (onClock ? '' : 'Slot ' + rmSlotAt(clock) + ' is on the clock. ') + until + ' <span class="rm-live-count">' + myCount + ' of ' + RM_ROUNDS + ' on your team</span>';
       }
       let mine = rmLiveWhoNow();
-      let html = '<div class="rm-live" id="rmLive"><div class="rm-live-head"><h3>Live draft</h3><span>Log each pick as it happens, here or with Add and X on the board.</span></div>';
+      let html = '<div class="rm-live" id="rmLive"><div class="rm-live-head"><h3>Live draft</h3><span>Log each pick as it happens, here, in the Draft Mode panel, or with Mine and Taken on the board.</span></div>';
       html += '<div class="rm-live-status" id="rmLiveStatus" aria-live="polite">' + status + '</div>';
       if (!done) {
         html += '<div class="rm-live-entry">' +
@@ -2321,6 +2475,7 @@
       html += '<div class="rm-actions">' + (live ? '' : '<button type="button" class="primary" id="rmAddTeam">' + (cur ? 'Replace My Team (' + cur + ') with this mock team' : 'Add mock team to My Team') + '</button>') +
         '<button type="button" id="rmReset">Reset to suggestions</button></div></div>';
       $('#rmContent').html(html);
+      if (!dmApplying) { dmApplying = true; try { dmComputeMarks(); dmRenderPanel(); dmApplyRowMarks(); dmSyncButtons(); } finally { dmApplying = false; } }
     }
     function showRoadmap() {
       if (!tableDataBase.length) return;
@@ -2388,6 +2543,353 @@
       });
       $m.on('click', function (ev) { if (!$(ev.target).closest('.rm-live-search').length) rmLiveHideResults(); });
       $(document).on('keydown', function (ev) { if (ev.key === 'Escape' && $m.is(':visible')) closeRoadmap(); });
+    });
+    // ------------------------------------------------------------------------------------------
+    // Draft Mode: live draft panel docked beside the board, one-click Mine / Taken on each row,
+    // highlight of the Roadmap pick, and Reset draft.
+    // ------------------------------------------------------------------------------------------
+    const DM_KEY = 'scrambleDraftMode';
+    let dmOn = false;
+    let dmHide = true;
+    let dmExpanded = false;
+    let dmOriginal = null;     // projection values as loaded, to undo edits on reset
+    let dmMarks = {roadmap: null, alts: [], best: null, nextN: null};
+    let dmApplying = false;
+    function dmPrefLoad() {
+      try {
+        let s = JSON.parse(window.localStorage.getItem(DM_KEY) || 'null');
+        if (s) { dmOn = !!s.on; dmHide = s.hide !== false; }
+      } catch (e) {}
+    }
+    function dmPrefSave() {
+      try { window.localStorage.setItem(DM_KEY, JSON.stringify({on: dmOn, hide: dmHide})); } catch (e) {}
+    }
+    function dmSnapshotOriginals() {
+      dmOriginal = {};
+      tableDataBase.forEach(d => dmOriginal[d.player] = {totalPts: d.totalPts, suggested: d.suggested, overriddenSuggested: d.overriddenSuggested});
+    }
+    function dmStart() {
+      let num = rmLiveNumbered();
+      let live = rmLivePicks.length > 0;
+      let start = live ? {picks: num.list.filter(p => p.n != null).concat(num.list.filter(p => p.n == null)), from: num.clock + 1} : null;
+      return {start: start, live: live, num: num};
+    }
+    // Plan from the current live state (same logic as the Roadmap window).
+    function dmPlan() {
+      let st = dmStart();
+      let res = rmSimulate(st.start);
+      return {res: res, live: st.live, num: st.num};
+    }
+    function dmComputeMarks() {
+      dmMarks = {roadmap: null, alts: [], best: null, nextN: null};
+      if (!dmOn || !tableDataBase.length) return;
+      let pl = dmPlan();
+      let next = pl.res.mine.find(p => !p.locked);
+      let taken = new Set(rmLivePicks.filter(p => p.drafted || p.mine).map(p => p.player));
+      let avail = rmBoard().filter(d => !taken.has(d.player) && !d.drafted && !d.myTeam);
+      if (avail.length) dmMarks.best = avail[0].player;
+      if (next) {
+        dmMarks.nextN = next.n;
+        let sug = next.rec ? next.rec.c.player : next.chosen.c.player;
+        dmMarks.roadmap = sug;
+        dmMarks.alts = next.shown.map(o => o.c.player).filter(n => n !== sug).slice(0, 2);
+      }
+      if (dmMarks.best === dmMarks.roadmap) dmMarks.best = null;
+    }
+    function dmBadges(row) {
+      if (!dmOn || row.drafted || row.myTeam) return '';
+      if (row.player === dmMarks.roadmap) return '<span class="dm-badge roadmap" title="Roadmap suggestion for your next pick">&#9733; Roadmap pick</span>';
+      if (row.player === dmMarks.best) return '<span class="dm-badge best" title="Top available golfer by Sug Rank">Best available</span>';
+      if (dmMarks.alts.includes(row.player)) return '<span class="dm-badge alt" title="Roadmap alternate for your next pick">Alternate</span>';
+      return '';
+    }
+    function dmApplyRowMarks() {
+      if (!table) return;
+      $('#draftTable > tbody > tr').each(function () {
+        let d = table.row(this).data();
+        if (!d || $(this).hasClass('child')) return;
+        $(this).toggleClass('dm-roadmap', dmOn && !d.drafted && d.player === dmMarks.roadmap);
+        $(this).toggleClass('dm-best', dmOn && !d.drafted && d.player === dmMarks.best);
+        $(this).toggleClass('dm-alt', dmOn && !d.drafted && dmMarks.alts.includes(d.player));
+      });
+    }
+    function dmTeamCell(row) {
+      if (row.myTeam) return '<button class="remove-team-btn" title="Remove from my team">Remove</button>';
+      if (row.drafted) return '<button class="dm-mine-btn dm-late" title="He was marked taken. Make him your pick instead.">Mine</button>';
+      return '<button class="dm-mine-btn" title="Log as your pick: adds him to My Team and marks him drafted">Mine</button>';
+    }
+    function dmActionsCell(row) {
+      if (row.drafted) return '<button class="undraft-btn" title="Put back on the board">Undo</button>';
+      if (row.myTeam) return '<button class="dm-log-btn" title="Mark him drafted so this pick counts">Log</button>';
+      return '<button class="dm-taken-btn" title="Log as taken by another team">Taken</button>';
+    }
+    // One click: your pick (My Team + drafted), logged at the current pick.
+    function dmMarkMine(name) {
+      let d = tableDataBase.find(r => r.player === name);
+      if (!d) return;
+      let i = rmLiveFind(name);
+      rmLiveSnapshot();
+      if (i > -1) { rmLivePicks[i].mine = true; rmLivePicks[i].drafted = true; rmLivePicks[i].fromBoard = false; }
+      else rmLivePicks.push({player: name, mine: true, drafted: true, fromBoard: false});
+      dmAfterChange();
+      let showGrade = tableDataBase.filter(x => x.myTeam).length === 12;
+      if (showGrade) computeAndShowGrade();
+    }
+    function dmMarkTaken(name) {
+      let i = rmLiveFind(name);
+      if (i > -1 && rmLivePicks[i].drafted) { showToast(name + ' is already logged.'); return; }
+      rmLiveSnapshot();
+      if (i > -1) { rmLivePicks[i].drafted = true; rmLivePicks[i].fromBoard = false; }
+      else rmLivePicks.push({player: name, mine: false, drafted: true, fromBoard: false});
+      dmAfterChange();
+    }
+    function dmAfterChange() {
+      rmLiveWho = null;
+      rmLiveApplyToBoard();
+      rmLiveSave();
+      buildTable('draftTable', 'totalPts', currentTitle, true);
+      dmRefresh();
+      if (document.getElementById('roadmapModal').style.display === 'block') rmRender();
+    }
+    function dmStatusHtml() {
+      let num = rmLiveNumbered();
+      let total = RM_TEAMS * RM_ROUNDS;
+      let clock = num.clock + 1;
+      let done = clock > total;
+      let myCount = rmLivePicks.filter(p => p.mine).length;
+      if (done) return '<b>Draft complete.</b> ' + myCount + ' of ' + RM_ROUNDS + ' on your team.';
+      let round = Math.floor((clock - 1) / RM_TEAMS) + 1;
+      let nextMine = null;
+      for (let n = clock; n <= total; n++) if (rmSlotAt(n) === rmSlot) { nextMine = n; break; }
+      let until = nextMine == null ? 'No picks left.' : (nextMine === clock ? '<b class="rm-live-you">You are on the clock.</b>' : 'Your next pick: <b>' + nextMine + '</b> (in ' + (nextMine - clock) + ')');
+      return '<b>Pick ' + clock + '</b> &middot; Rd ' + round + ' &middot; ' + until + ' <span class="rm-live-count">' + myCount + '/12 yours</span>';
+    }
+    function dmRenderPanel() {
+      let host = document.getElementById('dmDock');
+      if (!host) return;
+      if (!dmOn) { host.hidden = true; host.innerHTML = ''; return; }
+      host.hidden = false;
+      let pl = dmPlan();
+      let res = pl.res;
+      let num = pl.num;
+      let total = RM_TEAMS * RM_ROUNDS;
+      let done = num.clock >= total;
+      let mine = rmLiveWhoNow();
+      let keep = null;
+      let old = document.getElementById('dmSearch');
+      if (old && document.activeElement === old) keep = {v: old.value, a: old.selectionStart};
+      let h = '<div class="dm-panel" id="dmPanel">';
+      h += '<div class="dm-bar" id="dmBar"><div class="dm-bar-text"><span class="dm-bar-title">Live draft</span><span class="dm-status-short">' + dmStatusHtml() + '</span></div>' +
+        '<button type="button" class="dm-bar-toggle" id="dmBarToggle" aria-expanded="' + dmExpanded + '">' + (dmExpanded ? 'Hide' : 'Show') + '</button></div>';
+      h += '<div class="dm-body' + (dmExpanded ? ' open' : '') + '">';
+      h += '<div class="dm-head"><h3>Live draft</h3><button type="button" class="dm-close" id="dmClose" title="Turn off Draft Mode">Close</button></div>';
+      h += '<div class="dm-slot"><span class="rm-live-lbl">Your draft slot</span><div class="rm-slots" id="dmSlots">' + [1, 2, 3, 4, 5, 6].map(s => '<button type="button" data-slot="' + s + '" class="' + (s === rmSlot ? 'on' : '') + '" aria-pressed="' + (s === rmSlot) + '">' + s + '</button>').join('') + '</div></div>';
+      h += '<div class="dm-status" id="dmStatus" aria-live="polite">' + dmStatusHtml() + '</div>';
+      if (!done) {
+        h += '<div class="dm-entry"><label for="dmSearch" class="rm-live-lbl">Find the golfer who was picked</label>' +
+          '<input type="search" id="dmSearch" autocomplete="off" placeholder="Type a golfer\'s name" aria-controls="dmResults">' +
+          '<div class="rm-live-results dm-results" id="dmResults" role="listbox" hidden></div>' +
+          '<div class="rm-live-seg dm-seg" role="group" aria-label="Log the pick as">' +
+          '<button type="button" data-who="mine" class="' + (mine ? 'on mine' : '') + '" aria-pressed="' + mine + '">My pick</button>' +
+          '<button type="button" data-who="other" class="' + (!mine ? 'on other' : '') + '" aria-pressed="' + (!mine) + '">Taken by others</button></div></div>';
+      }
+      h += '<div class="dm-actions"><button type="button" id="dmUndo"' + (rmLiveUndo.length ? '' : ' disabled') + '>Undo last pick</button>' +
+        '<button type="button" id="dmJump"' + (dmMarks.roadmap ? '' : ' disabled') + '>Jump to Roadmap pick</button></div>';
+      h += '<label class="dm-hide"><input type="checkbox" id="dmHide"' + (dmHide ? ' checked' : '') + '> Hide drafted golfers</label>';
+      // compact plan
+      let upcoming = res.mine.filter(p => !p.locked);
+      if (upcoming.length) {
+        h += '<div class="dm-plan"><h4>' + (pl.live ? 'Your next picks' : 'Plan from the start') + '</h4>';
+        upcoming.slice(0, 4).forEach((pk, idx) => {
+          let sug = pk.rec ? pk.rec.c : pk.chosen.c;
+          h += '<div class="dm-plan-pick' + (idx === 0 ? ' next' : '') + '"><div class="dm-plan-head"><span>Rd ' + (pk.round + 1) + ' &middot; Pick ' + pk.n + '</span>' + (idx === 0 ? '<span class="rm-tag next">Next up</span>' : '') + '</div>';
+          h += '<div class="dm-plan-opts">';
+          let opts = [sug].concat(pk.shown.map(o => o.c).filter(c => c !== sug)).slice(0, 3);
+          if (pk.chosen.c !== sug && !opts.includes(pk.chosen.c)) opts.push(pk.chosen.c);
+          opts.forEach(c => {
+            h += '<button type="button" class="dm-plan-opt' + (c === sug ? ' sug' : '') + '" data-player="' + escapeHtml(c.player) + '" title="Log ' + escapeHtml(c.player) + (mine ? ' as your pick' : ' as taken by others') + '">' +
+              (c === sug ? '<span class="star">&#9733;</span> ' : '') + escapeHtml(c.player) + '<small>Sug ' + (c.suggested_rank || '-') + '</small></button>';
+          });
+          h += '</div></div>';
+        });
+        h += '<p class="dm-note">Tap a golfer to log him as ' + (mine ? 'your pick' : 'taken by others') + '. <button type="button" class="dm-link" id="dmOpenRoadmap">Full Draft Roadmap</button></p></div>';
+      } else if (pl.live) {
+        h += '<div class="dm-plan"><h4>Your team is complete</h4><p class="dm-note">Use <b>Reset draft</b> to start fresh. <button type="button" class="dm-link" id="dmOpenRoadmap">Full Draft Roadmap</button></p></div>';
+      }
+      let g = rmGrade(res.team);
+      let evs = rmEvents();
+      let weakest = evs.map(([r, ev]) => [ev, res.E[ev] || 0]).sort((a, b) => a[1] - b[1]).slice(0, 4);
+      let locked = res.mine.filter(p => p.locked).map(p => p.chosen.c);
+      h += '<div class="dm-grade"><div class="dm-grade-top"><b>' + g.grade + '</b><span>' + (pl.live && upcoming.length ? 'Projected Draft Grade' : pl.live ? 'Draft Grade' : 'Projected grade of this plan') + '<small>' + g.low.length + ' of ' + evs.length + ' events under ' + COVERAGE_TARGET + ' golfers</small></span></div>';
+      h += '<div class="dm-thin"><span class="rm-live-lbl">Thinnest events</span>' + weakest.map(w => {
+        let sofar = locked.reduce((s, p) => s + (p.events[w[0]] ? p.events[w[0]].plays : 0), 0);
+        return '<div class="rm-cov-ev ' + coverageClass(w[1]) + '"><span>' + escapeHtml(rmShort(w[0])) + '</span><b>' + w[1].toFixed(1) + '</b>' + (pl.live ? '<small>now ' + sofar.toFixed(1) + '</small>' : '') + '</div>';
+      }).join('') + '</div></div>';
+      if (num.list.length) {
+        h += '<details class="dm-log"><summary>Logged picks (' + num.list.length + ')</summary><ol class="rm-live-log">' + num.list.map(p => '<li class="' + (p.mine ? 'mine' : 'other') + '"><span class="n">' + (p.n == null ? '&ndash;' : p.n) + '</span><span class="nm">' + escapeHtml(p.player) + '</span><span class="who">' + (p.mine ? 'My pick' : 'Taken') + '</span></li>').join('') + '</ol></details>';
+      }
+      h += '</div></div>';
+      host.innerHTML = h;
+      host.classList.toggle('expanded', dmExpanded);
+      if (keep) { let ns = document.getElementById('dmSearch'); if (ns) { ns.value = keep.v; ns.focus(); try { ns.setSelectionRange(keep.a, keep.a); } catch (e) {} dmShowResults(); } }
+    }
+    let dmBadgeSig = null;
+    function dmRefresh() {
+      dmComputeMarks();
+      // badges live in the player cell, so redraw the board when the highlighted golfers change
+      let sig = dmOn ? JSON.stringify([dmMarks.roadmap, dmMarks.best, dmMarks.alts]) : 'off';
+      if (table && sig !== dmBadgeSig) {
+        dmBadgeSig = sig;
+        buildTable('draftTable', 'totalPts', currentTitle, true);
+        dmComputeMarks();
+      }
+      dmBadgeSig = sig;
+      dmRenderPanel();
+      dmApplyRowMarks();
+      dmSyncButtons();
+    }
+    function dmSyncButtons() {
+      let b = document.getElementById('dmToggle');
+      if (b) { b.classList.toggle('active', dmOn); b.setAttribute('aria-pressed', dmOn ? 'true' : 'false'); }
+      document.body.classList.toggle('draft-mode', dmOn);
+      let tc = document.getElementById('tableContainer');
+      if (tc) {
+        tc.classList.toggle('dm-layout', dmOn);
+        // the table container carries an inline display, which would override the grid layout
+        if (tc.style.display !== 'none') tc.style.display = dmOn && !dmNarrow() ? 'grid' : 'block';
+      }
+    }
+    function dmNarrow() { return window.matchMedia && window.matchMedia('(max-width: 1100px)').matches; }
+    function dmSetOn(on) {
+      dmOn = !!on;
+      if (dmOn && isPhone()) dmExpanded = false;
+      dmPrefSave();
+      if (tableDataBase.length) buildTable('draftTable', 'totalPts', currentTitle, true);
+      dmRefresh();
+    }
+    function dmShowResults() {
+      let inp = document.getElementById('dmSearch'), box = document.getElementById('dmResults');
+      if (!inp || !box) return;
+      if (!rmLiveSearchKey(inp.value)) { box.hidden = true; box.innerHTML = ''; return; }
+      let list = rmLiveMatches(inp.value);
+      let mine = rmLiveWhoNow();
+      box.innerHTML = list.length ? list.map((d, i) => '<button type="button" class="rm-live-res dm-res' + (i === 0 ? ' active' : '') + '" data-player="' + escapeHtml(d.player) + '">' +
+        '<span class="nm">' + escapeHtml(d.player) + '</span><span class="st">Sug Rank ' + (d.suggested_rank || '-') + '</span>' +
+        '<span class="go ' + (mine ? 'mine' : 'other') + '">' + (mine ? 'My pick' : 'Taken') + '</span></button>').join('') : '<div class="rm-live-none">No available golfer matches. He may already be logged.</div>';
+      box.hidden = false;
+    }
+    function dmLogFromPanel(name) {
+      let mine = rmLiveWhoNow();
+      if (mine) dmMarkMine(name); else dmMarkTaken(name);
+      let inp = document.getElementById('dmSearch');
+      if (inp) inp.value = '';
+      let box = document.getElementById('dmResults');
+      if (box) { box.hidden = true; box.innerHTML = ''; }
+    }
+    function dmJump() {
+      if (!dmMarks.roadmap) return;
+      let target = null;
+      $('#draftTable > tbody > tr').each(function () {
+        let d = table.row(this).data();
+        if (d && !$(this).hasClass('child') && d.player === dmMarks.roadmap) target = this;
+      });
+      if (!target && dmHide) {
+        dmHide = false; dmPrefSave();
+        buildTable('draftTable', 'totalPts', currentTitle, true);
+        dmRefresh();
+        return dmJump();
+      }
+      if (!target) { showToast('The Roadmap pick is hidden by the current search or event filter.'); return; }
+      target.scrollIntoView({behavior: 'smooth', block: 'center'});
+      $(target).addClass('dm-flash');
+      setTimeout(() => $(target).removeClass('dm-flash'), 1600);
+    }
+    // Reset draft: back to a fresh pre-draft state.
+    function dmAskReset() {
+      let m = document.getElementById('dmResetModal');
+      if (m) m.style.display = 'block';
+    }
+    function dmCloseReset() {
+      let m = document.getElementById('dmResetModal');
+      if (m) m.style.display = 'none';
+    }
+    function dmResetAll() {
+      rmLivePicks = [];
+      rmLiveUndo = [];
+      rmLiveWho = null;
+      rmPicks = {};
+      try { window.localStorage.removeItem(RM_LIVE_KEY); } catch (e) {}
+      tableDataBase.forEach(d => {
+        d.myTeam = false;
+        d.drafted = false;
+        d.customPos = null;
+        let o = dmOriginal && dmOriginal[d.player];
+        if (o) { d.totalPts = o.totalPts; d.suggested = o.suggested; d.overriddenSuggested = o.overriddenSuggested; }
+      });
+      customOrderActive = false;
+      if (isR1Emphasis) { isR1Emphasis = false; $('#r1Btn').removeClass('active'); }
+      selectedEvents = [];
+      try { $('#eventFilter').val(null).trigger('change.select2'); } catch (e) {}
+      if (table) table.search('');
+      $('.dataTables_filter input').val('');
+      buildTable('draftTable', 'totalPts', 'Overall', true);
+      table.order([[17, 'asc']]).draw();
+      ['roadmapModal', 'teamModal', 'gradeModal', 'helpModal'].forEach(id => { let el = document.getElementById(id); if (el) el.style.display = 'none'; });
+      dmCloseReset();
+      dmRefresh();
+      if (document.getElementById('roadmapModal').style.display === 'block') rmRender();
+      showToast('Draft reset. The board is back to its starting state.');
+    }
+    function dmBind() {
+      $(document).on('click', '#dmToggle', function () { dmSetOn(!dmOn); });
+      $(document).on('click', '#dmResetBtn', dmAskReset);
+      $(document).on('click', '#dmResetCancel', dmCloseReset);
+      $(document).on('click', '#dmResetConfirm', dmResetAll);
+      $(document).on('click', '#dmResetModal', function (ev) { if (ev.target === this) dmCloseReset(); });
+      let $d = $('#dmDock');
+      $d.on('click', '#dmClose', function () { dmSetOn(false); });
+      $d.on('click', '#dmBarToggle', function () { dmExpanded = !dmExpanded; dmRenderPanel(); });
+      $d.on('click', '#dmSlots button', function () { rmSlot = +$(this).data('slot'); rmPicks = {}; rmLiveWho = null; rmLiveSave(); dmRefresh(); if (document.getElementById('roadmapModal').style.display === 'block') rmRender(); });
+      $d.on('input', '#dmSearch', dmShowResults);
+      $d.on('focus', '#dmSearch', function () { if (this.value) dmShowResults(); });
+      $d.on('click', '.dm-res', function () { dmLogFromPanel($(this).attr('data-player')); });
+      $d.on('keydown', '#dmSearch', function (ev) {
+        let box = document.getElementById('dmResults');
+        let items = box && !box.hidden ? Array.prototype.slice.call(box.querySelectorAll('.dm-res')) : [];
+        let at = items.findIndex(b => b.classList.contains('active'));
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+          if (!items.length) return;
+          ev.preventDefault();
+          at = (at + (ev.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+          items.forEach((b, i) => b.classList.toggle('active', i === at));
+        } else if (ev.key === 'Enter') {
+          ev.preventDefault();
+          if (items.length) dmLogFromPanel(items[Math.max(0, at)].getAttribute('data-player'));
+        } else if (ev.key === 'Escape') {
+          if (box) { box.hidden = true; }
+        }
+      });
+      $d.on('click', '.dm-seg button', function () { rmLiveWho = $(this).data('who'); dmRenderPanel(); let i = document.getElementById('dmSearch'); if (i) { i.focus(); if (i.value) dmShowResults(); } });
+      $d.on('click', '#dmUndo', function () { rmLiveUndoLast(); dmRefresh(); });
+      $d.on('click', '#dmJump', dmJump);
+      $d.on('change', '#dmHide', function () { dmHide = this.checked; dmPrefSave(); buildTable('draftTable', 'totalPts', currentTitle, true); dmRefresh(); });
+      $d.on('click', '.dm-plan-opt', function () { dmLogFromPanel($(this).attr('data-player')); });
+      $d.on('click', '#dmOpenRoadmap', function () { showRoadmap(); });
+      window.addEventListener('resize', function () { dmSyncButtons(); });
+      let $t = $('#draftTable');
+      $t.on('click', 'button.dm-mine-btn, button.dm-log-btn', function () {
+        let rowData = table.row($(this).closest('tr')).data();
+        if (rowData) dmMarkMine(rowData.player);
+      });
+      $t.on('click', 'button.dm-taken-btn', function () {
+        let rowData = table.row($(this).closest('tr')).data();
+        if (rowData) dmMarkTaken(rowData.player);
+      });
+    }
+    $.fn.dataTable.ext.search.push(function (settings, data, dataIndex, rowData) {
+      if (settings.nTable.id !== 'draftTable' || !dmOn || !dmHide) return true;
+      let row = rowData || (table ? table.row(dataIndex).data() : null);
+      return !(row && row.drafted);
     });
     function showHelp() {
       document.getElementById('helpModal').style.display = "block";
