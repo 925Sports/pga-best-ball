@@ -622,6 +622,10 @@
     .dm-slot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
     .dm-slot .rm-live-lbl, .dm-entry .rm-live-lbl, .dm-thin .rm-live-lbl { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
     .dm-slot .rm-slots button { width: 32px; height: 30px; }
+    .dm-sync-pill { margin-top: 8px; display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 999px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 12px; font-weight: 600; }
+    .dm-sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
+    .dm-sync-unmatched { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 12px; line-height: 1.4; }
+    .dm-sync-unmatched b { display: block; margin-bottom: 2px; }
     .dm-status { margin-top: 10px; padding: 8px 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; line-height: 1.45; color: var(--ink); }
     .dm-entry { margin-top: 10px; position: relative; }
     .dm-entry input { width: 100%; box-sizing: border-box; font: 500 14px 'Inter', sans-serif; padding: 8px 10px; border: 1px solid #cbd5e0; border-radius: 10px; background: #fff; margin: 5px 0 6px; }
@@ -1645,6 +1649,7 @@
       dmSnapshotOriginals();
       dmBind();
       dmRefresh();
+      if (dmPendingSync) { let _p = dmPendingSync; dmPendingSync = null; applyDraftSync(_p); }
       $('#loading').hide();
       $('#tableContainer').show();
     }).catch(err => {
@@ -2683,6 +2688,13 @@
         '<button type="button" class="dm-bar-toggle" id="dmBarToggle" aria-expanded="' + dmExpanded + '">' + (dmExpanded ? 'Hide' : 'Show') + '</button></div>';
       h += '<div class="dm-body' + (dmExpanded ? ' open' : '') + '">';
       h += '<div class="dm-head"><h3>Live draft</h3><button type="button" class="dm-close" id="dmClose" title="Turn off Draft Mode">Close</button></div>';
+      if (dmSyncState.active) {
+        let syncLabel = dmSyncState.pickCount > 0 ? ('Synced with Underdog &middot; Pick ' + dmSyncState.pickCount) : 'Synced with Underdog &middot; Ready';
+        h += '<div class="dm-sync-pill" id="dmSyncPill"><span class="dm-sync-dot" aria-hidden="true"></span><span>' + syncLabel + '</span></div>';
+        if (dmSyncState.unmatched.length) {
+          h += '<div class="dm-sync-unmatched" id="dmSyncUnmatched"><b>Could not match ' + dmSyncState.unmatched.length + (dmSyncState.unmatched.length === 1 ? ' pick' : ' picks') + ' automatically</b>Log manually above: ' + dmSyncState.unmatched.map(escapeHtml).join(', ') + '</div>';
+        }
+      }
       h += '<div class="dm-slot"><span class="rm-live-lbl">Your draft slot</span><div class="rm-slots" id="dmSlots">' + [1, 2, 3, 4, 5, 6].map(s => '<button type="button" data-slot="' + s + '" class="' + (s === rmSlot ? 'on' : '') + '" aria-pressed="' + (s === rmSlot) + '">' + s + '</button>').join('') + '</div></div>';
       h += '<div class="dm-status" id="dmStatus" aria-live="polite">' + dmStatusHtml() + '</div>';
       if (!done) {
@@ -2814,6 +2826,7 @@
       if (m) m.style.display = 'none';
     }
     function dmResetAll() {
+      dmSyncState = {active: false, draftId: null, pickCount: 0, matched: 0, unmatched: [], updatedAt: 0};
       rmLivePicks = [];
       rmLiveUndo = [];
       rmLiveWho = null;
@@ -2886,6 +2899,115 @@
         if (rowData) dmMarkTaken(rowData.player);
       });
     }
+    // ------------------------------------------------------------------------------------------
+    // Optional Underdog live draft sync hook (activated only when the browser extension messages the page)
+    // ------------------------------------------------------------------------------------------
+    let dmSyncState = {active: false, draftId: null, pickCount: 0, matched: 0, unmatched: [], updatedAt: 0};
+    let dmPendingSync = null;
+    function dmMatchSyncedPlayer(pick) {
+      if (!pick || !tableDataBase.length) return null;
+      if (pick.id) {
+        let byId = tableDataBase.find(r => r.id && String(r.id) === String(pick.id));
+        if (byId) return byId;
+      }
+      let rawName = String(pick.name || '').trim();
+      if (!rawName) return null;
+      let k = nameKey(rawName);
+      if (k) {
+        let byKey = tableDataBase.find(r => r.key === k);
+        if (byKey) return byKey;
+        let byFull = tableDataBase.find(r => nameKey((r.firstName || '') + ' ' + (r.lastName || '')) === k);
+        if (byFull) return byFull;
+      }
+      // Shortened "F. Last" fallback: match only if unambiguous (exactly 1 golfer)
+      let sm = rawName.match(/^([A-Za-z])\.?\s+(.+)$/);
+      if (sm) {
+        let init = sm[1].toLowerCase();
+        let lastKey = nameKey(sm[2]);
+        let cands = tableDataBase.filter(r => {
+          let parts = String(r.player || '').trim().split(/\s+/);
+          let fn = nameKey(r.firstName || parts[0] || '');
+          let ln = nameKey(r.lastName || parts.slice(1).join(' '));
+          let finalWord = nameKey(parts[parts.length - 1] || '');
+          return fn.charAt(0) === init && (ln === lastKey || finalWord === lastKey);
+        });
+        if (cands.length === 1) return cands[0];
+      }
+      return null;
+    }
+    function dmPostSyncAck() {
+      try {
+        window.postMessage({
+          source: '925-draft-sync',
+          type: '925_DRAFT_SYNC_ACK',
+          payload: {
+            draftId: dmSyncState.draftId,
+            pickCount: dmSyncState.pickCount,
+            matched: dmSyncState.matched,
+            unmatched: dmSyncState.unmatched.slice()
+          }
+        }, window.location.origin);
+      } catch (e) {}
+    }
+    function applyDraftSync(payload) {
+      if (!payload || !Array.isArray(payload.picks)) return;
+      if (!tableDataBase.length) {
+        dmPendingSync = payload;
+        return;
+      }
+      let slot = parseInt(payload.mySlot, 10);
+      if (slot >= 1 && slot <= RM_TEAMS && slot !== rmSlot) {
+        rmSlot = slot;
+        rmPicks = {};
+      }
+      let ordered = payload.picks.slice().sort((a, b) => (Number(a.pickNumber) || 0) - (Number(b.pickNumber) || 0));
+      let synced = [];
+      let seen = new Set();
+      let unmatched = [];
+      ordered.forEach(p => {
+        let row = dmMatchSyncedPlayer(p);
+        if (!row) {
+          let label = String(p && p.name ? p.name : '').trim();
+          if (label && unmatched.indexOf(label) === -1) unmatched.push(label);
+          return;
+        }
+        if (seen.has(row.player)) return;
+        seen.add(row.player);
+        synced.push({player: row.player, mine: !!p.mine, drafted: true, fromBoard: false});
+      });
+      rmLivePicks = synced;
+      rmLiveWho = null;
+      rmLiveApplyToBoard();
+      rmLiveSave();
+      dmSyncState = {
+        active: true,
+        draftId: payload.draftId || null,
+        pickCount: ordered.length,
+        matched: synced.length,
+        unmatched: unmatched,
+        updatedAt: payload.updatedAt || Date.now()
+      };
+      if (!dmOn) {
+        dmOn = true;
+        dmPrefSave();
+      }
+      buildTable('draftTable', 'totalPts', currentTitle, true);
+      dmRefresh();
+      if (document.getElementById('roadmapModal') && document.getElementById('roadmapModal').style.display === 'block') {
+        rmRender();
+      }
+      dmPostSyncAck();
+    }
+    window.applyDraftSync = applyDraftSync;
+    window.addEventListener('message', function (ev) {
+      if (ev.source !== window || ev.origin !== window.location.origin) return;
+      if (!ev.data || ev.data.source !== '925-draft-sync') return;
+      if (ev.data.type === '925_DRAFT_SYNC') {
+        applyDraftSync(ev.data.payload);
+      } else if (ev.data.type === '925_DRAFT_SYNC_PING') {
+        dmPostSyncAck();
+      }
+    });
     $.fn.dataTable.ext.search.push(function (settings, data, dataIndex, rowData) {
       if (settings.nTable.id !== 'draftTable' || !dmOn || !dmHide) return true;
       let row = rowData || (table ? table.row(dataIndex).data() : null);
