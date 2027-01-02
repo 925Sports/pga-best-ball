@@ -622,6 +622,80 @@
     .dm-slot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
     .dm-slot .rm-live-lbl, .dm-entry .rm-live-lbl, .dm-thin .rm-live-lbl { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
     .dm-slot .rm-slots button { width: 32px; height: 30px; }
+    /* Draft Mode v2: full-page turn border + top status strip */
+    body.dm-turn-green { box-shadow: inset 0 0 0 4px #16a34a; }
+    body.dm-turn-yellow { box-shadow: inset 0 0 0 4px #eab308; }
+    body.dm-turn-red { box-shadow: inset 0 0 0 5px #dc2626; animation: dmPulseRed 1s ease-in-out infinite; }
+    body.dm-turn-started { box-shadow: inset 0 0 0 4px #2563eb; }
+    @keyframes dmPulseRed { 0%,100% { box-shadow: inset 0 0 0 5px #dc2626; } 50% { box-shadow: inset 0 0 0 5px #f87171; } }
+    #dmTopStrip { position: sticky; top: 0; z-index: 900; display: none; align-items: center; justify-content: center; gap: 10px; padding: 7px 14px; font-size: 13px; font-weight: 700; letter-spacing: .01em; color: #fff; text-align: center; }
+    #dmTopStrip.show { display: flex; }
+    #dmTopStrip.waiting { background: #475569; }
+    #dmTopStrip.started { background: #2563eb; }
+    #dmTopStrip.green { background: #15803d; }
+    #dmTopStrip.yellow { background: #ca8a04; color: #111827; }
+    #dmTopStrip.red { background: #dc2626; }
+    #dmTopStrip.complete { background: #0f766e; }
+    .dm-banner { margin-top: 8px; padding: 9px 11px; border-radius: 10px; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid transparent; }
+    .dm-banner.waiting { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+    .dm-banner.started { background: #dbeafe; border-color: #60a5fa; color: #1e40af; }
+    .dm-banner.green { background: #dcfce7; border-color: #4ade80; color: #14532d; }
+    .dm-banner.yellow { background: #fef9c3; border-color: #facc15; color: #713f12; }
+    .dm-banner.red { background: #fee2e2; border-color: #f87171; color: #7f1d1d; }
+    .dm-banner.complete { background: #ccfbf1; border-color: #5eead4; color: #134e4a; }
+    .dm-banner-timer { font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,0.08); }
+    .dm-toggles { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px; font-size: 12px; color: var(--ink); }
+    .dm-toggles label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+    /* Tiered row highlights + Starred queue highlight */
+    #draftTable > tbody > tr.dm-tier1 > td { background-color: #fffbeb !important; }
+    #draftTable > tbody > tr.dm-tier1 > td:first-child { box-shadow: inset 4px 0 0 #d97706; }
+    #draftTable > tbody > tr.dm-tier2 > td { background-color: #f1f5f9 !important; }
+    #draftTable > tbody > tr.dm-tier2 > td:first-child { box-shadow: inset 4px 0 0 #64748b; }
+    #draftTable > tbody > tr.dm-tier3 > td { background-color: #eff6ff !important; }
+    #draftTable > tbody > tr.dm-tier3 > td:first-child { box-shadow: inset 4px 0 0 #38bdf8; }
+    #draftTable > tbody > tr.dm-starred > td { background-color: #f5f3ff !important; }
+    #draftTable > tbody > tr.dm-starred > td:first-child { box-shadow: inset 4px 0 0 #7c3aed; }
+    #draftTable > tbody > tr.dm-tier1.dm-starred > td { background-color: #fef3c7 !important; }
+    body.draft-mode #draftTable > tbody > tr.dm-tier1 > td.player-cell { background-color: #fffbeb !important; }
+    body.draft-mode #draftTable > tbody > tr.dm-tier2 > td.player-cell { background-color: #f1f5f9 !important; }
+    body.draft-mode #draftTable > tbody > tr.dm-tier3 > td.player-cell { background-color: #eff6ff !important; }
+    body.draft-mode #draftTable > tbody > tr.dm-starred > td.player-cell { background-color: #f5f3ff !important; }
+    .dm-badge.t1 { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; font-weight: 800; }
+    .dm-badge.t2 { background: #e2e8f0; color: #334155; border: 1px solid #94a3b8; font-weight: 700; }
+    .dm-badge.t3 { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; font-weight: 700; }
+    .dm-badge.qstar { background: #ede9fe; color: #5b21b6; border: 1px solid #a78bfa; font-weight: 700; }
+    /* Star toggle button in table row */
+    .dm-player { grid-template-columns: minmax(0, 1fr) 136px !important; }
+    #draftTable .dm-row-actions button.dm-star-btn { padding: 4px 6px !important; border: 1px solid #cbd5e1; background: #fff; color: #64748b; font-size: 13px !important; line-height: 1 !important; cursor: pointer; }
+    #draftTable .dm-row-actions button.dm-star-btn.on { background: #ede9fe; border-color: #8b5cf6; color: #6d28d9; }
+    /* Interactive My Queue panel */
+    .dm-queue { margin-top: 10px; padding: 9px 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+    .dm-queue-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .dm-queue-head h4 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--navy-2); }
+    .dm-queue-head span { font-size: 11px; color: var(--muted); }
+    .dm-q-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .dm-q-item { display: flex; align-items: center; gap: 5px; padding: 5px 6px; border-radius: 7px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 12px; }
+    .dm-q-item.starred { background: #f5f3ff; border-color: #c4b5fd; }
+    .dm-q-item.t1 { background: #fffbeb; border-color: #fcd34d; }
+    .dm-q-item.t2 { background: #f1f5f9; border-color: #cbd5e1; }
+    .dm-q-item.t3 { background: #eff6ff; border-color: #bfdbfe; }
+    .dm-q-item.dragging { opacity: 0.45; }
+    .dm-q-tag { font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; flex-shrink: 0; }
+    .dm-q-tag.starred { background: #7c3aed; color: #fff; }
+    .dm-q-tag.t1 { background: #d97706; color: #fff; }
+    .dm-q-tag.t2 { background: #64748b; color: #fff; }
+    .dm-q-tag.t3 { background: #2563eb; color: #fff; }
+    .dm-q-name { flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; font: 600 12px 'Inter', sans-serif; color: var(--ink); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0; }
+    .dm-q-name:hover { text-decoration: underline; }
+    .dm-q-btns { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .dm-q-btns button { border: 1px solid #cbd5e1; background: #fff; color: #475569; border-radius: 4px; padding: 1px 5px; font-size: 11px; line-height: 1.2; cursor: pointer; }
+    .dm-q-btns button:hover { background: #e2e8f0; }
+    .dm-q-btns button.on { background: #ede9fe; border-color: #8b5cf6; color: #6d28d9; }
+    .dm-q-empty { font-size: 11.5px; color: var(--muted); margin: 4px 0 0; }
+    @media (max-width: 768px) {
+      .dm-player { grid-template-columns: minmax(0, 1fr) 128px !important; }
+    }
+
     .dm-sync-pill { margin-top: 8px; display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 999px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 12px; font-weight: 600; }
     .dm-sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
     .dm-sync-unmatched { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 12px; line-height: 1.4; }
@@ -724,6 +798,7 @@
   </style>
 </head>
 <body>
+  <div id="dmTopStrip" role="status" aria-live="polite"></div>
   <div class="header">
     <div class="eyebrow"><span class="dot"></span>925 Sports &middot; The Scramble 2027</div>
     <h1>Underdog Fantasy PGA Best Ball Projections</h1>
@@ -1129,7 +1204,7 @@
         <li><strong>Drag to Change Sug Rank:</strong> Drag the grip (the dots) at the left of a player's name, with the mouse or with a finger, and drop the row where you want him. Sug Rank is renumbered to the new order for undrafted golfers; drafted golfers stay labeled Drafted. Your custom order is kept when you mark golfers drafted, undo, add to My Team, search, filter by event, or toggle R1 Emphasis. If you then edit a golfer's Sug Draft Pick, only that golfer moves, to where his new Sug Draft Pick fits among the others. Export CSV follows the custom order. Use "Reset to calculated ranks" to go back to the calculated order. Dragging works while the table is sorted by Sug Rank (low to high).</li>
         <li><strong>Toggle R1 Emphasis:</strong> Switch to a mode that blends overall projected rank with R1 projected rank for suggested rankings, helping to prioritize R1 advance rates while considering season-long value.</li>
         <li><strong>Draft Roadmap:</strong> Pick your draft slot (1-6) and your Round 1 golfer, and the roadmap mocks the rest of a 6-team snake draft (slot 1 picks 1, 12, 13, 24, ...; slot 6 picks 6, 7, 18, 19, ...). The other teams take the best golfer left by Sug Rank (your dragged order if it is on). At each of your picks it shows 2-3 golfers who should still be there, with the suggested one marked and the events he helps, weighing projected points, how many of your golfers are expected in each event so far, and how far past his rank you would be reaching. Tap another option to take him instead and the rest of the path updates. During a live draft, use the <b>Live draft</b> box to log each pick in order: search the golfer, choose <b>My pick</b> or <b>Taken by others</b>, and tap him. It shows the current pick and round and when you pick next. <b>Undo last pick</b> reverses the latest change, and <b>New draft</b> clears everything. Add and X marks on the board count too, and picks logged in the Roadmap mark the board the same way. After each pick the roadmap locks in your golfers, removes everyone taken, and re-plans only your remaining picks, updating the expected golfers per event and your projected Draft Grade. Logged picks are saved on this device if the page reloads. Before any picks are logged, it does not change the table. "Add mock team to My Team" puts the 12 golfers on My Team (it asks first if My Team already has golfers).</li>
-        <li><strong>Draft Mode:</strong> Click "Draft Mode" to draft live on one screen. A Live draft panel stays beside the board (above it on a phone) with your slot, the current pick and round, when you pick next, a search box to log picks, your next planned picks, your projected Draft Grade, and your thinnest events. On the board, next to each golfer's name, "Mine" logs a golfer as your pick in one click and "Taken" logs him as picked by another team. Tapping a planned golfer in the panel follows the "Log as" choice: your pick when it is your turn, otherwise taken by another team. The Roadmap's suggestion for your next pick is outlined in gold with a "Roadmap pick" badge, and it updates after every pick. "Hide drafted golfers" keeps picked golfers out of view.</li>
+        <li><strong>Draft Mode:</strong> Click "Draft Mode" to draft live on one screen. A Live draft panel stays beside the board (above it on a phone) with your slot, the current pick and round, when you pick next, a search box to log picks, your next planned picks, your projected Draft Grade, and your thinnest events. On the board, next to each golfer's name, "Mine" logs a golfer as your pick in one click and "Taken" logs him as picked by another team. Tapping a planned golfer in the panel follows the "Log as" choice: your pick when it is your turn, otherwise taken by another team. Rows are highlighted by priority like a live queue: gold (#1) for the Roadmap's top pick, silver (#2 and #3) for the next two best options, and light blue (Next rd) for likely targets on your following turn. Use the star button on any golfer to build and reorder your own My queue list in the panel, and check "Queue only" to focus the table on your targets. When it is your turn to pick, the page border, top banner, and browser tab icon switch colors (green, yellow when time is low, red when time is nearly out), with an optional Turn sound alert toggle. "Hide drafted golfers" keeps picked golfers out of view.</li>
         <li><strong>Reset draft:</strong> Click "Reset draft" and confirm to clear logged picks, My Team, drafted marks, your custom order, edits, and filters, so the tool is ready for the next draft.</li>
         <li><strong>Risers &amp; Fallers:</strong> Click "Risers &amp; Fallers" to see the biggest risers and fallers in Underdog ADP and in our 925 Proj Rank. Choose a time window to compare with an earlier day, and use Both, Underdog ADP, or 925 Proj Rank to switch views. Green &#9650; means a golfer is moving up (drafted earlier or ranked higher), red &#9660; means moving down. "Market vs Us" lists golfers whose ADP and Proj Rank moved in opposite directions.</li>
         <li><strong>Export Data:</strong> Click the "Export CSV" button to download a CSV file with suggested ADPs and projections, which can be imported into Underdog for drafting assistance. Note: Only undrafted players with an Underdog ID are included in the export. After you drag rows into a custom order, the adp column holds each golfer's place in that order (1.0, 2.0, 3.0, ...) so Underdog lists them in your order.</li>
@@ -2554,20 +2629,137 @@
     // highlight of the Roadmap pick, and Reset draft.
     // ------------------------------------------------------------------------------------------
     const DM_KEY = 'scrambleDraftMode';
+    const DM_QUEUE_KEY = 'scrambleDraftQueue';
+    const DM_CLOCK_YELLOW_SEC = 15;
+    const DM_CLOCK_RED_SEC = 5;
+    const DM_CLOCK_YELLOW_PCT = 0.33;
+    const DM_CLOCK_RED_PCT = 0.10;
+    const DM_ORIG_TITLE = document.title;
+    const DM_ORIG_FAVICON = (document.querySelector('link[rel~="icon"]') || {}).href || '';
+
     let dmOn = false;
     let dmHide = true;
+    let dmQueueOnly = false;
+    let dmSoundOn = false;
     let dmExpanded = false;
     let dmOriginal = null;     // projection values as loaded, to undo edits on reset
-    let dmMarks = {roadmap: null, alts: [], best: null, nextN: null};
+    let dmMarks = {roadmap: null, tier1: null, tier2: [], tier3: [], alts: [], best: null, nextN: null};
+    let dmQueue = {starred: [], dismissed: [], draftId: null};
     let dmApplying = false;
+    let dmClockInterval = null;
+    let dmPrevDraftStatus = null;
+    let dmDraftStartedUntil = 0;
+    let dmPrevTurnActive = false;
+    let dmLastFaviconKey = 'orig';
+    let dmFaviconCache = {};
+
     function dmPrefLoad() {
       try {
         let s = JSON.parse(window.localStorage.getItem(DM_KEY) || 'null');
-        if (s) { dmOn = !!s.on; dmHide = s.hide !== false; }
+        if (s) { dmOn = !!s.on; dmHide = s.hide !== false; dmQueueOnly = !!s.queueOnly; dmSoundOn = !!s.sound; }
       } catch (e) {}
+      dmQueueLoad();
     }
     function dmPrefSave() {
-      try { window.localStorage.setItem(DM_KEY, JSON.stringify({on: dmOn, hide: dmHide})); } catch (e) {}
+      try { window.localStorage.setItem(DM_KEY, JSON.stringify({on: dmOn, hide: dmHide, queueOnly: dmQueueOnly, sound: dmSoundOn})); } catch (e) {}
+    }
+    function dmQueueLoad(draftId) {
+      try {
+        let raw = JSON.parse(window.localStorage.getItem(DM_QUEUE_KEY) || 'null');
+        if (raw && Array.isArray(raw.starred)) {
+          if (!draftId || !raw.draftId || raw.draftId === draftId) {
+            dmQueue = {
+              starred: raw.starred.filter(Boolean),
+              dismissed: Array.isArray(raw.dismissed) ? raw.dismissed.filter(Boolean) : [],
+              draftId: draftId || raw.draftId || null
+            };
+          } else {
+            dmQueue = {starred: [], dismissed: [], draftId: draftId};
+          }
+        }
+      } catch (e) {}
+    }
+    function dmQueueSave() {
+      try {
+        if (!dmQueue.starred.length && !dmQueue.dismissed.length) window.localStorage.removeItem(DM_QUEUE_KEY);
+        else window.localStorage.setItem(DM_QUEUE_KEY, JSON.stringify(dmQueue));
+      } catch (e) {}
+    }
+    function dmQueuePruneDrafted() {
+      let taken = new Set(rmLivePicks.filter(p => p.drafted || p.mine).map(p => p.player));
+      tableDataBase.forEach(d => { if (d.drafted || d.myTeam) taken.add(d.player); });
+      let before = dmQueue.starred.length;
+      dmQueue.starred = dmQueue.starred.filter(n => !taken.has(n));
+      if (dmQueue.starred.length !== before) dmQueueSave();
+    }
+    function dmToggleStar(name) {
+      let idx = dmQueue.starred.indexOf(name);
+      if (idx > -1) dmQueue.starred.splice(idx, 1);
+      else {
+        dmQueue.starred.push(name);
+        dmQueue.dismissed = dmQueue.dismissed.filter(n => n !== name);
+      }
+      dmQueueSave();
+      dmRefresh();
+    }
+    function dmMoveStar(name, delta) {
+      let idx = dmQueue.starred.indexOf(name);
+      if (idx < 0) return;
+      let to = idx + delta;
+      if (to < 0 || to >= dmQueue.starred.length) return;
+      let tmp = dmQueue.starred[idx];
+      dmQueue.starred[idx] = dmQueue.starred[to];
+      dmQueue.starred[to] = tmp;
+      dmQueueSave();
+      dmRefresh();
+    }
+    function dmReorderStar(fromName, toName) {
+      if (!fromName || !toName || fromName === toName) return;
+      let fi = dmQueue.starred.indexOf(fromName);
+      let ti = dmQueue.starred.indexOf(toName);
+      if (fi < 0 || ti < 0) return;
+      let moved = dmQueue.starred.splice(fi, 1)[0];
+      dmQueue.starred.splice(ti, 0, moved);
+      dmQueueSave();
+      dmRefresh();
+    }
+    function dmDismissQueueItem(name) {
+      let idx = dmQueue.starred.indexOf(name);
+      if (idx > -1) dmQueue.starred.splice(idx, 1);
+      else if (!dmQueue.dismissed.includes(name)) dmQueue.dismissed.push(name);
+      dmQueueSave();
+      dmRefresh();
+    }
+    function dmBuildQueueItems() {
+      dmQueuePruneDrafted();
+      let items = [];
+      let seen = new Set();
+      let dismissed = new Set(dmQueue.dismissed);
+      dmQueue.starred.forEach(n => {
+        if (seen.has(n)) return;
+        seen.add(n);
+        items.push({player: n, kind: 'starred', tag: '★'});
+      });
+      if (dmMarks.tier1 && !seen.has(dmMarks.tier1) && !dismissed.has(dmMarks.tier1)) {
+        seen.add(dmMarks.tier1);
+        items.push({player: dmMarks.tier1, kind: 't1', tag: '#1'});
+      }
+      dmMarks.tier2.forEach((n, idx) => {
+        if (!seen.has(n) && !dismissed.has(n)) {
+          seen.add(n);
+          items.push({player: n, kind: 't2', tag: '#' + (idx + 2)});
+        }
+      });
+      dmMarks.tier3.forEach(n => {
+        if (!seen.has(n) && !dismissed.has(n)) {
+          seen.add(n);
+          items.push({player: n, kind: 't3', tag: 'Next rd'});
+        }
+      });
+      return items;
+    }
+    function dmQueueNameSet() {
+      return new Set(dmBuildQueueItems().map(x => x.player));
     }
     function dmSnapshotOriginals() {
       dmOriginal = {};
@@ -2586,42 +2778,77 @@
       return {res: res, live: st.live, num: st.num};
     }
     function dmComputeMarks() {
-      dmMarks = {roadmap: null, alts: [], best: null, nextN: null};
+      dmMarks = {roadmap: null, tier1: null, tier2: [], tier3: [], alts: [], best: null, nextN: null};
       if (!dmOn || !tableDataBase.length) return;
+      dmQueuePruneDrafted();
       let pl = dmPlan();
-      let next = pl.res.mine.find(p => !p.locked);
+      let upcoming = pl.res.mine.filter(p => !p.locked);
+      let next = upcoming[0];
+      let following = upcoming[1];
       let taken = new Set(rmLivePicks.filter(p => p.drafted || p.mine).map(p => p.player));
       let avail = rmBoard().filter(d => !taken.has(d.player) && !d.drafted && !d.myTeam);
+      let availSet = new Set(avail.map(d => d.player));
       if (avail.length) dmMarks.best = avail[0].player;
+
       if (next) {
         dmMarks.nextN = next.n;
         let sug = next.rec ? next.rec.c.player : next.chosen.c.player;
         dmMarks.roadmap = sug;
-        dmMarks.alts = next.shown.map(o => o.c.player).filter(n => n !== sug).slice(0, 2);
+        dmMarks.tier1 = sug;
+        // Tier 2: next two best options for this pick (Roadmap alternates, padded with best available)
+        let t2 = next.shown.map(o => o.c.player).filter(n => n !== sug && availSet.has(n));
+        for (let i = 0; i < avail.length && t2.length < 2; i++) {
+          let nm = avail[i].player;
+          if (nm !== sug && !t2.includes(nm)) t2.push(nm);
+        }
+        dmMarks.tier2 = t2.slice(0, 2);
+        dmMarks.alts = dmMarks.tier2.slice();
       }
-      if (dmMarks.best === dmMarks.roadmap) dmMarks.best = null;
+      if (following) {
+        let used = new Set([dmMarks.tier1].concat(dmMarks.tier2).filter(Boolean));
+        let fSug = following.rec ? following.rec.c.player : following.chosen.c.player;
+        let t3 = [fSug].concat(following.shown.map(o => o.c.player)).filter(n => n && availSet.has(n) && !used.has(n));
+        dmMarks.tier3 = Array.from(new Set(t3)).slice(0, 3);
+      }
+      if (dmMarks.best === dmMarks.tier1 || dmMarks.tier2.includes(dmMarks.best)) dmMarks.best = null;
     }
     function dmBadges(row) {
       if (!dmOn || row.drafted || row.myTeam) return '';
-      if (row.player === dmMarks.roadmap) return '<span class="dm-badge roadmap" title="Roadmap suggestion for your next pick">&#9733; Roadmap pick</span>';
-      if (row.player === dmMarks.best) return '<span class="dm-badge best" title="Top available golfer by Sug Rank">Best available</span>';
-      if (dmMarks.alts.includes(row.player)) return '<span class="dm-badge alt" title="Roadmap alternate for your next pick">Alternate</span>';
-      return '';
+      let out = '';
+      let starIdx = dmQueue.starred.indexOf(row.player);
+      if (starIdx > -1) out += '<span class="dm-badge qstar" title="In your custom queue">&#9733; Q' + (starIdx + 1) + '</span>';
+      if (row.player === dmMarks.tier1) out += '<span class="dm-badge t1" title="Tier 1: Roadmap top pick for your next turn">&#9733; #1 Top pick</span>';
+      else if (dmMarks.tier2.includes(row.player)) {
+        let n = dmMarks.tier2.indexOf(row.player) + 2;
+        out += '<span class="dm-badge t2" title="Tier 2: Next best option for your next turn">#' + n + '</span>';
+      } else if (dmMarks.tier3.includes(row.player)) {
+        out += '<span class="dm-badge t3" title="Tier 3: Projected target for your following round">Next rd</span>';
+      } else if (row.player === dmMarks.best) {
+        out += '<span class="dm-badge best" title="Top available golfer by Sug Rank">Best available</span>';
+      }
+      return out;
     }
     function dmApplyRowMarks() {
       if (!table) return;
+      let starSet = new Set(dmQueue.starred);
       $('#draftTable > tbody > tr').each(function () {
         let d = table.row(this).data();
         if (!d || $(this).hasClass('child')) return;
-        $(this).toggleClass('dm-roadmap', dmOn && !d.drafted && d.player === dmMarks.roadmap);
-        $(this).toggleClass('dm-best', dmOn && !d.drafted && d.player === dmMarks.best);
-        $(this).toggleClass('dm-alt', dmOn && !d.drafted && dmMarks.alts.includes(d.player));
+        let live = dmOn && !d.drafted && !d.myTeam;
+        $(this).toggleClass('dm-tier1 dm-roadmap', live && d.player === dmMarks.tier1);
+        $(this).toggleClass('dm-tier2 dm-alt', live && dmMarks.tier2.includes(d.player));
+        $(this).toggleClass('dm-tier3', live && dmMarks.tier3.includes(d.player));
+        $(this).toggleClass('dm-starred', live && starSet.has(d.player));
+        $(this).toggleClass('dm-best', live && d.player === dmMarks.best);
       });
     }
     function dmTeamCell(row) {
+      let starBtn = (!row.drafted && !row.myTeam)
+        ? '<button type="button" class="dm-star-btn' + (dmQueue.starred.includes(row.player) ? ' on' : '') + '" title="' + (dmQueue.starred.includes(row.player) ? 'Remove from My queue' : 'Star to add to My queue') + '" aria-label="Toggle queue star">' + (dmQueue.starred.includes(row.player) ? '&#9733;' : '&#9734;') + '</button>'
+        : '';
       if (row.myTeam) return '<button class="remove-team-btn" title="Remove from my team">Remove</button>';
       if (row.drafted) return '<button class="dm-mine-btn dm-late" title="He was marked taken. Make him your pick instead.">Mine</button>';
-      return '<button class="dm-mine-btn" title="Log as your pick: adds him to My Team and marks him drafted">Mine</button>';
+      return starBtn + '<button class="dm-mine-btn" title="Log as your pick: adds him to My Team and marks him drafted">Mine</button>';
     }
     function dmActionsCell(row) {
       if (row.drafted) return '<button class="undraft-btn" title="Put back on the board">Undo</button>';
@@ -2695,6 +2922,7 @@
           h += '<div class="dm-sync-unmatched" id="dmSyncUnmatched"><b>Could not match ' + dmSyncState.unmatched.length + (dmSyncState.unmatched.length === 1 ? ' pick' : ' picks') + ' automatically</b>Log manually above: ' + dmSyncState.unmatched.map(escapeHtml).join(', ') + '</div>';
         }
       }
+      h += '<div id="dmTurnBannerHost">' + dmTurnBannerHtml() + '</div>';
       h += '<div class="dm-slot"><span class="rm-live-lbl">Your draft slot</span><div class="rm-slots" id="dmSlots">' + [1, 2, 3, 4, 5, 6].map(s => '<button type="button" data-slot="' + s + '" class="' + (s === rmSlot ? 'on' : '') + '" aria-pressed="' + (s === rmSlot) + '">' + s + '</button>').join('') + '</div></div>';
       h += '<div class="dm-status" id="dmStatus" aria-live="polite">' + dmStatusHtml() + '</div>';
       if (!done) {
@@ -2707,7 +2935,34 @@
       }
       h += '<div class="dm-actions"><button type="button" id="dmUndo"' + (rmLiveUndo.length ? '' : ' disabled') + '>Undo last pick</button>' +
         '<button type="button" id="dmJump"' + (dmMarks.roadmap ? '' : ' disabled') + '>Jump to Roadmap pick</button></div>';
-      h += '<label class="dm-hide"><input type="checkbox" id="dmHide"' + (dmHide ? ' checked' : '') + '> Hide drafted golfers</label>';
+      h += '<div class="dm-toggles">' +
+        '<label><input type="checkbox" id="dmHide"' + (dmHide ? ' checked' : '') + '> Hide drafted</label>' +
+        '<label><input type="checkbox" id="dmQueueOnly"' + (dmQueueOnly ? ' checked' : '') + '> Queue only</label>' +
+        '<label><input type="checkbox" id="dmSoundToggle"' + (dmSoundOn ? ' checked' : '') + '> Turn sound alert</label>' +
+        '</div>';
+      // Interactive My Queue (starred + Tier 1/2/3 targets)
+      let qItems = dmBuildQueueItems();
+      h += '<div class="dm-queue" id="dmQueueBox"><div class="dm-queue-head"><h4>My queue</h4><span>' + qItems.length + ' targets</span></div>';
+      if (qItems.length) {
+        h += '<ul class="dm-q-list" id="dmQueueList">';
+        qItems.forEach((item, qi) => {
+          let isStar = item.kind === 'starred';
+          let starPos = dmQueue.starred.indexOf(item.player);
+          h += '<li class="dm-q-item ' + item.kind + '"' + (isStar ? ' draggable="true"' : '') + ' data-player="' + escapeHtml(item.player) + '">' +
+            '<span class="dm-q-tag ' + item.kind + '">' + item.tag + '</span>' +
+            '<button type="button" class="dm-q-name" data-player="' + escapeHtml(item.player) + '" title="Log ' + escapeHtml(item.player) + (mine ? ' as your pick' : ' as taken') + '">' + escapeHtml(item.player) + '</button>' +
+            '<span class="dm-q-btns">' +
+            (isStar ? '<button type="button" class="dm-q-up" data-player="' + escapeHtml(item.player) + '"' + (starPos <= 0 ? ' disabled' : '') + ' title="Move up">&uarr;</button>' +
+              '<button type="button" class="dm-q-dn" data-player="' + escapeHtml(item.player) + '"' + (starPos >= dmQueue.starred.length - 1 ? ' disabled' : '') + ' title="Move down">&darr;</button>' : '') +
+            '<button type="button" class="dm-q-star' + (isStar ? ' on' : '') + '" data-player="' + escapeHtml(item.player) + '" title="' + (isStar ? 'Unstar' : 'Star into custom queue') + '">' + (isStar ? '&#9733;' : '&#9734;') + '</button>' +
+            '<button type="button" class="dm-q-rm" data-player="' + escapeHtml(item.player) + '" title="Remove from queue">&times;</button>' +
+            '</span></li>';
+        });
+        h += '</ul>';
+      } else {
+        h += '<p class="dm-q-empty">Star golfers on the board to pin them here.</p>';
+      }
+      h += '</div>';
       // compact plan
       let upcoming = res.mine.filter(p => !p.locked);
       if (upcoming.length) {
@@ -2749,7 +3004,7 @@
     function dmRefresh() {
       dmComputeMarks();
       // badges live in the player cell, so redraw the board when the highlighted golfers change
-      let sig = dmOn ? JSON.stringify([dmMarks.roadmap, dmMarks.best, dmMarks.alts]) : 'off';
+      let sig = dmOn ? JSON.stringify([dmMarks.tier1, dmMarks.tier2, dmMarks.tier3, dmMarks.best, dmQueue.starred, dmQueueOnly]) : 'off';
       if (table && sig !== dmBadgeSig) {
         dmBadgeSig = sig;
         buildTable('draftTable', 'totalPts', currentTitle, true);
@@ -2759,6 +3014,7 @@
       dmRenderPanel();
       dmApplyRowMarks();
       dmSyncButtons();
+      dmUpdateTurnSignals();
     }
     function dmSyncButtons() {
       let b = document.getElementById('dmToggle');
@@ -2826,7 +3082,14 @@
       if (m) m.style.display = 'none';
     }
     function dmResetAll() {
-      dmSyncState = {active: false, draftId: null, pickCount: 0, matched: 0, unmatched: [], updatedAt: 0};
+      dmSyncState = {active: false, draftId: null, pickCount: 0, matched: 0, unmatched: [], updatedAt: 0, draftStatus: null, isMyTurn: false, clockSeconds: null, clockTotalSeconds: null, clockDeadlineMs: null, onTheClockUser: null, waitingForCount: null};
+      dmQueue = {starred: [], dismissed: [], draftId: null};
+      dmQueueOnly = false;
+      dmPrevDraftStatus = null;
+      dmDraftStartedUntil = 0;
+      dmPrevTurnActive = false;
+      dmQueueSave();
+      dmPrefSave();
       rmLivePicks = [];
       rmLiveUndo = [];
       rmLiveWho = null;
@@ -2883,6 +3146,41 @@
         }
       });
       $d.on('click', '.dm-seg button', function () { rmLiveWho = $(this).data('who'); dmRenderPanel(); let i = document.getElementById('dmSearch'); if (i) { i.focus(); if (i.value) dmShowResults(); } });
+      $d.on('change', '#dmQueueOnly', function () {
+        dmQueueOnly = !!this.checked;
+        dmPrefSave();
+        if (table) table.draw(false);
+        dmApplyRowMarks();
+      });
+      $d.on('change', '#dmSoundToggle', function () {
+        dmSoundOn = !!this.checked;
+        dmPrefSave();
+        if (dmSoundOn) dmPlayChime();
+      });
+      $d.on('click', '.dm-q-name', function () { dmLogFromPanel($(this).attr('data-player')); });
+      $d.on('click', '.dm-q-star', function () { dmToggleStar($(this).attr('data-player')); });
+      $d.on('click', '.dm-q-up', function () { dmMoveStar($(this).attr('data-player'), -1); });
+      $d.on('click', '.dm-q-dn', function () { dmMoveStar($(this).attr('data-player'), 1); });
+      $d.on('click', '.dm-q-rm', function () { dmDismissQueueItem($(this).attr('data-player')); });
+      let dmDragPlayer = null;
+      $d.on('dragstart', '.dm-q-item[draggable="true"]', function (ev) {
+        dmDragPlayer = $(this).attr('data-player');
+        $(this).addClass('dragging');
+        if (ev.originalEvent && ev.originalEvent.dataTransfer) ev.originalEvent.dataTransfer.effectAllowed = 'move';
+      });
+      $d.on('dragend', '.dm-q-item', function () { dmDragPlayer = null; $(this).removeClass('dragging'); });
+      $d.on('dragover', '.dm-q-item[draggable="true"]', function (ev) { ev.preventDefault(); });
+      $d.on('drop', '.dm-q-item[draggable="true"]', function (ev) {
+        ev.preventDefault();
+        let target = $(this).attr('data-player');
+        if (dmDragPlayer && target && dmDragPlayer !== target) dmReorderStar(dmDragPlayer, target);
+      });
+      $('#draftTable').on('click', '.dm-star-btn', function (ev) {
+        ev.stopPropagation();
+        let tr = $(this).closest('tr');
+        let rowData = table.row(tr.hasClass('child') ? tr.prev() : tr).data();
+        if (rowData) dmToggleStar(rowData.player);
+      });
       $d.on('click', '#dmUndo', function () { rmLiveUndoLast(); dmRefresh(); });
       $d.on('click', '#dmJump', dmJump);
       $d.on('change', '#dmHide', function () { dmHide = this.checked; dmPrefSave(); buildTable('draftTable', 'totalPts', currentTitle, true); dmRefresh(); });
@@ -2902,7 +3200,178 @@
     // ------------------------------------------------------------------------------------------
     // Optional Underdog live draft sync hook (activated only when the browser extension messages the page)
     // ------------------------------------------------------------------------------------------
-    let dmSyncState = {active: false, draftId: null, pickCount: 0, matched: 0, unmatched: [], updatedAt: 0};
+    let dmSyncState = {active: false, draftId: null, pickCount: 0, matched: 0, unmatched: [], updatedAt: 0, draftStatus: null, isMyTurn: false, clockSeconds: null, clockTotalSeconds: null, clockDeadlineMs: null, onTheClockUser: null, waitingForCount: null};
+    function dmFormatClock(sec) {
+      if (sec == null || isNaN(sec)) return '';
+      let s = Math.max(0, Math.floor(sec));
+      if (s >= 3600) {
+        let h = Math.floor(s / 3600);
+        let m = Math.floor((s % 3600) / 60);
+        let r = s % 60;
+        return h + ':' + String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+      let m = Math.floor(s / 60);
+      let r = s % 60;
+      return m + ':' + String(r).padStart(2, '0');
+    }
+    function dmComputeTurnInfo() {
+      let num = rmLiveNumbered();
+      let total = RM_TEAMS * RM_ROUNDS;
+      let nextPick = num.clock + 1;
+      let done = nextPick > total || (dmSyncState.active && dmSyncState.draftStatus === 'complete');
+      let waiting = dmSyncState.active && dmSyncState.draftStatus === 'waiting' && num.clock === 0;
+      let startedFlash = Date.now() < dmDraftStartedUntil;
+
+      if (done) return {mode: 'complete', label: 'Draft complete', timerText: '', picksAway: null, severity: 'complete'};
+      if (waiting) {
+        let w = dmSyncState.waitingForCount;
+        let lbl = w ? ('Waiting for draft to start (' + w + ' ' + (w === 1 ? 'spot' : 'spots') + ' left)') : 'Waiting for draft to start';
+        return {mode: 'waiting', label: lbl, timerText: '', picksAway: null, severity: 'waiting'};
+      }
+
+      let picksAway = null;
+      for (let n = nextPick; n <= total; n++) {
+        if (rmSlotAt(n) === rmSlot) { picksAway = n - nextPick; break; }
+      }
+      let isMyTurn = dmSyncState.active
+        ? (dmSyncState.draftStatus === 'started' && !!dmSyncState.isMyTurn)
+        : (dmOn && picksAway === 0);
+
+      let secs = null;
+      if (dmSyncState.active && dmSyncState.draftStatus === 'started') {
+        if (dmSyncState.clockDeadlineMs) {
+          secs = Math.max(0, Math.ceil((dmSyncState.clockDeadlineMs - Date.now()) / 1000));
+        } else if (typeof dmSyncState.clockSeconds === 'number') {
+          secs = Math.max(0, dmSyncState.clockSeconds);
+        }
+      }
+
+      if (isMyTurn) {
+        let sev = 'green';
+        if (secs !== null) {
+          let tot = dmSyncState.clockTotalSeconds;
+          let pct = (tot && tot > 0) ? (secs / tot) : null;
+          if (secs <= DM_CLOCK_RED_SEC || (pct !== null && pct <= DM_CLOCK_RED_PCT)) sev = 'red';
+          else if (secs <= DM_CLOCK_YELLOW_SEC || (pct !== null && pct <= DM_CLOCK_YELLOW_PCT)) sev = 'yellow';
+        }
+        return {
+          mode: 'my-turn',
+          label: 'YOUR PICK',
+          timerText: secs !== null ? dmFormatClock(secs) : '',
+          secs: secs,
+          picksAway: 0,
+          severity: sev
+        };
+      }
+      if (startedFlash) {
+        return {mode: 'started', label: 'Draft started!', timerText: secs !== null ? dmFormatClock(secs) : '', picksAway: picksAway, severity: 'started'};
+      }
+      return {mode: 'idle', label: '', timerText: secs !== null ? dmFormatClock(secs) : '', picksAway: picksAway, severity: null};
+    }
+    function dmTurnBannerHtml() {
+      let info = dmComputeTurnInfo();
+      if (info.mode === 'idle') return '';
+      let timerHtml = info.timerText ? ('<span class="dm-banner-timer">' + escapeHtml(info.timerText) + '</span>') : '';
+      return '<div class="dm-banner ' + info.severity + '" id="dmTurnBanner"><span>' + escapeHtml(info.label) + '</span>' + timerHtml + '</div>';
+    }
+    function dmSetFaviconColor(key) {
+      if (key === dmLastFaviconKey) return;
+      dmLastFaviconKey = key;
+      let link = document.querySelector('link[rel~="icon"]');
+      if (!link) return;
+      if (key === 'orig') {
+        if (DM_ORIG_FAVICON) link.href = DM_ORIG_FAVICON;
+        return;
+      }
+      if (!dmFaviconCache[key]) {
+        try {
+          let colors = {green: '#16a34a', yellow: '#eab308', red: '#dc2626', started: '#2563eb'};
+          let c = document.createElement('canvas');
+          c.width = 64; c.height = 64;
+          let ctx = c.getContext('2d');
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(32, 32, 30, 0, Math.PI * 2); ctx.fill();
+          ctx.lineWidth = 8;
+          ctx.strokeStyle = colors[key] || '#16a34a';
+          ctx.beginPath(); ctx.arc(32, 32, 24, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = colors[key] || '#16a34a';
+          ctx.beginPath(); ctx.arc(32, 32, 13, 0, Math.PI * 2); ctx.fill();
+          dmFaviconCache[key] = c.toDataURL('image/png');
+        } catch (e) {}
+      }
+      if (dmFaviconCache[key]) link.href = dmFaviconCache[key];
+    }
+    function dmPlayChime() {
+      try {
+        let AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        let ctx = new AC();
+        [660, 880].forEach((freq, i) => {
+          let osc = ctx.createOscillator();
+          let gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.18);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.12);
+          osc.stop(ctx.currentTime + i * 0.12 + 0.2);
+        });
+      } catch (e) {}
+    }
+    function dmUpdateTurnSignals() {
+      let info = dmOn ? dmComputeTurnInfo() : {mode: 'idle', severity: null, picksAway: null, label: '', timerText: ''};
+      document.body.classList.remove('dm-turn-green', 'dm-turn-yellow', 'dm-turn-red', 'dm-turn-started');
+      if (info.mode === 'my-turn') document.body.classList.add('dm-turn-' + info.severity);
+      else if (info.mode === 'started') document.body.classList.add('dm-turn-started');
+
+      let strip = document.getElementById('dmTopStrip');
+      if (strip) {
+        if (info.mode === 'idle') {
+          strip.className = '';
+          strip.textContent = '';
+        } else {
+          strip.className = 'show ' + info.severity;
+          strip.textContent = info.timerText ? (info.label + ' · ' + info.timerText) : info.label;
+        }
+      }
+
+      let host = document.getElementById('dmTurnBannerHost');
+      if (host) host.innerHTML = dmTurnBannerHtml();
+
+      if (!dmOn) {
+        document.title = DM_ORIG_TITLE;
+        dmSetFaviconColor('orig');
+      } else if (info.mode === 'my-turn') {
+        let dot = info.severity === 'red' ? '🔴' : (info.severity === 'yellow' ? '🟡' : '🟢');
+        document.title = dot + ' YOUR PICK' + (info.timerText ? (' ' + info.timerText) : '') + ' · Scramble';
+        dmSetFaviconColor(info.severity);
+      } else if (info.mode === 'started') {
+        document.title = '🚀 Draft started · Scramble';
+        dmSetFaviconColor('started');
+      } else if (info.mode === 'waiting') {
+        document.title = 'Waiting for draft · Scramble';
+        dmSetFaviconColor('orig');
+      } else if (info.picksAway != null && info.picksAway >= 1 && info.picksAway <= 2) {
+        document.title = '⏳ On deck (' + info.picksAway + (info.picksAway === 1 ? ' pick' : ' picks') + ') · Scramble';
+        dmSetFaviconColor('orig');
+      } else {
+        document.title = DM_ORIG_TITLE;
+        dmSetFaviconColor('orig');
+      }
+
+      let nowMyTurn = info.mode === 'my-turn';
+      if (nowMyTurn && !dmPrevTurnActive && dmSoundOn) dmPlayChime();
+      dmPrevTurnActive = nowMyTurn;
+
+      let needTicker = dmOn && ((dmSyncState.active && dmSyncState.draftStatus === 'started' && dmSyncState.clockDeadlineMs) || Date.now() < dmDraftStartedUntil);
+      if (needTicker && !dmClockInterval) {
+        dmClockInterval = setInterval(dmUpdateTurnSignals, 250);
+      } else if (!needTicker && dmClockInterval) {
+        clearInterval(dmClockInterval);
+        dmClockInterval = null;
+      }
+    }
     let dmPendingSync = null;
     function dmMatchSyncedPlayer(pick) {
       if (!pick || !tableDataBase.length) return null;
@@ -2979,13 +3448,31 @@
       rmLiveWho = null;
       rmLiveApplyToBoard();
       rmLiveSave();
+      if (payload.draftId && dmQueue.draftId && dmQueue.draftId !== payload.draftId) {
+        dmQueueLoad(payload.draftId);
+      } else if (payload.draftId && !dmQueue.draftId) {
+        dmQueue.draftId = payload.draftId;
+      }
+      let newStatus = payload.draftStatus || (ordered.length >= RM_TEAMS * RM_ROUNDS ? 'complete' : (ordered.length > 0 ? 'started' : 'waiting'));
+      if (dmPrevDraftStatus === 'waiting' && newStatus === 'started') {
+        dmDraftStartedUntil = Date.now() + 6000;
+        if (dmSoundOn) dmPlayChime();
+      }
+      dmPrevDraftStatus = newStatus;
       dmSyncState = {
         active: true,
         draftId: payload.draftId || null,
         pickCount: ordered.length,
         matched: synced.length,
         unmatched: unmatched,
-        updatedAt: payload.updatedAt || Date.now()
+        updatedAt: payload.updatedAt || Date.now(),
+        draftStatus: newStatus,
+        isMyTurn: !!payload.isMyTurn,
+        clockSeconds: typeof payload.clockSeconds === 'number' ? payload.clockSeconds : null,
+        clockTotalSeconds: typeof payload.clockTotalSeconds === 'number' ? payload.clockTotalSeconds : null,
+        clockDeadlineMs: typeof payload.clockDeadlineMs === 'number' ? payload.clockDeadlineMs : null,
+        onTheClockUser: payload.onTheClockUser || null,
+        waitingForCount: typeof payload.waitingForCount === 'number' ? payload.waitingForCount : null
       };
       if (!dmOn) {
         dmOn = true;
@@ -3009,9 +3496,15 @@
       }
     });
     $.fn.dataTable.ext.search.push(function (settings, data, dataIndex, rowData) {
-      if (settings.nTable.id !== 'draftTable' || !dmOn || !dmHide) return true;
+      if (settings.nTable.id !== 'draftTable' || !dmOn) return true;
       let row = rowData || (table ? table.row(dataIndex).data() : null);
-      return !(row && row.drafted);
+      if (!row) return true;
+      if (dmHide && row.drafted) return false;
+      if (dmQueueOnly) {
+        let qSet = dmQueueNameSet();
+        if (!qSet.has(row.player)) return false;
+      }
+      return true;
     });
     function showHelp() {
       document.getElementById('helpModal').style.display = "block";
